@@ -122,6 +122,19 @@ final class Media
 
         $variants = self::webpVariants($url);
         $srcset = $variants !== null ? self::webpSrcset($variants) : [];
+
+        // Полной WebP-копии нет — значит, крупнейший кадр это сам оригинал
+        // (уже оптимизированный снимок не пересжимается, см. Uploader::
+        // FULL_WEBP_MAX_RATIO). Тогда набор идёт в srcset самого `<img>`
+        // вместе с оригиналом: в `<source type="image/webp">` оригинала нет, а
+        // источник главнее `<img>`, и снимку 1280px на экране с плотностью 2
+        // браузер отдавал копию 800px — лица расплывались.
+        if ($variants !== null && $variants['full'] === null && $srcset !== []) {
+            $img = substr($img, 0, -1) . ' srcset="' . implode(', ', self::srcsetWithOriginal($srcset, $url)) . '"'
+                . ' sizes="' . htmlspecialchars($sizes, ENT_QUOTES) . '">';
+            $srcset = [];
+        }
+
         if ($srcset === []) {
             if ($mobileSources === '' && $pictureClass === '') {
                 return $img;
@@ -163,6 +176,11 @@ final class Media
 
         $variants = self::webpVariants($mobileUrl);
         $srcset = $variants !== null ? self::webpSrcset($variants) : [];
+        if ($variants !== null && $variants['full'] === null && $srcset !== []) {
+            // Как в picture(): без полной копии оригинал — крупнейший кадр.
+            return '<source media="' . $media . '" srcset="'
+                . implode(', ', self::srcsetWithOriginal($srcset, $mobileUrl)) . '"' . $sizesAttr . '>';
+        }
         if ($srcset !== []) {
             $html .= '<source media="' . $media . '" type="image/webp" srcset="'
                 . implode(', ', $srcset) . '"' . $sizesAttr . '>';
@@ -228,6 +246,19 @@ final class Media
             . $responsive
             . ($media !== null ? ' media="' . htmlspecialchars($media, ENT_QUOTES) . '"' : '')
             . ' fetchpriority="high">';
+    }
+
+    /**
+     * Уменьшенные копии плюс сам оригинал крупнейшим кандидатом.
+     *
+     * @param list<string> $srcset
+     * @return list<string>
+     */
+    private static function srcsetWithOriginal(array $srcset, string $url): array
+    {
+        $srcset[] = htmlspecialchars($url, ENT_QUOTES) . ' ' . self::imageWidth($url, 2000) . 'w';
+
+        return $srcset;
     }
 
     /**
