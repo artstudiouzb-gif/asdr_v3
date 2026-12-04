@@ -399,13 +399,26 @@ final class Uploader
         return self::estimateImageMemory($width, $height) <= $limit - $used - self::MEMORY_HEADROOM;
     }
 
-    /** Качество WebP из настроек производительности (40–95, по умолчанию 82). */
+    /**
+     * Качество WebP из настроек производительности (40–95, по умолчанию 90).
+     * Было 82: уменьшенная копия уже оптимизированного JPEG проходила второе
+     * сжатие с потерями, и на фото это было видно.
+     */
+    public const WEBP_QUALITY_DEFAULT = 90;
+
+    /**
+     * Полноразмерная WebP-копия остаётся, только если она легче оригинала хотя
+     * бы на эту долю. Иначе это второе сжатие уже оптимизированного файла:
+     * выигрыша нет, а `<picture>` отдаёт браузеру копию вместо оригинала.
+     */
+    public const FULL_WEBP_MAX_RATIO = 0.75;
+
     private static function webpQuality(): int
     {
         try {
-            $q = (int) \App\Models\Setting::get('perf_webp_quality', '82');
+            $q = (int) \App\Models\Setting::get('perf_webp_quality', (string) self::WEBP_QUALITY_DEFAULT);
         } catch (\Throwable) {
-            $q = 82;
+            $q = self::WEBP_QUALITY_DEFAULT;
         }
 
         return max(40, min(95, $q));
@@ -476,8 +489,19 @@ final class Uploader
             $base = preg_replace('/\.[^.]+$/', '', $path) ?? $path;
             $quality = self::webpQuality();
 
-            // WebP полного размера.
-            self::writeWebp($src, $base . '.webp', $quality);
+            // WebP полного размера — только если он заметно легче оригинала.
+            // Уже оптимизированный снимок при пересжатии почти не худеет, зато
+            // теряет качество, а браузер выбрал бы именно копию: источник
+            // `<source type="image/webp">` в `<picture>` главнее `<img>`.
+            // Без полной копии крупнейшим кандидатом остаётся сам оригинал.
+            $fullWebp = $base . '.webp';
+            self::writeWebp($src, $fullWebp, $quality);
+            $originalBytes = @filesize($path);
+            $webpBytes = @filesize($fullWebp);
+            if ($originalBytes !== false && $webpBytes !== false
+                && $webpBytes > $originalBytes * self::FULL_WEBP_MAX_RATIO) {
+                @unlink($fullWebp);
+            }
 
             // Адаптивные размеры — из общего списка (Media::VARIANT_WIDTHS),
             // от крупного к мелкому. Свой список здесь разъехался бы с тем, что
@@ -512,7 +536,7 @@ final class Uploader
                 }
                 imagecopyresampled($down, $src, 0, 0, 0, 0, $maxW, $newH, $width, $height);
                 if ($type === IMAGETYPE_JPEG) {
-                    @imagejpeg($down, $path, 85);
+                    @imagejpeg($down, $path, 90);
                 } else {
                     @imagepng($down, $path);
                 }
