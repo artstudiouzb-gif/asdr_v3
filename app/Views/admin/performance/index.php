@@ -198,8 +198,8 @@ $size = static function (mixed $bytes): string {
             <h3>Изображения</h3>
             <div class="form-field">
                 <label for="perf_webp_quality">Качество WebP (40–95)</label>
-                <input type="number" id="perf_webp_quality" name="perf_webp_quality" min="40" max="95" value="<?= $val('perf_webp_quality', '82') ?>">
-                <span class="form-hint">Ниже — легче файлы, выше — качественнее. Применяется к новым загрузкам.</span>
+                <input type="number" id="perf_webp_quality" name="perf_webp_quality" min="40" max="95" value="<?= $val('perf_webp_quality', (string) \App\Core\Uploader::WEBP_QUALITY_DEFAULT) ?>">
+                <span class="form-hint">Качество уменьшенных копий для экранов поменьше. Свой файл показывается без пересжатия, если копия не легче его хотя бы на четверть. Применяется к новым загрузкам и к «Достроить варианты» с пересозданием.</span>
             </div>
             <div class="form-field">
                 <label for="perf_image_max_width">Макс. ширина оригинала (px, 1200–4000)</label>

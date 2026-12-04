@@ -129,7 +129,7 @@ final class PerformanceController
             (string) ($_POST['perf_webp_quality'] ?? ''),
             40,
             95,
-            82
+            \App\Core\Uploader::WEBP_QUALITY_DEFAULT
         );
         $imgMaxW = SettingsValidator::boundedInt(
             (string) ($_POST['perf_image_max_width'] ?? ''),

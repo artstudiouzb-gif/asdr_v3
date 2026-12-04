@@ -127,11 +127,32 @@ final class ImageBatchOptimizer
         // (Media::VARIANT_WIDTHS). Свой список здесь означал бы, что после
         // добавления размера пакетная обработка считает старые файлы готовыми
         // и молча их пропускает.
-        $expected = [$base . '.webp'];
+        // Полноразмерная WebP-копия необязательна: загрузчик удаляет её, если
+        // она не легче оригинала (Uploader::FULL_WEBP_MAX_RATIO). Требовать её
+        // значило бы пересжимать такие файлы на каждом проходе.
+        $expected = [];
         foreach (Media::VARIANT_WIDTHS as $variantWidth) {
             if ($width > $variantWidth) {
                 $expected[] = $base . '-' . $variantWidth . '.webp';
             }
+        }
+
+        // Полная копия, которая не легче оригинала, — след прежнего правила:
+        // браузер показывал её вместо уже оптимизированного файла. Такой снимок
+        // обрабатывается заново — копия уходит, уменьшенные пересоздаются с
+        // нынешним качеством.
+        $fullWebp = $base . '.webp';
+        $originalBytes = @filesize($path);
+        $webpBytes = is_file($fullWebp) ? @filesize($fullWebp) : false;
+        if ($originalBytes !== false && $webpBytes !== false
+            && $webpBytes > $originalBytes * Uploader::FULL_WEBP_MAX_RATIO) {
+            return false;
+        }
+
+        if ($expected === []) {
+            // Снимок уже 400px и уже: уменьшенных копий у него нет, след
+            // обработки — только полная копия, если она оказалась выгодной.
+            $expected[] = $base . '.webp';
         }
 
         $sourceMtime = (int) @filemtime($path);
