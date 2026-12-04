@@ -78,3 +78,25 @@ test('уже оптимизированный JPEG показывается са
         @rmdir($dir);
     }
 });
+
+test('без полной WebP-копии крупнейшим кандидатом srcset идёт сам оригинал', function () {
+    if (!extension_loaded('gd') || !function_exists('imagewebp')) {
+        skip_test('GD/webp недоступны');
+    }
+    $dir = APP_ROOT . '/public/uploads/public';
+    $name = 'srcset-orig-' . bin2hex(random_bytes(3));
+    $path = $dir . '/' . $name . '.jpg';
+    optimized_noisy_jpeg($path, 1280, 720);
+
+    try {
+        Uploader::optimizeImage($path);
+        assert_false(is_file($dir . '/' . $name . '.webp'), 'полной копии у оптимизированного снимка нет');
+
+        $html = \App\Core\Media::picture('/uploads/public/' . $name . '.jpg', 'Лицо', null, null, '', true, '100vw');
+        assert_true(!str_contains($html, 'type="image/webp"'), 'источник только с копиями не перекрывает оригинал');
+        assert_contains($name . '-800.webp 800w', $html);
+        assert_contains('/uploads/public/' . $name . '.jpg 1280w', $html, 'оригинал 1280px доступен браузеру');
+    } finally {
+        foreach (glob($dir . '/' . $name . '*') ?: [] as $f) { @unlink($f); }
+    }
+});
