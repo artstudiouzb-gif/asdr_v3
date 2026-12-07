@@ -334,3 +334,29 @@ test('Перенос в каталог: документы блока стано
     assert_true(str_contains(implode(' | ', $mono['notes']), 'языковые версии'));
     assert_same('', \App\Core\DocumentsToCatalog::isoDate('31.02.2026'), 'несуществующая дата не переносится');
 });
+
+test('Документ: дата добавления — календарная дата словами, чужое значение не выводится', function (): void {
+    $prepared = DocumentPresenter::prepare(['title' => 'Т', 'url' => '/uploads/public/a.pdf', 'added' => '2026-03-12'], 'uz', documents_test_languages());
+    assert_same('2026-03-12', $prepared['added']);
+    assert_same('12-mart, 2026-yil', $prepared['added_label']);
+    // Дату тоже находит поиск по блоку.
+    assert_contains('12-mart', $prepared['search']);
+    // Языка без названий месяцев у форматтера нет — пишется латиницей.
+    assert_same('12-mart, 2026-yil', DocumentPresenter::prepare(['added' => '2026-03-12'], 'qq', documents_test_languages())['added_label']);
+
+    // Несуществующая дата и чужая строка не доходят до `datetime`.
+    foreach (['2026-02-31', '12.03.2026', '"><script>', ''] as $bad) {
+        assert_same('', DocumentPresenter::isoDate($bad));
+    }
+
+    $html = (string) BlockRenderer::render([
+        'id' => 4396,
+        'type' => 'docs_list',
+        'data' => json_encode(['variant' => 'grid', 'items' => [
+            ['title' => 'С датой', 'url' => '/uploads/public/a.pdf', 'added' => '2026-03-12'],
+            ['title' => 'Без даты', 'url' => '/uploads/public/b.pdf', 'added' => 'вчера'],
+        ]], JSON_UNESCAPED_UNICODE),
+    ])['html'];
+    assert_same(1, substr_count($html, 'class="doc-card__date"'));
+    assert_contains('<time class="doc-card__date" datetime="2026-03-12">', $html);
+});

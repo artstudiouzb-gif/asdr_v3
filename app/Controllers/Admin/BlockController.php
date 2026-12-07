@@ -1026,6 +1026,10 @@ final class BlockController
                         // «Правовые акты», в остальных лежат про запас.
                         'number' => trim((string) ($item['number'] ?? '')),
                         'date' => trim((string) ($item['date'] ?? '')),
+                        // Дата добавления: новому документу форма подставляет
+                        // сегодняшнюю, редактор правит её календарём. Пусто —
+                        // дата на сайте не выводится.
+                        'added' => \App\Core\DocumentPresenter::isoDate($item['added'] ?? ''),
                         // Пусто — как в настройке блока.
                         'open_as' => in_array($item['open_as'] ?? '', \App\Core\PdfViewer::VIEWS, true) ? (string) $item['open_as'] : '',
                     ];

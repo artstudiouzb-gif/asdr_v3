@@ -24,6 +24,9 @@ $compact = !empty($compact);
     <?php include __DIR__ . '/document_visual.php'; ?>
     <div class="doc-card__body">
         <span class="doc-card__title"><?= htmlspecialchars($presented['title'], ENT_QUOTES) ?></span>
+        <?php if ($presented['added'] !== ''): ?>
+            <time class="doc-card__date" datetime="<?= htmlspecialchars($presented['added'], ENT_QUOTES) ?>"><?= htmlspecialchars($presented['added_label'], ENT_QUOTES) ?></time>
+        <?php endif; ?>
         <?php $summaryClass = ''; include __DIR__ . '/document_summary.php'; ?>
         <?php $filesClass = ''; include __DIR__ . '/document_files.php'; ?>
     </div>

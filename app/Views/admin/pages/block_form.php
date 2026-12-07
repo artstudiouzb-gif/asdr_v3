@@ -1732,6 +1732,15 @@ $backLabel = $ownerIsProject ? 'Назад к проекту' : 'Назад к �
                 }
                 $html .= '</select><span class="form-hint">Книга — для брошюр и отчётов: страницы листаются, как у печатного издания. Работает у PDF из медиатеки.</span></div>';
 
+                // Новому документу (шаблон строки) подставляется сегодняшняя
+                // дата: «добавлен» значит день, когда его завели. У документов,
+                // сохранённых раньше, даты нет — придумывать её нечем.
+                $added = $idx === '__INDEX__'
+                    ? (new \DateTimeImmutable('now', new \DateTimeZone(\App\Core\DateFormatter::TIMEZONE)))->format('Y-m-d')
+                    : (string) ($item['added'] ?? '');
+                $html .= '<div class="form-field"><label>Дата добавления</label><input type="date" name="' . $name('added') . '" value="' . $esc($added) . '">'
+                    . '<span class="form-hint">Выводится под названием документа. Новому документу ставится сегодняшняя — её можно поменять. Оставьте пустым, чтобы дату не показывать.</span></div>';
+
                 $html .= '<div class="form-field"><label>Номер акта</label><input type="text" name="' . $name('number') . '" value="' . $esc($item['number'] ?? '') . '" placeholder="ПФ-6079"><span class="form-hint">Показывается в варианте «Правовые акты».</span></div>'
                     . '<div class="form-field"><label>Дата акта</label><input type="text" name="' . $name('date') . '" value="' . $esc($item['date'] ?? '') . '" placeholder="12 марта 2026 г."></div>'
                     . '<div class="form-field"><label>Подпись формата (необязательно)</label><input type="text" name="' . $name('meta') . '" value="' . $esc($item['meta'] ?? '') . '" placeholder="PDF · 2,4 МБ">'

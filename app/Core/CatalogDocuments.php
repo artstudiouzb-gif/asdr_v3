@@ -148,6 +148,8 @@ final class CatalogDocuments
                 'date' => $date !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1
                     ? DateFormatter::format($date, 'd.m.Y')
                     : $date,
+                // Дата добавления записи каталога — день, когда её завели.
+                'added' => DocumentPresenter::isoDate(substr((string) ($entry['created_at'] ?? ''), 0, 10)),
                 // Пусто — как в настройке блока.
                 'open_as' => in_array($openAs, PdfViewer::VIEWS, true) ? $openAs : '',
             ];
