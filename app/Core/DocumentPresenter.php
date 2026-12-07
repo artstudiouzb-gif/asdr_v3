@@ -125,7 +125,10 @@ final class DocumentPresenter
             $meta = $files !== [] ? $files[0]['meta'] : '';
         }
 
-        $search = mb_strtolower(trim($title . ' ' . $meta . ' ' . $extension . ' ' . strip_tags($description)));
+        $added = self::isoDate($document['added'] ?? '');
+        $addedLabel = $added !== '' ? self::dateLabel($added, $lang ?? Locale::current()) : '';
+
+        $search = mb_strtolower(trim($title . ' ' . $meta . ' ' . $extension . ' ' . strip_tags($description) . ' ' . $addedLabel));
 
         $cover = trim((string) ($document['cover'] ?? ''));
         if ($cover !== '' && !UrlGuard::isSafeMedia($cover)) {
@@ -143,7 +146,36 @@ final class DocumentPresenter
             'description' => $description,
             'cover' => $cover,
             'files' => $files,
+            'added' => $added,
+            'added_label' => $addedLabel,
         ];
+    }
+
+    /**
+     * Дата документа в виде «Y-m-d» или пустая строка. Значение приходит из
+     * формы и из файла шаблона страницы, поэтому проверяется и на выводе:
+     * чужая строка в атрибуте `datetime` — неверная разметка, а 31 февраля —
+     * дата, которой не было.
+     */
+    public static function isoDate(mixed $value): string
+    {
+        $value = is_scalar($value) ? trim((string) $value) : '';
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m) !== 1
+            || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            return '';
+        }
+
+        return $value;
+    }
+
+    /**
+     * Дата словами на языке страницы. Названия месяцев у форматтера есть для
+     * трёх языков; остальные языки сайта пишутся латиницей, ближе всего им
+     * узбекская запись.
+     */
+    private static function dateLabel(string $date, string $lang): string
+    {
+        return DateFormatter::long($date, in_array($lang, ['ru', 'uz', 'en'], true) ? $lang : 'uz');
     }
 
     /**

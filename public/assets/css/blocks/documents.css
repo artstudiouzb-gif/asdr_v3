@@ -140,6 +140,12 @@
     gap: 8px 12px;
     margin-top: 4px;
 }
+/* Дата добавления — подпись к названию, а не заголовок: мельче и тише. */
+.doc-card__date {
+    font-size: var(--step--2);
+    color: var(--gov-muted);
+    font-variant-numeric: tabular-nums;
+}
 /* Кнопки прижаты к низу карточки: в ряду с описаниями разной длины они
    стоят на одной линии. */
 .doc-card__body > .doc-files { margin-top: auto; padding-top: 4px; }
