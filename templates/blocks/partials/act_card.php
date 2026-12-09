@@ -61,6 +61,12 @@ $actTitle = (string) preg_replace_callback(
             <?php /* Без номера акта название и есть заголовок карточки: у изданий и
                      отчётов реквизитов нет, и обычным текстом оно терялось. */ ?>
             <p class="feature-card__text act-card__desc"><?= $actTitle ?></p>
+            <?php /* Дата публикации на сайте — не дата документа: та стоит рядом
+                     с номером. Поэтому здесь подпись словом, иначе две даты
+                     в одной карточке не различить. */ ?>
+            <?php if ($presented['added'] !== ''): ?>
+                <time class="doc-card__date act-card__added" datetime="<?= htmlspecialchars($presented['added'], ENT_QUOTES) ?>"><?= htmlspecialchars(t('Опубликовано') . ' ' . $presented['added_label'], ENT_QUOTES) ?></time>
+            <?php endif; ?>
         </div>
     </div>
     <?php $summaryClass = 'act-card__summary'; $summaryCover = !$hasMedia; include __DIR__ . '/document_summary.php'; ?>
