@@ -359,4 +359,19 @@ test('Документ: дата добавления — календарная
     ])['html'];
     assert_same(1, substr_count($html, 'class="doc-card__date"'));
     assert_contains('<time class="doc-card__date" datetime="2026-03-12">', $html);
+
+    // У «Правовых актов» своя карточка, и дата не должна теряться ни в
+    // сетке, ни в карусели.
+    foreach (['grid', 'carousel'] as $layout) {
+        $acts = (string) BlockRenderer::render([
+            'id' => 4397,
+            'type' => 'docs_list',
+            'data' => json_encode(['variant' => 'acts', 'layout' => $layout, 'items' => [
+                ['title' => 'Акт', 'url' => '/uploads/public/a.pdf', 'added' => '2026-03-12'],
+                ['title' => 'Акт 2', 'url' => '/uploads/public/b.pdf'],
+            ]], JSON_UNESCAPED_UNICODE),
+        ])['html'];
+        assert_same(1, substr_count($acts, 'act-card__added'), $layout);
+        assert_contains('datetime="2026-03-12">Опубликовано ', $acts);
+    }
 });
