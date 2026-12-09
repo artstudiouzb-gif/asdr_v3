@@ -339,8 +339,9 @@ test('Документ: дата добавления — календарная
     $prepared = DocumentPresenter::prepare(['title' => 'Т', 'url' => '/uploads/public/a.pdf', 'added' => '2026-03-12'], 'uz', documents_test_languages());
     assert_same('2026-03-12', $prepared['added']);
     assert_same('12-mart, 2026-yil', $prepared['added_label']);
-    // Дату тоже находит поиск по блоку.
+    // Дату тоже находит поиск по блоку — и словами, и цифрами.
     assert_contains('12-mart', $prepared['search']);
+    assert_contains('12.03.2026', $prepared['search']);
     // Языка без названий месяцев у форматтера нет — пишется латиницей.
     assert_same('12-mart, 2026-yil', DocumentPresenter::prepare(['added' => '2026-03-12'], 'qq', documents_test_languages())['added_label']);
 
@@ -372,6 +373,9 @@ test('Документ: дата добавления — календарная
             ]], JSON_UNESCAPED_UNICODE),
         ])['html'];
         assert_same(1, substr_count($acts, 'act-card__added'), $layout);
-        assert_contains('datetime="2026-03-12">Опубликовано ', $acts);
+        // Дата — плашкой в подвале, цифрами; для диктора подписана.
+        assert_contains('<time class="act-card__added" datetime="2026-03-12">', $acts);
+        assert_contains('<span class="visually-hidden">Опубликовано </span>12.03.2026</time>', $acts);
+        assert_true(strpos($acts, 'act-card__added') > strpos($acts, 'act-card__foot'), 'дата в подвале');
     }
 });

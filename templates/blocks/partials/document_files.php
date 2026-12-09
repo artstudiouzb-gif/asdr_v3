@@ -10,9 +10,17 @@ use App\Core\Icon;
  *
  * @var array{title:string,meta:string,files:list<array{lang:string,label:string,name:string,url:string,href:string,book:bool,meta:string,extension:string,direct_file:bool,viewable:bool,current:bool}>} $presented
  * @var string $filesClass
+ * @var string|null $filesExtra готовая разметка в конец подвала (дата акта)
  */
 $docFiles = $presented['files'];
+$filesExtra = isset($filesExtra) ? (string) $filesExtra : '';
+$filesClassAttr = isset($filesClass) && $filesClass !== '' ? ' ' . $filesClass : '';
 if ($docFiles === []) {
+    // Без файла подвал пуст, и его линия висела бы обрывом — но дате
+    // публикации место всё равно нужно.
+    if ($filesExtra !== '') {
+        echo '<span class="doc-files' . $filesClassAttr . '">' . $filesExtra . '</span>';
+    }
     return;
 }
 $mainFile = $docFiles[0];
@@ -35,7 +43,7 @@ $fileAttrs = static function (array $file): string {
         . ($file['lang'] !== '' ? ' hreflang="' . htmlspecialchars($file['lang'], ENT_QUOTES) . '"' : '');
 };
 ?>
-<span class="doc-files<?= isset($filesClass) && $filesClass !== '' ? ' ' . $filesClass : '' ?>">
+<span class="doc-files<?= $filesClassAttr ?>">
     <a class="doc-files__main" <?= $fileAttrs($mainFile) ?>>
         <?= Icon::render($mainFile['book'] ? 'book' : ($mainFile['direct_file'] && !$mainFile['viewable'] ? 'download' : 'external-link'), 18, 'doc-files__icon', 1.8) ?>
         <span class="doc-files__action"><?= htmlspecialchars($mainFile['name'] !== '' ? $mainFile['name'] : t($mainFile['direct_file'] && !$mainFile['viewable'] ? 'Скачать' : 'Открыть'), ENT_QUOTES) ?></span>
@@ -53,4 +61,5 @@ $fileAttrs = static function (array $file): string {
             <?php endforeach; ?>
         </span>
     <?php endif; ?>
+    <?= $filesExtra ?>
 </span>
