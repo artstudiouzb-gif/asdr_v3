@@ -92,11 +92,11 @@
     },
     "/assets/css/blocks/documents.css": {
       "path": "/assets/css/blocks/documents.min.css",
-      "sourceSha256": "8c9b7fc86187a1c98ddcfe91ee5becb595cc99ab987017d72b1c7ee13c73d7aa",
-      "sha256": "ecbe880892d03e1d02a6beffe01d85a43bc8e808824e7186af42c8da529d8018",
-      "raw": 7122,
-      "gzip": 2122,
-      "brotli": 1816
+      "sourceSha256": "4fc5a74d668ced19de3b0da669bb6a181b1b770eb1be23c9ffb33c45ad79f23c",
+      "sha256": "29e4058bfe5edc9a8ddd2e556cb13564dd5019799ea4b8fb22623f02a1f86396",
+      "raw": 7827,
+      "gzip": 2235,
+      "brotli": 1917
     },
     "/assets/css/blocks/embed.css": {
       "path": "/assets/css/blocks/embed.min.css",

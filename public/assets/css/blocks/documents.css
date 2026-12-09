@@ -235,6 +235,21 @@
    оно замыкало бы растянутую ссылку в полосе подвала, и карточка
    открывалась бы только по нижней строке. */
 .doc-files.act-card__foot { position: static; justify-content: flex-start; margin-top: auto; }
+/* Дата публикации — плашкой в конце подвала. Без переводов файла она уходит
+   к правому краю; не хватает места — встаёт строкой ниже, от левого края. */
+.doc-files.act-card__foot:not(:has(.doc-files__langs)) { justify-content: space-between; }
+.act-card__added {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--gov-navy) 6%, var(--gov-surface));
+    color: var(--gov-muted);
+    font-size: var(--step--2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
 /* Шапка акта: лист формата сверху, под ним реквизиты и название. Рядом с
    листом названию оставалась половина узкой карточки (в ряду из пяти —
    около 180px), и оно ломалось на каждом втором слове; колонкой текст
@@ -249,6 +264,18 @@
     gap: 14px;
     margin: 0;
 }
+/* Широкой карточке лист формата и название — в один ряд: в колонку лист
+   стоял один в строке, а рядом с ним оставалось пустое место. Решает
+   ширина самой карточки (у акта с обложкой — её колонки текста не узнать,
+   поэтому порог выше). */
+.feature-card.act-card { container: act-card / inline-size; }
+@container act-card (min-width: 420px) {
+    .act-card:not(.act-card--media) .act-card__editorial-head { flex-direction: row; gap: 16px; }
+}
+@container act-card (min-width: 600px) {
+    .act-card--media .act-card__editorial-head { flex-direction: row; gap: 16px; }
+}
+.act-card__editorial-head > .doc-visual { flex: none; }
 .act-card__heading {
     display: flex;
     flex: 1 1 auto;
