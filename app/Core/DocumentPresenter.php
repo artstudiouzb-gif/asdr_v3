@@ -127,8 +127,10 @@ final class DocumentPresenter
 
         $added = self::isoDate($document['added'] ?? '');
         $addedLabel = $added !== '' ? self::dateLabel($added, $lang ?? Locale::current()) : '';
+        // Короткая запись «04.12.2026» — для плашки в подвале акта.
+        $addedNumeric = $added !== '' ? implode('.', array_reverse(explode('-', $added))) : '';
 
-        $search = mb_strtolower(trim($title . ' ' . $meta . ' ' . $extension . ' ' . strip_tags($description) . ' ' . $addedLabel));
+        $search = mb_strtolower(trim($title . ' ' . $meta . ' ' . $extension . ' ' . strip_tags($description) . ' ' . $addedLabel . ' ' . $addedNumeric));
 
         $cover = trim((string) ($document['cover'] ?? ''));
         if ($cover !== '' && !UrlGuard::isSafeMedia($cover)) {
@@ -148,6 +150,7 @@ final class DocumentPresenter
             'files' => $files,
             'added' => $added,
             'added_label' => $addedLabel,
+            'added_numeric' => $addedNumeric,
         ];
     }
 

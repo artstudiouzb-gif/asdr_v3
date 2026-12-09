@@ -61,17 +61,21 @@ $actTitle = (string) preg_replace_callback(
             <?php /* Без номера акта название и есть заголовок карточки: у изданий и
                      отчётов реквизитов нет, и обычным текстом оно терялось. */ ?>
             <p class="feature-card__text act-card__desc"><?= $actTitle ?></p>
-            <?php /* Дата публикации на сайте — не дата документа: та стоит рядом
-                     с номером. Поэтому здесь подпись словом, иначе две даты
-                     в одной карточке не различить. */ ?>
-            <?php if ($presented['added'] !== ''): ?>
-                <time class="doc-card__date act-card__added" datetime="<?= htmlspecialchars($presented['added'], ENT_QUOTES) ?>"><?= htmlspecialchars(t('Опубликовано') . ' ' . $presented['added_label'], ENT_QUOTES) ?></time>
-            <?php endif; ?>
         </div>
     </div>
     <?php $summaryClass = 'act-card__summary'; $summaryCover = !$hasMedia; include __DIR__ . '/document_summary.php'; ?>
     <?php /* У акта без файла подвал пуст: его линия висела бы под названием
              как обрыв карточки, поэтому партиал без файлов не печатает ничего. */ ?>
-    <?php $filesClass = 'act-card__foot'; include __DIR__ . '/document_files.php'; ?>
+    <?php /* Дата публикации на сайте — плашкой в подвале, рядом с файлом:
+             текстовая колонка начинается с названия, а дата стоит на одном
+             месте у карточек с обложкой и без неё. Это не дата документа —
+             та стоит рядом с номером, — поэтому для диктора она подписана. */ ?>
+    <?php $filesExtra = $presented['added'] !== ''
+        ? '<time class="act-card__added" datetime="' . htmlspecialchars($presented['added'], ENT_QUOTES) . '">'
+            . \App\Core\Icon::render('calendar', 14)
+            . '<span class="visually-hidden">' . htmlspecialchars(t('Опубликовано'), ENT_QUOTES) . ' </span>'
+            . htmlspecialchars($presented['added_numeric'], ENT_QUOTES) . '</time>'
+        : ''; ?>
+    <?php $filesClass = 'act-card__foot'; include __DIR__ . '/document_files.php'; $filesExtra = ''; ?>
     <?php if ($hasMedia): ?></div></div><?php endif; ?>
 </article>
