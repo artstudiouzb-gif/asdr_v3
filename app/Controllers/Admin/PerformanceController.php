@@ -210,6 +210,7 @@ final class PerformanceController
         // Доля посетителей, с которых собираем метрики: 1–100 %.
         $vitalsSample = max(1, min(100, (int) ($_POST['perf_vitals_sample'] ?? 100)));
         Setting::set('perf_vitals_sample', (string) round($vitalsSample / 100, 2));
+        Setting::set(\App\Core\Uploader::COMPRESS_SETTING, !empty($_POST['perf_image_compress']) ? '1' : '0');
         Setting::set('perf_webp_quality', (string) $quality);
         Setting::set('perf_image_max_width', (string) $imgMaxW);
         Setting::set('perf_cdn_url', (string) $cdn);

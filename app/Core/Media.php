@@ -468,6 +468,11 @@ final class Media
      */
     private static function webpVariants(string $url): ?array
     {
+        // Сжатие выключено — показываем оригиналы, копии на диске не трогаем:
+        // включили обратно — они снова в деле.
+        if (!Uploader::compressionEnabled()) {
+            return null;
+        }
         if (array_key_exists($url, self::$variantCache)) {
             return self::$variantCache[$url];
         }
