@@ -176,7 +176,7 @@ final class Uploader
         if ($extension === 'svg') {
             self::sanitizeSvgFile($destination);
         }
-        if (in_array($extension, ['jpg', 'jpeg', 'png'], true)) {
+        if (in_array($extension, ['jpg', 'jpeg', 'png'], true) && self::compressionEnabled()) {
             self::optimizeImage($destination);
         }
 
@@ -412,6 +412,25 @@ final class Uploader
      * выигрыша нет, а `<picture>` отдаёт браузеру копию вместо оригинала.
      */
     public const FULL_WEBP_MAX_RATIO = 0.75;
+
+    /**
+     * «Сжимать фотографии» («Производительность» → «Изображения»). Выключено —
+     * загрузка хранит файл ровно таким, каким его прислали (без уменьшения
+     * оригинала и без WebP-копий), а сайт отдаёт оригиналы и у старых снимков
+     * (`Media::webpVariants`): иначе выключенная настройка меняла бы только
+     * новые фото, а на старых оставалось бы пересжатие, ради которого её и
+     * выключают. Цена — вес: на телефон уходит оригинал, а не копия 800px.
+     */
+    public const COMPRESS_SETTING = 'perf_image_compress';
+
+    public static function compressionEnabled(): bool
+    {
+        try {
+            return \App\Models\Setting::get(self::COMPRESS_SETTING, '1') !== '0';
+        } catch (\Throwable) {
+            return true;
+        }
+    }
 
     private static function webpQuality(): int
     {

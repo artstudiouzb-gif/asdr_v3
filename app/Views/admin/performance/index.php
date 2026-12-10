@@ -196,6 +196,11 @@ $size = static function (mixed $bytes): string {
 
         <div class="header-builder__group" id="perf-images">
             <h3>Изображения</h3>
+            <div class="form-field form-field--checkbox">
+                <input type="checkbox" id="perf_image_compress" name="perf_image_compress" value="1" <?= $on(\App\Core\Uploader::COMPRESS_SETTING, '1') ? 'checked' : '' ?>>
+                <label for="perf_image_compress">Сжимать фотографии</label>
+                <span class="form-hint">Выключено — загруженный файл хранится как есть (без уменьшения и WebP-копий), а сайт показывает оригиналы и у ранее загруженных фото. Качество не теряется, но страницы тяжелеют: на телефон уходит полный файл. Уже созданные копии остаются на диске и снова используются, если включить сжатие обратно.</span>
+            </div>
             <div class="form-field">
                 <label for="perf_webp_quality">Качество WebP (40–95)</label>
                 <input type="number" id="perf_webp_quality" name="perf_webp_quality" min="40" max="95" value="<?= $val('perf_webp_quality', (string) \App\Core\Uploader::WEBP_QUALITY_DEFAULT) ?>">
