@@ -527,10 +527,24 @@ final class TranslationGroupHelper
         self::ensureSchema();
 
         $recordId = (int) ($currentRecord['id'] ?? 0);
-        $currentLang = (string) ($currentRecord['lang'] ?? Language::defaultCode());
+        $defaultCode = Language::defaultCode();
+        // Язык новой записи выбирает редактор: прежде здесь было только
+        // скрытое поле с языком по умолчанию, и первую версию на другом
+        // языке завести было нечем — она получалась лишь переводом.
+        // Подсказка из адреса (/create?lang=ru) — выбор по умолчанию.
+        $currentLang = (string) ($currentRecord['lang'] ?? '');
+        if ($currentLang === '' && $recordId === 0) {
+            $currentLang = (string) ($_GET['lang'] ?? '');
+        }
+        if (!Language::isActive($currentLang)) {
+            $currentLang = $defaultCode;
+        }
         $translations = $recordId > 0 ? self::getTranslations($module, $recordId) : [];
         $languages = Language::active();
-        $defaultCode = Language::defaultCode();
+
+        if ($recordId === 0) {
+            return self::renderNewRecordLanguage($languages, $currentLang, $defaultCode);
+        }
 
         $currentLangName = strtoupper($currentLang);
         foreach ($languages as $l) {
@@ -616,6 +630,40 @@ final class TranslationGroupHelper
                         </div>
                     <?php endif; ?>
                 <?php endforeach; ?>
+            </div>
+        </div>
+        <?php
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * Карточка языка у ещё не сохранённой записи: выбор языка вместо списка
+     * переводов — переводы создаются от сохранённой записи.
+     *
+     * @param array<int, array<string, mixed>> $languages
+     */
+    private static function renderNewRecordLanguage(array $languages, string $currentLang, string $defaultCode): string
+    {
+        ob_start();
+        ?>
+        <div class="form-card multilang-group-card u-inline-c18e1e5580">
+            <div class="u-inline-342ce139a0">
+                <h3 class="u-inline-7defd547d2">
+                    <?= Icon::render('world', 19, 'u-inline-aa5e5b184d') ?>
+                    Язык и переводы
+                </h3>
+            </div>
+            <div class="form-field">
+                <label for="record_lang">Язык записи</label>
+                <select id="record_lang" name="lang">
+                    <?php foreach ($languages as $lang): ?>
+                        <?php $code = (string) $lang['code']; ?>
+                        <option value="<?= htmlspecialchars($code, ENT_QUOTES) ?>" <?= $code === $currentLang ? 'selected' : '' ?>>
+                            <?= htmlspecialchars((string) $lang['name'], ENT_QUOTES) ?><?= $code === $defaultCode ? ' (основной)' : '' ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <span class="form-hint">Версии на других языках создаются кнопкой «Создать перевод» после сохранения.</span>
             </div>
         </div>
         <?php
