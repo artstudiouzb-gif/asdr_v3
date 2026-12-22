@@ -714,7 +714,7 @@ $existingPoll = !empty($news['id']) ? \App\Models\NewsPoll::findByNews((int) $ne
     </form>
 <?php endif; ?>
 
-<script>
+<script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
 document.addEventListener('click', function(e) {
     var btn = e.target.closest('[data-add-doc-row]');
     if (btn) {
@@ -722,6 +722,8 @@ document.addEventListener('click', function(e) {
         var container = document.querySelector('[data-docs-container="' + langCode + '"]');
         if (container) {
             var count = container.querySelectorAll('.doc-item-row').length;
+            // После удаления строки из середины номер по числу строк уже занят.
+            while (container.querySelector('[name="docs[' + count + '][title]"]')) { count++; }
             var namePrefix = 'docs[' + count + ']';
 
             var row = document.createElement('div');
