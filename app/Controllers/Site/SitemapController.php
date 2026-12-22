@@ -230,8 +230,13 @@ final class SitemapController
             . ' xmlns:xhtml="http://www.w3.org/1999/xhtml"'
             . ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
 
+        // Скрытый язык — одним правилом на все виды записей: разделы и каталоги
+        // спрашивали publicCodes() сами, а страницы, новости, проекты и альбомы
+        // отдавали все версии, и в карту попадали адреса, отвечающие 404.
+        $public = array_flip($langs);
         $seen = [];
         foreach ($entries as $entry) {
+            $entry['links'] = array_intersect_key($entry['links'], $public);
             $xml .= self::renderEntry($entry, $seen);
         }
 
@@ -563,6 +568,15 @@ final class SitemapController
         if ($lang !== '') {
             $sql .= " AND n.lang = :lang";
             $sqlParams[':lang'] = $lang;
+        }
+        // Новость скрытого языка в ленте вела бы подписчика на 404.
+        $marks = [];
+        foreach (Language::publicCodes() as $i => $code) {
+            $marks[] = ':public' . $i;
+            $sqlParams[':public' . $i] = $code;
+        }
+        if ($marks !== []) {
+            $sql .= ' AND n.lang IN (' . implode(', ', $marks) . ')';
         }
         $sql .= " ORDER BY n.published_at DESC LIMIT 50";
 
