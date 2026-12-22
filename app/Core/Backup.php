@@ -487,15 +487,29 @@ final class Backup
             if (!is_dir($filesTargetDir) && !mkdir($filesTargetDir, 0750, true) && !is_dir($filesTargetDir)) {
                 throw new \RuntimeException('Целевой каталог файлов недоступен.');
             }
+            /** @var \ArrayObject<int, string> $skipped */
+            $skipped = new \ArrayObject();
             foreach (['uploads/public', 'uploads/protected'] as $sub) {
                 $src = $tmp . '/' . $sub;
                 if (is_dir($src)) {
-                    $report['files'] += self::copyTree($src, $filesTargetDir . '/' . $sub);
+                    $report['files'] += self::copyTree(
+                        $src,
+                        $filesTargetDir . '/' . $sub,
+                        $sub === 'uploads/public' ? $skipped : null
+                    );
                 }
             }
 
             $report['ok'] = true;
             $report['messages'][] = sprintf('Восстановлено таблиц: %d, файлов: %d.', $report['tables'], $report['files']);
+            if (count($skipped) > 0) {
+                $report['messages'][] = 'Пропущены файлы, которых в загрузках быть не может: '
+                    . implode(', ', array_slice($skipped->getArrayCopy(), 0, 5)) . '.';
+                Logger::security('Восстановление пропустило исполняемые файлы архива', [
+                    'archive' => basename($zipPath),
+                    'files' => array_slice($skipped->getArrayCopy(), 0, 20),
+                ]);
+            }
         } finally {
             self::removeTree($tmp);
         }
@@ -527,8 +541,26 @@ final class Backup
         }
     }
 
-    /** Рекурсивно копирует дерево, возвращает число скопированных файлов. */
-    private static function copyTree(string $src, string $dst): int
+    /**
+     * Файл, который веб-сервер исполнит или примет за свои настройки. В
+     * публичных загрузках таких не бывает — их не пропускает Uploader, — а
+     * архив мог собрать кто угодно: `.htaccess` из него отменил бы запрет на
+     * запуск PHP в загрузках. Расширение ищется в любом месте имени:
+     * `AddHandler` Apache исполняет и `shell.php.jpg`.
+     */
+    public static function isServerControlled(string $name): bool
+    {
+        return str_starts_with($name, '.')
+            || preg_match('/\.(?:php\d?|phtml|phps|pht|phar|cgi|fcgi|pl|py|sh|shtml|asp|aspx|jsp)(?:\.|$)/i', $name) === 1;
+    }
+
+    /**
+     * Рекурсивно копирует дерево, возвращает число скопированных файлов.
+     *
+     * @param \ArrayObject<int, string>|null $skipped задан — исполняемые файлы
+     *        не копируются, а их пути складываются сюда
+     */
+    private static function copyTree(string $src, string $dst, ?\ArrayObject $skipped = null): int
     {
         if (!is_dir($dst) && !mkdir($dst, 0750, true) && !is_dir($dst)) {
             throw new \RuntimeException('Не удалось создать каталог: ' . $dst);
@@ -544,6 +576,8 @@ final class Backup
             $target = $dst . '/' . $rel;
             if ($item->isDir()) {
                 @mkdir($target, 0750, true);
+            } elseif ($skipped !== null && self::isServerControlled($item->getFilename())) {
+                $skipped->append($rel);
             } else {
                 @copy($item->getPathname(), $target);
                 $count++;
