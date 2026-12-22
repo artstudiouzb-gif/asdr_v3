@@ -117,6 +117,7 @@ $cardClasses = ($cardBg !== '' ? ' block-cards--custom-bg' : '')
 // роли темы: прежние --gov-accent/--gov-primary/--gov-text не объявлены
 // нигде, и срабатывал зашитый запасной #17999b при любом акценте из админки.
 $isSteps = false;
+$isChecklist = false;
 if ($variant === 'icon' && $visualStyle === 'new') {
     $cardClasses .= ' block-cards--style-new';
     $resolvedCardGap = $cardGap > 0 ? $cardGap . 'px' : 'clamp(20px,2.4vw,36px)';
@@ -135,8 +136,11 @@ if ($variant === 'icon' && $visualStyle === 'new') {
     // над заголовком оставалась пустота. Здесь номер — узел на общей линии.
     // Только один ряд: шесть карточек в два ряда — это перечень тем, и линия
     // придумала бы между ними порядок.
-    $isSteps = $numbering && !$explicitSlider && $itemCount > 1 && $itemCount <= $columns
-        && array_filter($items, static fn (array $item): bool => !empty($item['icon_svg'])) === [];
+    $withoutIcons = array_filter($items, static fn (array $item): bool => !empty($item['icon_svg'])) === [];
+    $isSteps = $numbering && $withoutIcons && !$explicitSlider && $itemCount > 1 && $itemCount <= $columns;
+    // Ни иконок, ни номеров — это перечень. Верхняя строка карточки пустовала,
+    // и над каждым заголовком висело место под иконку, которой нет.
+    $isChecklist = !$numbering && $withoutIcons && !$explicitSlider && $itemCount > 1;
     if ($isSteps) {
         $cardClasses .= ' block-cards--steps';
         $steps = $scope . ' .block-cards--steps';
@@ -160,6 +164,20 @@ if ($variant === 'icon' && $visualStyle === 'new') {
             . $steps . ' .feature-card__top{margin:0;}'
             . $steps . ' .feature-card__content{padding-top:10px;}'
             . $steps . ' .feature-card:not(:last-child)::after{top:58px;bottom:6px;left:25px;right:auto;width:2px;height:auto;}}';
+    }
+    if ($isChecklist) {
+        $cardClasses .= ' block-cards--checklist';
+        $list = $scope . ' .block-cards--checklist';
+        $templateCss .= $list . ' .section-head{border-bottom:0;padding-bottom:0;margin-bottom:20px;}';
+        $templateCss .= $list . ' .cards-grid{gap:' . ($cardGap > 0 ? $cardGap . 'px' : '12px') . ';}';
+        $templateCss .= $list . ' .feature-card,' . $list . ' .feature-card:hover{display:flex;flex-direction:row;align-items:flex-start;gap:14px;padding:18px 20px;background:var(--card-bg,var(--gov-surface));border:1px solid var(--gov-border);border-radius:var(--radius);}';
+        $templateCss .= $list . ' a.feature-card:hover{border-color:var(--gov-teal);}';
+        $templateCss .= $list . ' .feature-card__top{flex:none;width:auto;margin:0;}';
+        $templateCss .= $list . ' .feature-card__check{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--gov-teal) 14%,transparent);color:var(--gov-teal-text);}';
+        $templateCss .= $list . ' .feature-card__content{flex:1;min-width:0;}';
+        $templateCss .= $list . ' .feature-card__title{margin:0;font-size:var(--step-0);line-height:28px;}';
+        $templateCss .= $list . ' .feature-card__text{margin:6px 0 0;max-width:none;}';
+        $templateCss .= '@media (max-width:640px){' . $list . ' .cards-grid{grid-template-columns:minmax(0,1fr);}}';
     }
 }
 ?>
@@ -302,7 +320,7 @@ if ($variant === 'icon' && $visualStyle === 'new') {
     // остаются столбцом: полоса из двух прячет половину ради одной строки.
     // Управление у такой полосы стоит под ней, а не в шапке — на телефоне
     // оно нужно у пальца, рядом с карточками.
-    $mobileTrack = !$isSteps && !$explicitSlider && $layout === 'auto' && $itemCount > 2;
+    $mobileTrack = !$isSteps && !$isChecklist && !$explicitSlider && $layout === 'auto' && $itemCount > 2;
     $cardsCarousel = $explicitSlider || $mobileTrack;
     ?>
     <div class="block-cards<?= $cardClasses ?><?= $numbering ? ' block-cards--numbered' : '' ?>"<?= $cardsCarousel ? ' data-carousel' : '' ?>>
@@ -346,6 +364,8 @@ if ($variant === 'icon' && $visualStyle === 'new') {
                         <div class="feature-card__top">
                             <?php if ($hasIcon): ?>
                                 <span class="feature-card__icon" aria-hidden="true"><?= OwnIcons::render($item['icon_svg'], $iconSize) ?></span>
+                            <?php elseif ($isChecklist): ?>
+                                <span class="feature-card__check" aria-hidden="true"><?= \App\Core\Icon::render('check', 18) ?></span>
                             <?php else: ?>
                                 <span class="feature-card__spacer"></span>
                             <?php endif; ?>
