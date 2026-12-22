@@ -296,11 +296,11 @@
       "sources": [
         "/assets/css/admin.css"
       ],
-      "sourceSha256": "a1f2597bb40c9fd58245f0d8d1d230f461d831f5f76b2df3d150b41a3cad2e19",
-      "sha256": "88defde9b15f9d31b422eb8ee796af9f5b0c04e2262461efe0b3f1d7e0d30b4a",
-      "raw": 280801,
-      "gzip": 47682,
-      "brotli": 38655
+      "sourceSha256": "efc8d5fa8ebbc3e24598d99fd29b72b0958c899dc39a8b3e978a32e595f48225",
+      "sha256": "28b90d28cc8c093a440a78ae52b9eb98b7f84a29ab6f29036a24c81156b3e475",
+      "raw": 281137,
+      "gzip": 47737,
+      "brotli": 38712
     },
     "/assets/admin/admin-shell.min.css": {
       "sources": [
@@ -345,11 +345,11 @@
         "/assets/js/admin-gallery-dropzone.js",
         "/assets/js/admin-media-loadmore.js"
       ],
-      "sourceSha256": "f34e720517d6fe0ccc328189a9f1425c2abb07dac0a7db9d807b56b6f13642f1",
-      "sha256": "00ab802ea2c518a9eb9c7b98dc4362edb116e120b0f65d98ed1bad4c97e4f6e8",
-      "raw": 136021,
-      "gzip": 36384,
-      "brotli": 30648
+      "sourceSha256": "a227c86ac933fb40c6f1d06852ca9ddbbe37731c5e3bb463dc4719956c5bd04c",
+      "sha256": "b33253d2033b88c2c93a444ee72c206573a9758319f8c550278003baf33a7ce1",
+      "raw": 136263,
+      "gzip": 36507,
+      "brotli": 30704
     }
   }
 }

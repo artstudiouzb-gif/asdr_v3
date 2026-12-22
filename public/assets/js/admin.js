@@ -3106,6 +3106,8 @@
     var search = picker ? picker.querySelector('[data-icon-picker-search]') : null;
     var results = picker ? picker.querySelector('[data-icon-picker-results]') : null;
     var count = picker ? picker.querySelector('[data-icon-picker-count]') : null;
+    // Русские подписи своих иконок (Icon::OWN_LABELS): по ним их и ищут.
+    var ownLabels = picker ? JSON.parse(picker.getAttribute('data-own-labels') || '{}') : {};
     var activeField = null;
     var iconNames = null;
     var restoreFocus = null;
@@ -3166,18 +3168,26 @@
         if (!results || !Array.isArray(iconNames)) { return; }
         var normalized = cleanName(query) || String(query || '').trim().toLowerCase();
         var filtered = iconNames.filter(function (name) {
-            return normalized === '' || name.indexOf(normalized) !== -1;
+            return normalized === '' || name.indexOf(normalized) !== -1
+                || (ownLabels[name] || '').toLowerCase().indexOf(normalized) !== -1;
         });
         var visible = filtered.slice(0, 180);
         results.innerHTML = '';
+        var group = null;
         visible.forEach(function (name) {
+            var own = name in ownLabels;
+            if (own !== group) {
+                group = own;
+                results.insertAdjacentHTML('beforeend', '<h3 class="tabler-picker__group">'
+                    + (own ? 'Иконки агентства' : 'Общий набор') + '</h3>');
+            }
             var button = document.createElement('button');
             button.type = 'button';
-            button.className = 'tabler-picker__item';
+            button.className = 'tabler-picker__item' + (own ? ' tabler-picker__item--own' : '');
             button.setAttribute('data-icon-picker-value', name);
-            button.setAttribute('title', name);
-            button.innerHTML = iconMarkup(name, 24) + '<span></span>';
-            button.querySelector('span').textContent = name;
+            button.title = name;
+            button.innerHTML = iconMarkup(name, own ? 44 : 24) + '<span></span>';
+            button.querySelector('span').textContent = ownLabels[name] || name;
             results.appendChild(button);
         });
         if (visible.length === 0) {
@@ -3221,9 +3231,10 @@
         restoreFocus = button;
         picker.hidden = false;
         document.body.classList.add('has-icon-picker');
-        var input = activeField.querySelector('[data-icon-input]');
+        // Поиск открывается пустым: с именем текущей иконки каталог сводился
+        // к ней одной, и остальных было не видно.
         if (search) {
-            search.value = input ? input.value : '';
+            search.value = '';
             search.focus();
         }
         loadCatalog();

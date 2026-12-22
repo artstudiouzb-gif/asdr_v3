@@ -114,3 +114,16 @@ test('Знаки соцсетей и кнопка видео сплошные, �
     assert_contains('relnews-card__date', $feed, 'дата на месте');
     assert_true(!str_contains($feed, '#tabler-calendar'), 'значка календаря нет');
 });
+
+test('Каталог иконок в панели открывается со своими иконками', function (): void {
+    // Само окно — пустой поиск и порядок групп — проверяет admin-visual.spec.js.
+    assert_true(
+        preg_match('~asdr-icon-catalog" content="[^"]+\?v=\d{6,}"~', \App\Core\Icon::browserConfigHtml()) === 1,
+        'адрес каталога с отпечатком'
+    );
+    $catalog = json_decode((string) file_get_contents(APP_ROOT . '/public' . \App\Core\Icon::CATALOG_PATH), true);
+    $own = array_values(array_filter($catalog['icons'], static fn (string $name): bool => str_starts_with($name, 'agency-')));
+    assert_same($own, array_slice($catalog['icons'], 0, count($own)), 'свои иконки первые');
+    $labelled = array_keys(\App\Core\Icon::ownLabels());
+    assert_same([], array_values(array_diff($own, $labelled)), 'у каждой своей иконки есть русская подпись');
+});
