@@ -29,5 +29,12 @@ test('«Карточки»: нумерация без иконок — шаги 
     assert_not_contains('block-cards--steps', $render(['layout' => 'slider'])['html']);
     // Два ряда — перечень, а не процесс.
     assert_not_contains('block-cards--steps', $render(['columns' => 3])['html']);
+    // Без номеров и иконок — список с отметками, а не пустое место над словом.
+    $list = $render(['numbering' => '', 'columns' => 2])['html'];
+    assert_contains('block-cards--checklist', $list);
+    assert_same(4, substr_count($list, 'class="feature-card__check"'));
+    assert_not_contains('cards-track--mobile', $list);
+    assert_not_contains('block-cards--checklist', $render(['numbering' => ''], 'target')['html']);
+    assert_not_contains('block-cards--checklist', $render([])['html']);
     assert_not_contains('block-cards--steps', $render(['card_style' => 'classic'])['html']);
 });
