@@ -29,7 +29,7 @@ final class SocialIcons
     {
         $key = strtolower(trim($network));
         if (isset(self::ICONS[$key])) {
-            return Icon::render(self::ICONS[$key], $size, 'social-icon', 1.7);
+            return Icon::solid(self::ICONS[$key], $size, 'social-icon');
         }
 
         return htmlspecialchars(mb_strtoupper(mb_substr($network, 0, 1)), ENT_QUOTES);

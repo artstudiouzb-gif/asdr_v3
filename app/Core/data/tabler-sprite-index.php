@@ -5755,4 +5755,11 @@ return [
     'agency-mini-solution' => [2083846, 448],
     'agency-mini-geoportal' => [2084294, 348],
     'agency-mini-dialogue' => [2084642, 489],
+    'brand-telegram-filled' => [2085131, 258],
+    'brand-facebook-filled' => [2085389, 459],
+    'brand-instagram-filled' => [2085848, 339],
+    'brand-linkedin-filled' => [2086187, 470],
+    'brand-x-filled' => [2086657, 436],
+    'brand-youtube-filled' => [2087093, 280],
+    'player-play-filled' => [2087373, 205],
 ];

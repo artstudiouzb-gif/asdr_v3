@@ -22,7 +22,7 @@ final class Icon
      * появлялась бы пустая рамка. Список сверяется тестом с frontend.js.
      */
     public const RUNTIME_ICONS = [
-        'brand-telegram', 'check', 'chevron-left', 'chevron-right',
+        'brand-telegram-filled', 'check', 'chevron-left', 'chevron-right',
         'circle-check', 'circle-x', 'copy', 'download', 'x',
     ];
 
@@ -183,6 +183,17 @@ final class Icon
             . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'
             . $stroke . '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
             . '<use href="' . htmlspecialchars($href, ENT_QUOTES) . '"></use></svg>';
+    }
+
+    /**
+     * Сплошной вариант иконки: знаки соцсетей и кнопка видео мелкие, и
+     * контурными они терялись. Нет сплошного рисунка — остаётся контурный.
+     */
+    public static function solid(mixed $name, int $size = 16, string $class = 'ui-icon'): string
+    {
+        $filled = self::resolvedName($name) . '-filled';
+
+        return self::render(self::isAvailable($filled) ? $filled : $name, $size, $class);
     }
 
     /**

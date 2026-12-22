@@ -73,7 +73,7 @@ $templateCss = '#block-' . (int) $blockId . ' .contact-icons{--contact-icon-size
                 $linkUrl = $linkUrl !== '' && \App\Core\UrlGuard::isSafeLink($linkUrl) ? $linkUrl : '';
                 $glyph = $iconImage !== ''
                     ? '<img class="contact-icons__img" src="' . htmlspecialchars($iconImage, ENT_QUOTES) . '" alt="" width="' . $iconSize . '" height="' . $iconSize . '">'
-                    : \App\Core\Icon::render((string) $iconSvg, $iconSize, 'contact-icons__svg', 1.8);
+                    : \App\Core\Icon::solid((string) $iconSvg, $iconSize, 'contact-icons__svg');
                 $nameAttr = $name !== '' ? ' aria-label="' . htmlspecialchars($name, ENT_QUOTES) . '" title="' . htmlspecialchars($name, ENT_QUOTES) . '"' : '';
                 ?>
                 <li class="contact-icons__item">

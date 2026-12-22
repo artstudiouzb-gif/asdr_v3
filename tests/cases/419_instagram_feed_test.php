@@ -215,7 +215,7 @@ test('Instagram: голый кадр — плитка, дата с подпис�
     $dated = $render(['dates' => true, 'posts' => $posts]);
     assert_contains('ig-feed__item--card', $dated);
     assert_contains('ig-feed__body', $dated);
-    assert_contains('#tabler-calendar', $dated, 'дата со значком, как у карточки новости');
+    assert_true(!str_contains($dated, '#tabler-calendar'), 'дата понятна без значка календаря');
 
     assert_contains('ig-feed--foot-split', $render([]));
     assert_contains('ig-feed--foot-center', $render(['foot_align' => 'center']));

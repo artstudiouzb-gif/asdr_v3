@@ -72,7 +72,6 @@ $actTitle = (string) preg_replace_callback(
              та стоит рядом с номером, — поэтому для диктора она подписана. */ ?>
     <?php $filesExtra = $presented['added'] !== ''
         ? '<time class="act-card__added" datetime="' . htmlspecialchars($presented['added'], ENT_QUOTES) . '">'
-            . \App\Core\Icon::render('calendar', 14)
             . '<span class="visually-hidden">' . htmlspecialchars(t('Опубликовано'), ENT_QUOTES) . ' </span>'
             . htmlspecialchars($presented['added_numeric'], ENT_QUOTES) . '</time>'
         : ''; ?>
