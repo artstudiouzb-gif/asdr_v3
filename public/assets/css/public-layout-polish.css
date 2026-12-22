@@ -1010,6 +1010,7 @@ body.design-surface-interactive .block-contact-cards--panel-auto .feature-card.c
 .design-emblem-off :is(.content-pagehead__emblem, .page-mark, .act-card__emblem, .block-text__media-emblem) { display: none; }
 .design-emblem-off :is(
     .block-text__quote--card,
+    .block-textimage--layout-spread .textimage__info,
     span.imgcard__media,
     .newsdocs-item__media--empty,
     .newslist-lead__media--empty,

@@ -50,3 +50,48 @@ test('Карточки: у раскладок есть рисунок и поя�
         assert_contains($selector . ' {', $css, $selector);
     }
 });
+
+test('Карточки: размер и положение иконок раскладки задаёт редактор, старые значения вид не меняют', function (): void {
+    $render = static fn (array $data): array => BlockRenderer::render(['id' => 431, 'type' => 'cards_grid', 'custom_css' => null, 'data' => json_encode(
+        $data + ['items' => [['icon_svg' => 'target', 'title' => 'Цели', 'text' => 'Контроль']]],
+        JSON_THROW_ON_ERROR
+    )]);
+
+    // icon_size и icon_position остались от «Иконки и текста» — раскладка их не читает.
+    $old = $render(['variant' => 'lead', 'icon_size' => 60, 'icon_position' => 'right']);
+    assert_contains('class="cards-lead"', $old['html']);
+    assert_not_contains('--cards-icon', $old['css']);
+
+    foreach (['lead', 'index', 'mark', 'panel'] as $variant) {
+        assert_contains('.cards-' . $variant . '{--cards-icon:48px;', $render(['variant' => $variant, 'layout_icon_size' => 48])['css'], $variant);
+    }
+    $lead = $render(['variant' => 'lead', 'lead_icon_size' => 80, 'layout_icon_position' => 'near']);
+    assert_contains('--cards-icon-first:80px', $lead['css']);
+    assert_contains('class="cards-lead cards-lead--icon-near"', $lead['html']);
+
+    // У каждого положения есть правило, иначе настройка ничего не меняет.
+    $css = (string) file_get_contents(APP_ROOT . '/public/assets/css/blocks/cards-layouts.css');
+    $field = \App\Core\BlockData\BlockFieldSchema::fields('cards_grid')['layout_icon_position'];
+    foreach (array_diff(array_keys($field->options), ['top']) as $position) {
+        assert_contains('.cards-lead--icon-' . $position, $css, (string) $position);
+    }
+});
+
+test('«Эмблема-водяной знак: скрыть» гасит знак у каждого блока, который рисует его своей маской', function (): void {
+    $css = '';
+    foreach (array_merge(glob(APP_ROOT . '/public/assets/css/blocks/*.css') ?: [], [APP_ROOT . '/public/assets/css/public-layout-polish.css']) as $file) {
+        $css .= str_ends_with($file, '.min.css') ? '' : (string) preg_replace('~/\*.*?\*/~s', '', (string) file_get_contents($file));
+    }
+    preg_match_all('~([^{}]+)\{[^{}]*mask:\s*var\(--[a-z]+-emblem\)~', $css, $rules);
+    preg_match_all('~\.design-emblem-off([^{}]+)\{~', $css, $off);
+    $hidden = implode(' ', $off[1]);
+    $checked = 0;
+    foreach (array_unique(array_map('trim', $rules[1])) as $selector) {
+        if (str_contains($selector, 'design-secmark-emblem')) {
+            continue; // метка заголовка — своя настройка
+        }
+        $checked++;
+        assert_contains((string) preg_replace('~::(before|after)$~', '', $selector), $hidden, $selector);
+    }
+    assert_true($checked >= 4, 'правила со знаком найдены');
+});

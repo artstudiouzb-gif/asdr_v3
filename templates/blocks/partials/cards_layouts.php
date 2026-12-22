@@ -17,6 +17,14 @@ if ($variant === 'lead') {
     // относительным url и из файла блока разрешается не туда.
     $templateCss .= $scope . ' .cards-lead{--cards-emblem:url("' . \App\Core\BlockBackground::emblemUrl() . '");}';
 }
+$iconVars = ((int) $data['layout_icon_size'] > 0 ? '--cards-icon:' . (int) $data['layout_icon_size'] . 'px;' : '')
+    . ($variant === 'lead' && (int) $data['lead_icon_size'] > 0 ? '--cards-icon-first:' . (int) $data['lead_icon_size'] . 'px;' : '');
+if ($iconVars !== '') {
+    $templateCss .= $scope . ' .' . $layoutClass . '{' . $iconVars . '}';
+}
+$positionClass = $variant === 'lead' && $data['layout_icon_position'] !== 'top'
+    ? ' cards-lead--icon-' . $data['layout_icon_position']
+    : '';
 $iconPx = ['lead' => 28, 'index' => 26, 'mark' => 150, 'panel' => 28][$variant];
 $head = \App\Core\SectionHead::render([
     'title' => $title,
@@ -32,7 +40,7 @@ $head = \App\Core\SectionHead::render([
         <?php if ($items === []): ?>
             <p class="block-cards__empty"><?= htmlspecialchars(t('Пункты ещё не добавлены.'), ENT_QUOTES) ?></p>
         <?php else: ?>
-            <div class="<?= $layoutClass ?>">
+            <div class="<?= $layoutClass . $positionClass ?>">
                 <?php foreach ($items as $item): ?>
                     <?php
                     $url = $safeLink($item);
