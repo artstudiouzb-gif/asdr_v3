@@ -207,10 +207,10 @@ $shareBlock = static function (string $extraClass) use ($shareUrl, $shareTitle, 
                 </a>
                 <p class="newsdetail-share__title"><?= htmlspecialchars(t('Поделиться'), ENT_QUOTES) ?></p>
                 <div class="newsdetail-share__row">
-                    <a class="newsdetail-share__btn" href="https://t.me/share/url?url=<?= $shareUrl ?>&text=<?= $shareTitle ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars(t('Поделиться в Telegram'), ENT_QUOTES) ?>"><?= \App\Core\Icon::render('brand-telegram', 17) ?></a>
-                    <a class="newsdetail-share__btn" href="https://www.facebook.com/sharer/sharer.php?u=<?= $shareUrl ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars(t('Поделиться в Facebook'), ENT_QUOTES) ?>"><?= \App\Core\Icon::render('brand-facebook', 17) ?></a>
-                    <a class="newsdetail-share__btn" href="https://x.com/intent/post?url=<?= $shareUrl ?>&text=<?= $shareTitle ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars(t('Поделиться в X'), ENT_QUOTES) ?>"><?= \App\Core\Icon::render('brand-x', 16) ?></a>
-                    <a class="newsdetail-share__btn" href="https://www.linkedin.com/sharing/share-offsite/?url=<?= $shareUrl ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars(t('Поделиться в LinkedIn'), ENT_QUOTES) ?>"><?= \App\Core\Icon::render('brand-linkedin', 17) ?></a>
+                    <a class="newsdetail-share__btn" href="https://t.me/share/url?url=<?= $shareUrl ?>&text=<?= $shareTitle ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars(t('Поделиться в Telegram'), ENT_QUOTES) ?>"><?= \App\Core\Icon::solid('brand-telegram', 17) ?></a>
+                    <a class="newsdetail-share__btn" href="https://www.facebook.com/sharer/sharer.php?u=<?= $shareUrl ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars(t('Поделиться в Facebook'), ENT_QUOTES) ?>"><?= \App\Core\Icon::solid('brand-facebook', 17) ?></a>
+                    <a class="newsdetail-share__btn" href="https://x.com/intent/post?url=<?= $shareUrl ?>&text=<?= $shareTitle ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars(t('Поделиться в X'), ENT_QUOTES) ?>"><?= \App\Core\Icon::solid('brand-x', 16) ?></a>
+                    <a class="newsdetail-share__btn" href="https://www.linkedin.com/sharing/share-offsite/?url=<?= $shareUrl ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars(t('Поделиться в LinkedIn'), ENT_QUOTES) ?>"><?= \App\Core\Icon::solid('brand-linkedin', 17) ?></a>
                     <button type="button" class="newsdetail-share__btn" data-copy-link="<?= htmlspecialchars($pageUrl, ENT_QUOTES) ?>" aria-label="<?= htmlspecialchars(t('Скопировать ссылку'), ENT_QUOTES) ?>"><?= \App\Core\Icon::render('link', 17, 'ui-icon', 1.8) ?></button>
                     <button type="button" class="newsdetail-share__btn" data-reader-mode-toggle aria-label="<?= htmlspecialchars(t('Режим чтения'), ENT_QUOTES) ?>" title="<?= htmlspecialchars(t('Открыть режим чтения'), ENT_QUOTES) ?>"><?= \App\Core\Icon::render('book', 17, 'ui-icon', 1.8) ?></button>
                     <button type="button" class="newsdetail-share__btn" data-print-page aria-label="<?= htmlspecialchars(t('Распечатать'), ENT_QUOTES) ?>"><?= \App\Core\Icon::render('printer', 17, 'ui-icon', 1.8) ?></button>
@@ -301,7 +301,7 @@ $hasSidebar = $sidebar !== null && trim((string) ($sidebar['html'] ?? '')) !== '
             <?php endif; ?>
             <?php if ($videoUrl !== '' && $layout !== 'video'): ?>
                 <a class="newsdetail-phero__video" href="<?= htmlspecialchars($videoUrl, ENT_QUOTES) ?>" target="_blank" rel="noopener">
-                    <span class="newsdetail-phero__play"><?= \App\Core\Icon::render('player-play', 16) ?></span>
+                    <span class="newsdetail-phero__play"><?= \App\Core\Icon::solid('player-play', 16) ?></span>
                     <?= htmlspecialchars(t('Смотреть видео'), ENT_QUOTES) ?>
                 </a>
             <?php endif; ?>
@@ -342,7 +342,7 @@ $hasSidebar = $sidebar !== null && trim((string) ($sidebar['html'] ?? '')) !== '
             <?php if ($videoUrl !== ''): ?>
                 <div class="newsdetail__actions">
                     <a class="newsdetail__btn newsdetail__btn--primary" href="<?= htmlspecialchars($videoUrl, ENT_QUOTES) ?>" target="_blank" rel="noopener">
-                        <?= \App\Core\Icon::render('player-play', 16) ?>
+                        <?= \App\Core\Icon::solid('player-play', 16) ?>
                         <?= htmlspecialchars(t('Смотреть видео'), ENT_QUOTES) ?>
                     </a>
                 </div>

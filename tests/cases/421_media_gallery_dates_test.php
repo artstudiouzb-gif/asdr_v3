@@ -30,7 +30,7 @@ test('Медиа: дата видео и альбома выводится по 
     $on = media_gallery_dates_render(true, $items);
     assert_contains('<time class="mediacard__date mediacard__date--auto" datetime="2026-09-08"', $on);
     assert_contains('datetime="2026-08-25"', $on, 'у альбома тоже');
-    assert_contains('#tabler-calendar', $on, 'значок, как у карточки новости');
+    assert_true(!str_contains($on, '#tabler-calendar'), 'дата понятна без значка календаря');
     assert_true(strpos($on, 'mediacard__date--auto') < strpos($on, 'mediacard__title'), 'дата над заголовком');
 
     $manual = media_gallery_dates_render(true, [

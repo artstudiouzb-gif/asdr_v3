@@ -51,13 +51,13 @@ $igCaptionChars = 70 * max(2, (int) ($captionLines ?? 2));
                 <span class="ig-feed__frame">
                     <?= Media::picture((string) $post['image'], '', null, null, 'ig-feed__img', true, $igSizes) ?>
                     <?php if ($kind !== ''): ?>
-                        <span class="ig-feed__kind" aria-hidden="true"><?= Icon::render($kind, 18) ?></span>
+                        <span class="ig-feed__kind" aria-hidden="true"><?= Icon::solid($kind, 18) ?></span>
                     <?php endif; ?>
                 </span>
                 <?php if ($igCard): ?>
                     <span class="ig-feed__body">
                         <?php if ($date !== ''): ?>
-                            <time class="ig-feed__date" datetime="<?= htmlspecialchars(\App\Core\DateFormatter::format((string) $post['timestamp'], 'Y-m-d'), ENT_QUOTES) ?>" aria-hidden="true"><?= Icon::render('calendar', 15, 'ui-icon', 1.7) ?><?= htmlspecialchars($date, ENT_QUOTES) ?></time>
+                            <time class="ig-feed__date" datetime="<?= htmlspecialchars(\App\Core\DateFormatter::format((string) $post['timestamp'], 'Y-m-d'), ENT_QUOTES) ?>" aria-hidden="true"><?= htmlspecialchars($date, ENT_QUOTES) ?></time>
                         <?php endif; ?>
                         <?php if ($igCaptions && $title !== ''): ?>
                             <span class="ig-feed__title" aria-hidden="true"><?= htmlspecialchars($title, ENT_QUOTES) ?></span>

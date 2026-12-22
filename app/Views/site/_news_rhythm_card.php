@@ -70,7 +70,7 @@ $cardCategory = trim((string) ($card['category'] ?? ''));
     <span class="relnews-card__body">
         <span class="news-meta">
             <?php if (!empty($card['published_at'])): ?>
-                <time class="relnews-card__date" datetime="<?= htmlspecialchars(\App\Core\DateFormatter::format((string) $card['published_at'], 'Y-m-d'), ENT_QUOTES) ?>"><?= Icon::render('calendar', 15, 'ui-icon', 1.7) ?><?= htmlspecialchars($cardDate((string) $card['published_at']), ENT_QUOTES) ?></time>
+                <time class="relnews-card__date" datetime="<?= htmlspecialchars(\App\Core\DateFormatter::format((string) $card['published_at'], 'Y-m-d'), ENT_QUOTES) ?>"><?= htmlspecialchars($cardDate((string) $card['published_at']), ENT_QUOTES) ?></time>
             <?php endif; ?>
             <?php if ($cardCategory !== ''): ?><span class="news-category"><?= htmlspecialchars($cardCategory, ENT_QUOTES) ?></span><?php endif; ?>
         </span>

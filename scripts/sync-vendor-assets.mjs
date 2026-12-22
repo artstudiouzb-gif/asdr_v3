@@ -74,8 +74,22 @@ for (const file of files) {
 // Свои иконки агентства лежат в исходниках и вклеиваются в тот же спрайт:
 // второй спрайт потребовал бы второго каталога, индекса и ветки в пикере.
 const agencySymbols = (await readText('scripts/icons/agency.svg')).match(/<symbol[\s\S]*?<\/symbol>/g) ?? [];
+// Сплошные варианты берём поимённо: весь набор удвоил бы спрайт, а нужны они
+// только знакам соцсетей и кнопке видео (Icon::solid).
+const filledSource = await readText('node_modules/@tabler/icons-sprite/dist/tabler-sprite-filled.svg');
+const filledSymbols = [
+    'brand-facebook', 'brand-instagram', 'brand-linkedin', 'brand-x', 'brand-youtube', 'player-play',
+].map((name) => {
+    const body = filledSource.match(new RegExp(`<symbol id="tabler-filled-${name}"[^>]*>([\\s\\S]*?)</symbol>`))?.[1];
+    if (!body) {
+        throw new Error(`Нет сплошной иконки ${name} в @tabler/icons-sprite.`);
+    }
+    const paths = body.match(/<path[^>]*>/g).filter((path) => !path.includes('M0 0h24v24H0z')).join('');
+    return `<symbol id="tabler-${name}-filled" viewBox="0 0 24 24"><g fill="currentColor" stroke="none">${paths}</g></symbol>`;
+});
+const ownSymbols = [...agencySymbols, ...filledSymbols].join('');
 const tablerSprite = (await readText('node_modules/@tabler/icons-sprite/dist/tabler-sprite-nostroke.svg'))
-    .replace(/<\/defs>\s*<\/svg>\s*$/, (tail) => agencySymbols.join('') + tail);
+    .replace(/<\/defs>\s*<\/svg>\s*$/, (tail) => ownSymbols + tail);
 if (agencySymbols.length === 0 || !tablerSprite.includes(agencySymbols[0])) {
     throw new Error('scripts/icons/agency.svg не попал в спрайт иконок.');
 }

@@ -179,12 +179,9 @@
     color: var(--gov-ink);
 }
 
-/* Дата — как у карточки новости: значок и число одной строкой, полужирно, и
+/* Дата — как у карточки новости: полужирно, и
    тонкая черта под ней отделяет её от текста поста. */
 .ig-feed__date {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--gov-border);
     font-size: var(--step--3);
@@ -192,7 +189,6 @@
     line-height: 1.4;
     color: var(--gov-muted);
 }
-.ig-feed__date .ui-icon { flex: none; opacity: .75; }
 /* Без подписи черте отделять нечего. */
 .ig-feed__date:only-child { padding-bottom: 0; border-bottom: 0; }
 

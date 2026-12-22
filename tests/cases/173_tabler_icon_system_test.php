@@ -96,3 +96,21 @@ test('Свои иконки агентства доступны в пикере 
     assert_not_contains('icon-agency', Icon::render('home', 44));
     assert_contains('tabler-icons.json?v=', Icon::browserConfigHtml(), 'каталог не залипает в кэше браузера');
 });
+
+test('Знаки соцсетей и кнопка видео сплошные, у даты новости нет значка', function (): void {
+    foreach (['telegram', 'facebook', 'instagram', 'youtube', 'x', 'linkedin'] as $network) {
+        $page = \App\Core\Icon::injectSprite('<body>' . \App\Core\SocialIcons::glyph($network) . '</body>');
+        assert_contains('<use href="#tabler-brand-' . $network . '-filled"', $page, $network . ' сплошной');
+        assert_contains('<symbol id="tabler-brand-' . $network . '-filled"', $page, 'рисунок ' . $network . ' есть в спрайте');
+    }
+    assert_contains('#tabler-player-play-filled', \App\Core\Icon::solid('player-play', 24), 'треугольник сплошной');
+    assert_contains('#tabler-brand-vk"', \App\Core\SocialIcons::glyph('vk'), 'без сплошного рисунка остаётся контурный');
+
+    $feed = render_view('app/Views/site/_news_rhythm_card.php', [
+        'card' => ['url' => '#', 'title' => 'Проба', 'published_at' => '2026-07-19 10:00:00'],
+        'slot' => \App\Core\NewsFeedRhythm::SLOT_COMPACT, 'cardEager' => false,
+        'cardDate' => static fn (string $date): string => $date,
+    ]);
+    assert_contains('relnews-card__date', $feed, 'дата на месте');
+    assert_true(!str_contains($feed, '#tabler-calendar'), 'значка календаря нет');
+});
