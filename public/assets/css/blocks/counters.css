@@ -775,6 +775,7 @@ html[data-a11y-motion="off"] .counter--goal .counter__fill { animation: none; }
     mask: var(--counters-emblem) center / contain no-repeat;
     pointer-events: none;
 }
+.design-emblem-off .block-counters--board::after { content: none; }
 .block-counters--board .counter__delta--good { color: var(--gov-teal); }
 .block-counters--board .counter__track { background: rgba(255, 255, 255, .14); }
 /* Разделитель рисует каждый показатель у своего левого края, сетка обрезает
