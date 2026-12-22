@@ -48,7 +48,7 @@ test('Список пропорций один на обе поверхност�
         'templates/widgets/photo_slider.php',
         // Поля блока «Слайдер» рисует схема — список пропорций объявлен там,
         // а шаблон блока читает уже проверенное значение.
-        'app/Core/BlockData/BlockFieldSchema.php',
+        'app/Core/BlockData/schema/slider.php',
         'app/Views/admin/widgets/form.php',
         'app/Controllers/Admin/WidgetController.php',
     ];

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Controllers\Admin\BlockController;
 use App\Core\AssetCollector;
 use App\Core\BlockRenderer;
 use App\Core\BlockTypeRegistry;
@@ -44,10 +43,7 @@ function collect_tabs_data(array $post): array
     $previousPost = $_POST;
     try {
         $_POST = $post;
-        $method = new ReflectionMethod(BlockController::class, 'collectData');
-
-        /** @var array<string,mixed> $data */
-        $data = $method->invoke(new BlockController(), 'tabs', 'ru');
+        $data = \App\Core\BlockData\BlockFormData::collect('tabs', \App\Core\Input::post(), 'ru');
 
         return $data;
     } finally {

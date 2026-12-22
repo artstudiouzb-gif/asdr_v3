@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Controllers\Admin\BlockController;
 use App\Core\BlockRenderer;
 use App\Core\BlockTypeRegistry;
 
@@ -115,8 +114,7 @@ test('Настройки цитаты объявлены в умолчаниях
     // первом же сохранении блока.
     $defaults = BlockTypeRegistry::defaultsFor('text');
     $editor = block_editor_markup() . "\n" . \App\Core\BlockData\BlockFieldSchema::formHtml('text', $defaults);
-    $saving = (string) file_get_contents(APP_ROOT . '/app/Controllers/Admin/BlockController.php');
-    $schema = \App\Core\BlockData\BlockFieldSchema::fields('text');
+    $saved = \App\Core\BlockData\BlockFormData::collect('text', new \App\Core\InputBag([]), 'ru');
 
     foreach ([
         'quote_bg', 'quote_color', 'quote_mark', 'quote_mark_text',
@@ -125,7 +123,7 @@ test('Настройки цитаты объявлены в умолчаниях
         assert_true(array_key_exists($key, $defaults), "нет умолчания: {$key}");
         assert_contains('name="' . $key . '"', $editor, "поле {$key} недоступно редактору");
         assert_true(
-            isset($schema[$key]) || str_contains($saving, "'{$key}' => "),
+            array_key_exists($key, $saved),
             "значение {$key} не сохраняется"
         );
     }
@@ -144,8 +142,7 @@ test('Подделанные значения заменяются умолча�
     ];
 
     try {
-        $method = new ReflectionMethod(BlockController::class, 'collectData');
-        $data = $method->invoke(new BlockController(), 'text', 'ru');
+        $data = \App\Core\BlockData\BlockFormData::collect('text', \App\Core\Input::post(), 'ru');
 
         assert_same('text', $data['quote_mark']);
         assert_same('top-left', $data['quote_mark_position']);

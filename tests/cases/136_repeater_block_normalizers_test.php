@@ -110,11 +110,15 @@ test('Contact cards normalizer и рендерер блокируют опасн
     assert_not_contains('contact-card__link', $rendered['html']);
 });
 
-test('Контроллер делегирует повторяющиеся блоки отдельным нормализаторам', function (): void {
-    $controller = (string) file_get_contents(APP_ROOT . '/app/Controllers/Admin/BlockController.php');
+test('Повторяющиеся блоки собираются своими нормализаторами', function (): void {
+    $post = ['variant' => 'icon', 'items' => [
+        ['title' => ' Карточка ', 'text' => 'Текст', 'question' => 'Вопрос', 'answer' => 'Ответ', 'name' => 'Имя', 'url' => 'javascript:alert(1)'],
+    ]];
+    $in = new \App\Core\InputBag($post);
 
-    assert_contains('CardsGridBlockNormalizer::normalize(Input::post()->all(), $locale, $type)', $controller);
-    assert_contains('TestimonialsBlockNormalizer::normalize(Input::post()->all(), $locale)', $controller);
-    assert_contains('FaqBlockNormalizer::normalize(Input::post()->all(), $locale)', $controller);
-    assert_contains('ContactCardsBlockNormalizer::normalize(Input::post()->all(), $locale)', $controller);
+    assert_same(CardsGridBlockNormalizer::normalize($post, 'ru', 'cards_grid'), \App\Core\BlockData\BlockFormData::collect('cards_grid', $in, 'ru'));
+    assert_same(TestimonialsBlockNormalizer::normalize($post, 'ru'), \App\Core\BlockData\BlockFormData::collect('testimonials', $in, 'ru'));
+    assert_same(FaqBlockNormalizer::normalize($post, 'ru'), \App\Core\BlockData\BlockFormData::collect('faq', $in, 'ru'));
+    assert_same(ContactCardsBlockNormalizer::normalize($post, 'ru'), \App\Core\BlockData\BlockFormData::collect('contact_cards', $in, 'ru'));
+    assert_not_contains('javascript:', (string) json_encode(\App\Core\BlockData\BlockFormData::collect('cards_grid', $in, 'ru')));
 });

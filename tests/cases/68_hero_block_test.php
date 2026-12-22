@@ -222,11 +222,10 @@ test('Hero: на телефоне затемнение почти равноме
     assert_contains('.block-hero--media .block-hero__eyebrow { color: var(--hero-text, #fff); }', $css);
 });
 
-test('Hero: контроллер передаёт данные формы отдельному нормализатору', function () {
-    $controller = (string) file_get_contents(dirname(__DIR__, 2) . '/app/Controllers/Admin/BlockController.php');
+test('Hero: данные формы собирает отдельный нормализатор', function () {
+    $post = ['hero_id' => '7', 'title_field' => 'Заголовок', 'variant' => 'split'];
 
-    assert_contains('HeroBlockNormalizer::normalize(Input::post()->all(), $locale)', $controller);
-    assert_not_contains("case 'hero':\n                \$safe =", $controller);
+    assert_same(HeroBlockNormalizer::normalize($post, 'ru'), \App\Core\BlockData\BlockFormData::collect('hero', new \App\Core\InputBag($post), 'ru'));
 });
 
 test('Hero: позиция текста и подложка отражаются в разметке', function () {

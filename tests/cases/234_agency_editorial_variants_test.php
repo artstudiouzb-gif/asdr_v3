@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Core\BlockTypeRegistry;
 use App\Core\DesignSettings;
-use App\Controllers\Admin\BlockController;
 
 test('Редакционные варианты страницы Агентства являются настройками системных блоков', function (): void {
     $defaults = BlockTypeRegistry::defaults();
@@ -48,8 +47,7 @@ test('Редактор bio_education сохраняет порядок видж�
     ];
 
     try {
-        $method = new ReflectionMethod(BlockController::class, 'collectData');
-        $data = $method->invoke(new BlockController(), 'bio_education', 'ru');
+        $data = \App\Core\BlockData\BlockFormData::collect('bio_education', \App\Core\Input::post(), 'ru');
         assert_same([7, 8], $data['widgets_before']);
         assert_same([9], $data['widgets_after']);
     } finally {

@@ -9,7 +9,7 @@ use App\Core\BlockTypeRegistry;
  * Схема настроек блока: одно описание вместо четырёх копий.
  *
  * Прежде настройка жила в четырёх местах — умолчание в реестре, поле в
- * block_form.php, ветка в collectData() и повторная проверка в шаблоне. Списки
+ * block_form.php, ветка в контроллере и повторная проверка в шаблоне. Списки
  * допустимых значений расходились молча: форма отдавала значение, нормализатор
  * его принимал, а шаблон о нём не знал и откатывался к умолчанию.
  *
@@ -100,16 +100,15 @@ test('Сохранённые данные тоже приводятся к сх�
 
 test('Форма и сохранение типа со схемой обращаются к ней, а не к рукописным полям', function () {
     $form = (string) file_get_contents(APP_ROOT . '/app/Views/admin/pages/block_form.php');
-    // Сохранение живёт либо веткой контроллера, либо отдельным нормализатором
-    // типа — важно, что скалярные поля в обоих случаях идут через схему.
-    $saving = (string) file_get_contents(APP_ROOT . '/app/Controllers/Admin/BlockController.php');
-    foreach (glob(APP_ROOT . '/app/Core/BlockData/*Normalizer.php') ?: [] as $normalizer) {
-        $saving .= (string) file_get_contents($normalizer);
-    }
 
     foreach (array_keys(BlockFieldSchema::all()) as $type) {
         assert_contains("BlockFieldSchema::formHtml('{$type}'", $form, "форма {$type} рисуется по схеме");
-        assert_contains("BlockFieldSchema::normalize('{$type}'", $saving, "сохранение {$type} идёт по схеме");
+        // Сохранённое равно тому, что даёт схема: своя копия списка в сборке
+        // разошлась бы с ней хотя бы в умолчании.
+        $saved = \App\Core\BlockData\BlockFormData::collect($type, new \App\Core\InputBag([]), 'ru');
+        foreach (BlockFieldSchema::normalize($type, [], 'ru') as $key => $value) {
+            assert_true(array_key_exists($key, $saved), "сохранение {$type}.{$key} идёт по схеме");
+        }
 
         $html = BlockFieldSchema::formHtml($type, []);
         foreach (BlockFieldSchema::fields($type) as $key => $field) {
