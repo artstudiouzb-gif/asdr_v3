@@ -128,7 +128,7 @@ test('Страница-раздел: свой адрес отдаёт 301 на �
     assert_contains('Page::sectionOf($page, $lang)', $controller, 'контроллер спрашивает раздел с учётом группы');
     assert_contains('Page::sectionUrl($pageSection, $lang)', $controller);
     assert_true(
-        preg_match('/sectionUrl\(\$pageSection, \$lang\), true, 301\)/', $controller) === 1,
+        preg_match('/sectionUrl\(\$pageSection, \$lang\), 301\)/', $controller) === 1,
         'редирект должен быть постоянным (301), иначе поиск оставит оба адреса'
     );
 

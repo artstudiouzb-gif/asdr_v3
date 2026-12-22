@@ -7,6 +7,8 @@ namespace App\Controllers\Admin;
 use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\Slug;
 use App\Core\View;
 use App\Models\ContentType;
@@ -27,12 +29,12 @@ final class ContentTypeController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $name = trim((string) ($_POST['name'] ?? ''));
-        $slug = Slug::make((string) ($_POST['slug'] ?? '') ?: $name);
-        $hasTr = !empty($_POST['has_translations']);
-        $description = trim((string) ($_POST['description'] ?? ''));
-        $isPublic = !empty($_POST['is_public']);
-        $rootUrl = !empty($_POST['root_url']);
+        $name = Input::post()->str('name');
+        $slug = Slug::make(Input::post()->raw('slug') ?: $name);
+        $hasTr = Input::post()->bool('has_translations');
+        $description = Input::post()->str('description');
+        $isPublic = Input::post()->bool('is_public');
+        $rootUrl = Input::post()->bool('root_url');
         // Адрес в корне сайта проверяем до сохранения: маршрут `/{slug}` сначала
         // ищет страницу, поэтому занятый слаг просто не открылся бы, а форма
         // показывала бы сохранённую настройку.
@@ -45,13 +47,11 @@ final class ContentTypeController
         } elseif ($rootConflict !== '') {
             Flash::error($rootConflict);
         } else {
-            $id = ContentType::create($slug, $name, $hasTr, $description, $isPublic, (string) ($_POST['icon'] ?? ''), $rootUrl);
+            $id = ContentType::create($slug, $name, $hasTr, $description, $isPublic, Input::post()->raw('icon'), $rootUrl);
             Flash::success('Тип контента создан. Добавьте поля.');
-            header('Location: /admin/content-types/' . $id . '/fields');
-            exit;
+            Redirect::to('/admin/content-types/' . $id . '/fields');
         }
-        header('Location: /admin/content-types');
-        exit;
+        Redirect::to('/admin/content-types');
     }
 
     /** @param array<string, string> $params */
@@ -86,7 +86,7 @@ final class ContentTypeController
 
         // Столкновение адреса — причина отказать в переносе в корень, а не
         // повод отменить сохранение полей: поля к адресу отношения не имеют.
-        $rootUrl = !empty($_POST['root_url']);
+        $rootUrl = Input::post()->bool('root_url');
         $rootConflict = $rootUrl ? ContentType::rootUrlConflict((string) $type['slug']) : '';
         if ($rootConflict !== '') {
             $rootUrl = false;
@@ -95,11 +95,11 @@ final class ContentTypeController
 
         ContentType::update(
             (int) $type['id'],
-            trim((string) ($_POST['name'] ?? $type['name'])),
-            !empty($_POST['has_translations']),
-            trim((string) ($_POST['description'] ?? ($type['description'] ?? ''))),
-            !empty($_POST['is_public']),
-            (string) ($_POST['icon'] ?? ($type['icon'] ?? '')),
+            Input::post()->str('name', (string) $type['name']),
+            Input::post()->bool('has_translations'),
+            Input::post()->str('description', (string) ($type['description'] ?? '')),
+            Input::post()->bool('is_public'),
+            Input::post()->raw('icon', (string) (($type['icon'] ?? ''))),
             $rootUrl
         );
 
@@ -117,7 +117,7 @@ final class ContentTypeController
         }
 
         $fields = [];
-        foreach ((array) ($_POST['fields'] ?? []) as $f) {
+        foreach (Input::post()->array('fields') as $f) {
             $fname = preg_replace('/[^a-z0-9_]/i', '', trim((string) ($f['name'] ?? ''))) ?? '';
             $label = trim((string) ($f['label'] ?? ''));
             if ($fname === '' || $label === '') {
@@ -138,8 +138,7 @@ final class ContentTypeController
 
         ContentType::replaceFields((int) $type['id'], $fields);
         Flash::success('Поля типа сохранены.');
-        header('Location: /admin/content-types/' . (int) $type['id'] . '/fields');
-        exit;
+        Redirect::to('/admin/content-types/' . (int) $type['id'] . '/fields');
     }
 
     /** @param array<string, string> $params */
@@ -150,7 +149,6 @@ final class ContentTypeController
 
         ContentType::delete((int) $params['id']);
         Flash::success('Тип контента и все его записи удалены.');
-        header('Location: /admin/content-types');
-        exit;
+        Redirect::to('/admin/content-types');
     }
 }

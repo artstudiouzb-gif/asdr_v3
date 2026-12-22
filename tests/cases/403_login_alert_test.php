@@ -149,7 +149,7 @@ test('Выключенные настройки молчат; переключа
     $controller = (string) file_get_contents(APP_ROOT . '/app/Controllers/Admin/TelegramController.php');
     foreach (['telegram_login_alert_success', 'telegram_login_alert_failure'] as $field) {
         assert_contains('name="' . $field . '"', $view);
-        assert_contains("\$_POST['" . $field . "']", $controller);
+        assert_contains("bool('" . $field . "')", $controller);
     }
     LoginAlert::setTransport(null);
 });

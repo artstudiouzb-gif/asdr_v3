@@ -14,6 +14,7 @@ use App\Core\Flash;
 use App\Core\ImageField;
 use App\Core\Input;
 use App\Core\MaintenanceMessage;
+use App\Core\Redirect;
 use App\Core\SettingsValidator;
 use App\Core\View;
 use App\Models\Page;
@@ -54,7 +55,7 @@ final class SettingsController
         $normalized = [];
         $errors = [];
         foreach (self::TEXT_KEYS as $key) {
-            $raw = (string) ($_POST[$key] ?? '');
+            $raw = Input::post()->raw($key);
             $normalized[$key] = match ($key) {
                 'site_name' => SettingsValidator::plainText($raw, 160),
                 'site_short_name' => SettingsValidator::plainText($raw, 60),
@@ -87,28 +88,27 @@ final class SettingsController
         }
         if ($errors !== []) {
             Flash::error(implode(' ', $errors));
-            header('Location: /admin/settings');
-            exit;
+            Redirect::to('/admin/settings');
         }
         foreach ($normalized as $key => $value) {
             Setting::set($key, (string) $value);
             foreach ($activeLangs as $lang) {
                 $code = strtolower((string) $lang['code']);
                 $locKey = $key . '_' . $code;
-                if (isset($_POST[$locKey])) {
+                if (Input::post()->has($locKey)) {
                     Setting::set($locKey, SettingsValidator::plainText(
-                        (string) $_POST[$locKey],
+                        Input::post()->raw($locKey),
                         ['site_name' => 160, 'site_short_name' => 60, 'contact_address' => 500][$key] ?? 320
                     ));
                 }
             }
         }
         foreach (self::SECRET_KEYS as $key) {
-            if (!empty($_POST['clear_' . $key])) {
+            if (Input::post()->bool('clear_' . $key)) {
                 Setting::set($key, '');
                 continue;
             }
-            $newValue = mb_substr(trim((string) ($_POST[$key] ?? '')), 0, 10000);
+            $newValue = Input::post()->str($key, '', 10000);
             if ($newValue !== '') {
                 Setting::set($key, $newValue);
             }
@@ -130,7 +130,7 @@ final class SettingsController
             'verify_bing' => ['код Bing Webmaster', SettingsValidator::verificationToken(...)],
         ];
         foreach ($checked as $key => [$label, $normalize]) {
-            $raw = trim((string) ($_POST[$key] ?? ''));
+            $raw = Input::post()->str($key);
             $value = $normalize($raw);
             if ($raw !== '' && $value === '') {
                 $rejected[] = $label;
@@ -138,68 +138,67 @@ final class SettingsController
             }
             Setting::set($key, $value);
         }
-        Setting::set('analytics_ym_webvisor', !empty($_POST['analytics_ym_webvisor']) ? '1' : '0');
+        Setting::set('analytics_ym_webvisor', Input::post()->bool('analytics_ym_webvisor') ? '1' : '0');
 
         // --- Приватность / GDPR ---
-        Setting::set('cookie_consent_enabled', !empty($_POST['cookie_consent_enabled']) ? '1' : '0');
-        $privacyPageId = (int) ($_POST['privacy_policy_page_id'] ?? 0);
+        Setting::set('cookie_consent_enabled', Input::post()->bool('cookie_consent_enabled') ? '1' : '0');
+        $privacyPageId = Input::post()->int('privacy_policy_page_id');
         Setting::set('privacy_policy_page_id', $privacyPageId > 0 ? (string) $privacyPageId : '');
-        Setting::set('pii_retention_days', (string) SettingsValidator::nonNegativeInt((string) ($_POST['pii_retention_days'] ?? ''), 0));
+        Setting::set('pii_retention_days', (string) SettingsValidator::nonNegativeInt(Input::post()->raw('pii_retention_days'), 0));
 
         // Согласие на обработку персональных данных в публичных формах.
-        Setting::set('form_consent_enabled', !empty($_POST['form_consent_enabled']) ? '1' : '0');
-        Setting::set('form_consent_text', mb_substr(trim((string) ($_POST['form_consent_text'] ?? '')), 0, 500));
+        Setting::set('form_consent_enabled', Input::post()->bool('form_consent_enabled') ? '1' : '0');
+        Setting::set('form_consent_text', Input::post()->str('form_consent_text', '', 500));
 
         // Капча на публичных формах (включена по умолчанию).
-        Setting::set('captcha_enabled', !empty($_POST['captcha_enabled']) ? '1' : '0');
+        Setting::set('captcha_enabled', Input::post()->bool('captcha_enabled') ? '1' : '0');
 
         // --- Брендинг панели управления (white-label) ---
-        Setting::set('admin_brand_name', mb_substr(trim((string) ($_POST['admin_brand_name'] ?? '')), 0, 60));
-        Setting::set('admin_brand_full_name', mb_substr(trim((string) ($_POST['admin_brand_full_name'] ?? '')), 0, 200));
+        Setting::set('admin_brand_name', Input::post()->str('admin_brand_name', '', 60));
+        Setting::set('admin_brand_full_name', Input::post()->str('admin_brand_full_name', '', 200));
         $brandLogo = ImageField::resolve('admin_brand_logo_file', 'admin_brand_logo', Setting::get('admin_brand_logo'), Auth::id());
         Setting::set('admin_brand_logo', $brandLogo ?? '');
         Setting::set('admin_brand_accent', SettingsValidator::hexColor(
-            (string) ($_POST['admin_brand_accent'] ?? ''),
+            Input::post()->raw('admin_brand_accent'),
             \App\Core\AdminBrand::DEFAULT_ACCENT
         ));
 
         // --- Webpush-уведомления о новостях ---
-        Setting::set('webpush_enabled', !empty($_POST['webpush_enabled']) ? '1' : '0');
-        Setting::set('webpush_auto_prompt', !empty($_POST['webpush_auto_prompt']) ? '1' : '0');
-        $delaySec = max(1, min(300, (int) ($_POST['webpush_prompt_delay'] ?? 15)));
+        Setting::set('webpush_enabled', Input::post()->bool('webpush_enabled') ? '1' : '0');
+        Setting::set('webpush_auto_prompt', Input::post()->bool('webpush_auto_prompt') ? '1' : '0');
+        $delaySec = max(1, min(300, Input::post()->int('webpush_prompt_delay', 15)));
         Setting::set('webpush_prompt_delay', (string) $delaySec);
-        if (!empty($_POST['webpush_enabled'])) {
+        if (Input::post()->bool('webpush_enabled')) {
             \App\Core\WebPush::ensureKeys(); // пара VAPID создаётся один раз
         }
 
         // --- Favicon / PWA / Theme Color ---
         $favicon = ImageField::resolve('favicon_file', 'favicon_url', Setting::get('favicon_url'), Auth::id());
         Setting::set('favicon_url', $favicon ?? '');
-        Setting::set('pwa_short_name', SettingsValidator::shortName((string) ($_POST['pwa_short_name'] ?? '')));
-        Setting::set('theme_color', SettingsValidator::hexColor((string) ($_POST['theme_color'] ?? ''), '#1a1a1a'));
+        Setting::set('pwa_short_name', SettingsValidator::shortName(Input::post()->raw('pwa_short_name')));
+        Setting::set('theme_color', SettingsValidator::hexColor(Input::post()->raw('theme_color'), '#1a1a1a'));
 
         // --- Глобальное SEO / соцсети ---
         $ogImage = ImageField::resolve('default_og_image_file', 'default_og_image', Setting::get('default_og_image'), Auth::id());
         Setting::set('default_og_image', $ogImage ?? '');
 
         // Режим обслуживания.
-        Setting::set('maintenance_mode', !empty($_POST['maintenance_mode']) ? '1' : '0');
+        Setting::set('maintenance_mode', Input::post()->bool('maintenance_mode') ? '1' : '0');
         Setting::set('maintenance_message', MaintenanceMessage::normalize(Input::post()->str('maintenance_message')));
 
         // Глобальный произвольный CSS/JS вне блоков (группа 6). Доступ уже
         // ограничен супер-администратором (requireSuperAdmin выше) — хранится
         // как есть (доверенный источник), выводится на фронте один раз.
-        Setting::set('custom_css_global', mb_substr((string) ($_POST['custom_css_global'] ?? ''), 0, 200000));
-        Setting::set('custom_js_global', mb_substr((string) ($_POST['custom_js_global'] ?? ''), 0, 200000));
-        Setting::set('footer_counters', mb_substr((string) ($_POST['footer_counters'] ?? ''), 0, 100000));
+        Setting::set('custom_css_global', mb_substr(Input::post()->raw('custom_css_global'), 0, 200000));
+        Setting::set('custom_js_global', mb_substr(Input::post()->raw('custom_js_global'), 0, 200000));
+        Setting::set('footer_counters', mb_substr(Input::post()->raw('footer_counters'), 0, 100000));
 
         Cache::forgetPrefix('page:');
         Flash::success('Настройки сохранены.');
         if ($rejected !== []) {
             Flash::warning('Не сохранено, неверный формат: ' . implode('; ', $rejected) . '. Оставлено прежнее значение.');
         }
-        header('Location: /admin/settings');
-        exit;
+        Redirect::to('/admin/settings');
     }
 
     /** Загрузка демо-контента из настроек с явным подтверждением кода. */
@@ -208,15 +207,14 @@ final class SettingsController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $code = strtoupper(trim((string) ($_POST['demo_confirm_code'] ?? '')));
+        $code = strtoupper(Input::post()->str('demo_confirm_code'));
         if (!hash_equals(self::DEMO_CONFIRM_CODE, $code)) {
             Flash::error('Демо-контент не загружен: введите код DEMO для подтверждения.');
-            header('Location: /admin/settings');
-            exit;
+            Redirect::to('/admin/settings');
         }
 
-        $modules = isset($_POST['modules']) && is_array($_POST['modules'])
-            ? array_values(array_filter(array_map('strval', $_POST['modules'])))
+        $modules = Input::post()->has('modules')
+            ? array_values(array_filter(Input::post()->strings('modules')))
             : null;
 
         try {
@@ -230,8 +228,7 @@ final class SettingsController
             Flash::error('Не удалось загрузить демо-контент: ' . $e->getMessage());
         }
 
-        header('Location: /admin/settings');
-        exit;
+        Redirect::to('/admin/settings');
     }
 
     /** Полный сброс контента и пересоздание эталонного демо-комплекта «с чистого листа». */
@@ -240,15 +237,14 @@ final class SettingsController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $code = strtoupper(trim((string) ($_POST['demo_confirm_code'] ?? '')));
+        $code = strtoupper(Input::post()->str('demo_confirm_code'));
         if (!hash_equals('RESET', $code)) {
             Flash::error('Полный сброс не выполнен: введите код RESET для подтверждения.');
-            header('Location: /admin/settings');
-            exit;
+            Redirect::to('/admin/settings');
         }
 
-        $modules = isset($_POST['modules']) && is_array($_POST['modules'])
-            ? array_values(array_filter(array_map('strval', $_POST['modules'])))
+        $modules = Input::post()->has('modules')
+            ? array_values(array_filter(Input::post()->strings('modules')))
             : null;
 
         try {
@@ -260,8 +256,7 @@ final class SettingsController
             Flash::error('Не удалось сбросить и загрузить демо-контент: ' . $e->getMessage());
         }
 
-        header('Location: /admin/settings');
-        exit;
+        Redirect::to('/admin/settings');
     }
 
     /** Проверка отправки тестового письма по SMTP. */
@@ -270,11 +265,10 @@ final class SettingsController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $toEmail = trim((string) ($_POST['test_email'] ?? ''));
+        $toEmail = Input::post()->str('test_email');
         if ($toEmail === '' || !filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
             Flash::error('Укажите корректный e-mail адрес для отправки тестового письма.');
-            header('Location: /admin/settings#smtp-section');
-            exit;
+            Redirect::to('/admin/settings#smtp-section');
         }
 
         $mailer = new \App\Core\Mailer();
@@ -291,7 +285,6 @@ final class SettingsController
             Flash::error('Ошибка отправки тестового письма: ' . $err);
         }
 
-        header('Location: /admin/settings#smtp-section');
-        exit;
+        Redirect::to('/admin/settings#smtp-section');
     }
 }

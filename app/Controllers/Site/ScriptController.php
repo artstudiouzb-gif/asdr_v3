@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Controllers\Site;
 
 use App\Core\A11ySettings;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\UzCyrillic;
 
 /**
@@ -22,8 +24,7 @@ final class ScriptController
         $code = UzCyrillic::enabled() ? (string) ($params['code'] ?? 'latn') : 'latn';
         A11ySettings::rememberScript($code);
 
-        header('Location: ' . self::safeRedirect((string) ($_GET['to'] ?? '/')), true, 302);
-        exit;
+        Redirect::to(self::safeRedirect(Input::query()->raw('to', '/')), 302);
     }
 
     /**

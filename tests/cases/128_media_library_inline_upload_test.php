@@ -33,7 +33,7 @@ test('Галерея новости принимает фото и с компь
 
     assert_contains('data-media-gallery-pick', $form);
     assert_contains('name="news_gallery[]"', $form);
-    assert_contains("\$_POST['gallery_library']", $controller);
+    assert_contains("array('gallery_library')", $controller);
     assert_contains('UrlGuard::isSafeMedia($libraryPath)', $controller);
 });
 

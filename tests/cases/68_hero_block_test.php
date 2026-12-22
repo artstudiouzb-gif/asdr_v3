@@ -225,7 +225,7 @@ test('Hero: на телефоне затемнение почти равноме
 test('Hero: контроллер передаёт данные формы отдельному нормализатору', function () {
     $controller = (string) file_get_contents(dirname(__DIR__, 2) . '/app/Controllers/Admin/BlockController.php');
 
-    assert_contains('HeroBlockNormalizer::normalize($_POST, $locale)', $controller);
+    assert_contains('HeroBlockNormalizer::normalize(Input::post()->all(), $locale)', $controller);
     assert_not_contains("case 'hero':\n                \$safe =", $controller);
 });
 

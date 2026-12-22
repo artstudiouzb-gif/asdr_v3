@@ -8,6 +8,8 @@ use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Flash;
 use App\Core\FormNotifier;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\Session;
 use App\Core\SocialPublisher;
 use App\Core\SocialSettings;
@@ -78,9 +80,9 @@ final class TelegramController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $token = trim((string) ($_POST['telegram_bot_token'] ?? ''));
+        $token = Input::post()->str('telegram_bot_token');
         $current = trim((string) Setting::get('telegram_bot_token', ''));
-        $clear = !empty($_POST['clear_telegram_bot_token']);
+        $clear = Input::post()->bool('clear_telegram_bot_token');
 
         // Ограниченная onboarding-сессия может впервые настроить бота, но не
         // может заменить уже работающий канал доставки кодов.
@@ -92,10 +94,9 @@ final class TelegramController
         }
 
         if ($clear) {
-            if (!hash_equals('REMOVE', strtoupper(trim((string) ($_POST['confirm_clear_bot'] ?? ''))))) {
+            if (!hash_equals('REMOVE', strtoupper(Input::post()->str('confirm_clear_bot')))) {
                 Flash::error('Токен не удалён: введите REMOVE в поле подтверждения.');
-                header('Location: /admin/telegram#telegram-bot');
-                exit;
+                Redirect::to('/admin/telegram#telegram-bot');
             }
             Setting::set('telegram_bot_token', '');
             Setting::set('telegram_bot_username', '');
@@ -106,8 +107,7 @@ final class TelegramController
                     'Токен не сохранён: ожидается вид 1234567890:AA… '
                     . 'Без слова «bot» в начале, пробелов и имени бота.'
                 );
-                header('Location: /admin/telegram#telegram-bot');
-                exit;
+                Redirect::to('/admin/telegram#telegram-bot');
             }
             Setting::set('telegram_bot_token', $token);
             Setting::set('telegram_bot_username', '');
@@ -118,8 +118,7 @@ final class TelegramController
             ? 'Сохранённый токен не изменён.'
             : ($clear ? 'Токен бота удалён.' : 'Токен сохранён. Теперь нажмите «Проверить бота».'));
 
-        header('Location: /admin/telegram#telegram-bot');
-        exit;
+        Redirect::to('/admin/telegram#telegram-bot');
     }
 
     /** Шаг 1: проверка токена через getMe. */
@@ -128,11 +127,10 @@ final class TelegramController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $candidate = trim((string) ($_POST['telegram_bot_token'] ?? ''));
+        $candidate = Input::post()->str('telegram_bot_token');
         if ($candidate !== '' && !self::looksLikeToken($candidate)) {
             Flash::error('Токен выглядит неверно и не отправлен на проверку.');
-            header('Location: /admin/telegram#telegram-bot');
-            exit;
+            Redirect::to('/admin/telegram#telegram-bot');
         }
 
         $checkingStored = $candidate === '';
@@ -156,8 +154,7 @@ final class TelegramController
             );
         }
 
-        header('Location: /admin/telegram#telegram-bot');
-        exit;
+        Redirect::to('/admin/telegram#telegram-bot');
     }
 
     /**
@@ -172,8 +169,7 @@ final class TelegramController
 
         if (!TelegramBot::isConfigured()) {
             Flash::error('Сначала сохраните токен бота.');
-            header('Location: /admin/telegram#telegram-channel');
-            exit;
+            Redirect::to('/admin/telegram#telegram-channel');
         }
 
         $channels = TelegramBot::channelsFromUpdates();
@@ -183,16 +179,14 @@ final class TelegramController
                 . 'если у бота настроен webhook, getUpdates не работает, пока он включён. '
                 . 'Подробности — в журнале ошибок.'
             );
-            header('Location: /admin/telegram#telegram-channel');
-            exit;
+            Redirect::to('/admin/telegram#telegram-channel');
         }
         if ($channels === []) {
             Flash::error(
                 'Каналы не найдены. Добавьте бота администратором в канал и отправьте туда любое сообщение, '
                 . 'затем нажмите «Определить ID» ещё раз. Telegram отдаёт боту события только после этого.'
             );
-            header('Location: /admin/telegram#telegram-channel');
-            exit;
+            Redirect::to('/admin/telegram#telegram-channel');
         }
 
         Session::start();
@@ -210,8 +204,7 @@ final class TelegramController
             }
             Flash::success('Найдено несколько каналов. Выберите нужный под полем «Канал».');
         }
-        header('Location: /admin/telegram#telegram-channel');
-        exit;
+        Redirect::to('/admin/telegram#telegram-channel');
     }
 
     /**
@@ -233,8 +226,7 @@ final class TelegramController
             Flash::error('Сводка не отправлена. ' . $res['reason']);
         }
 
-        header('Location: /admin/telegram#telegram-extras');
-        exit;
+        Redirect::to('/admin/telegram#telegram-extras');
     }
 
     /** Шаг 2: подтверждение привязки своего аккаунта. */
@@ -250,8 +242,7 @@ final class TelegramController
             Flash::error($res['message']);
         }
 
-        header('Location: /admin/telegram');
-        exit;
+        Redirect::to('/admin/telegram');
     }
 
     /** Шаг 3: канал для публикации новостей. */
@@ -261,35 +252,32 @@ final class TelegramController
         Csrf::verifyRequest();
         self::requireCompletedTwoFactorSetup();
 
-        $chatId = SocialSettings::normalizeTelegramChatId((string) ($_POST['chat_id'] ?? ''));
-        $signature = trim((string) ($_POST['signature'] ?? ''));
-        $ownToken = trim((string) ($_POST['own_token'] ?? ''));
+        $chatId = SocialSettings::normalizeTelegramChatId(Input::post()->raw('chat_id'));
+        $signature = Input::post()->str('signature');
+        $ownToken = Input::post()->str('own_token');
         if ($chatId === null) {
             Flash::error('Канал указан неверно: используйте @имя_канала или ID вида -1001234567890.');
-            header('Location: /admin/telegram#telegram-channel');
-            exit;
+            Redirect::to('/admin/telegram#telegram-channel');
         }
         $signatureError = SocialSettings::telegramSignatureError($signature);
         if ($signatureError !== null) {
             Flash::error($signatureError);
-            header('Location: /admin/telegram#telegram-channel');
-            exit;
+            Redirect::to('/admin/telegram#telegram-channel');
         }
         if ($ownToken !== '' && !self::looksLikeToken($ownToken)) {
             Flash::error('Отдельный токен публикации не сохранён: ожидается вид 1234567890:AA…');
-            header('Location: /admin/telegram#telegram-channel');
-            exit;
+            Redirect::to('/admin/telegram#telegram-channel');
         }
-        $enabled = !empty($_POST['enabled']) ? '1' : '0';
+        $enabled = Input::post()->bool('enabled') ? '1' : '0';
 
         Setting::set('social_telegram_chat_id', $chatId);
         Setting::set('social_telegram_signature', $signature);
         Setting::set('social_telegram_enabled', $enabled);
-        Setting::set('social_telegram_format', (string) SocialSettings::normalizeConfigField('telegram', 'format', (string) ($_POST['format'] ?? 'auto')));
-        Setting::set('social_telegram_silent', !empty($_POST['silent']) ? '1' : '0');
-        Setting::set('social_telegram_second_lang', (string) SocialSettings::normalizeConfigField('telegram', 'second_lang', (string) ($_POST['second_lang'] ?? 'inline')));
-        Setting::set('social_telegram_buttons', !empty($_POST['buttons']) ? '1' : '0');
-        if (!empty($_POST['clear_own_token'])) {
+        Setting::set('social_telegram_format', (string) SocialSettings::normalizeConfigField('telegram', 'format', Input::post()->raw('format', 'auto')));
+        Setting::set('social_telegram_silent', Input::post()->bool('silent') ? '1' : '0');
+        Setting::set('social_telegram_second_lang', (string) SocialSettings::normalizeConfigField('telegram', 'second_lang', Input::post()->raw('second_lang', 'inline')));
+        Setting::set('social_telegram_buttons', Input::post()->bool('buttons') ? '1' : '0');
+        if (Input::post()->bool('clear_own_token')) {
             Setting::set('social_telegram_token', '');
         } elseif ($ownToken !== '') {
             Setting::set('social_telegram_token', $ownToken);
@@ -305,8 +293,7 @@ final class TelegramController
             Flash::success('Настройки канала сохранены.');
         }
 
-        header('Location: /admin/telegram#telegram-channel');
-        exit;
+        Redirect::to('/admin/telegram#telegram-channel');
     }
 
     /** Шаг 3: проверка канала и прав бота в нём. */
@@ -317,22 +304,20 @@ final class TelegramController
         self::requireCompletedTwoFactorSetup();
 
         $cfg = SocialSettings::configFor('telegram');
-        $submittedChatId = SocialSettings::normalizeTelegramChatId((string) ($_POST['chat_id'] ?? $cfg['chat_id'] ?? ''));
+        $submittedChatId = SocialSettings::normalizeTelegramChatId(Input::post()->raw('chat_id', (string) ($cfg['chat_id'] ?? '')));
         if ($submittedChatId === null) {
             Flash::error('Канал указан неверно: используйте @имя_канала или ID вида -1001234567890.');
-            header('Location: /admin/telegram#telegram-channel');
-            exit;
+            Redirect::to('/admin/telegram#telegram-channel');
         }
         $cfg['chat_id'] = $submittedChatId;
-        $ownToken = trim((string) ($_POST['own_token'] ?? ''));
+        $ownToken = Input::post()->str('own_token');
         if ($ownToken !== '') {
             if (!self::looksLikeToken($ownToken)) {
                 Flash::error('Отдельный токен публикации выглядит неверно.');
-                header('Location: /admin/telegram#telegram-channel');
-                exit;
+                Redirect::to('/admin/telegram#telegram-channel');
             }
             $cfg['token'] = $ownToken;
-        } elseif (!empty($_POST['clear_own_token'])) {
+        } elseif (Input::post()->bool('clear_own_token')) {
             $cfg['token'] = trim((string) Setting::get('telegram_bot_token', ''));
         }
 
@@ -349,8 +334,7 @@ final class TelegramController
             Flash::success('Публикация настроена верно.');
         }
 
-        header('Location: /admin/telegram#telegram-channel');
-        exit;
+        Redirect::to('/admin/telegram#telegram-channel');
     }
 
     /** Шаг 4: получатели уведомлений о заявках форм и резервный Gateway. */
@@ -360,24 +344,22 @@ final class TelegramController
         Csrf::verifyRequest();
         self::requireCompletedTwoFactorSetup();
 
-        $rawChatIds = trim((string) ($_POST['telegram_notify_chat_ids'] ?? ''));
+        $rawChatIds = Input::post()->str('telegram_notify_chat_ids');
         if (mb_strlen($rawChatIds) > 5000) {
             Flash::error('Список получателей слишком длинный.');
-            header('Location: /admin/telegram#telegram-extras');
-            exit;
+            Redirect::to('/admin/telegram#telegram-extras');
         }
         $chatIds = FormNotifier::parseChatIds($rawChatIds);
         if ($rawChatIds !== '' && $chatIds === []) {
             Flash::error('Не найдено ни одного корректного chat_id получателя.');
-            header('Location: /admin/telegram#telegram-extras');
-            exit;
+            Redirect::to('/admin/telegram#telegram-extras');
         }
         Setting::set('telegram_notify_chat_ids', implode(', ', $chatIds));
-        Setting::set(\App\Core\LoginAlert::SUCCESS_KEY, !empty($_POST['telegram_login_alert_success']) ? '1' : '0');
-        Setting::set(\App\Core\LoginAlert::FAILURE_KEY, !empty($_POST['telegram_login_alert_failure']) ? '1' : '0');
+        Setting::set(\App\Core\LoginAlert::SUCCESS_KEY, Input::post()->bool('telegram_login_alert_success') ? '1' : '0');
+        Setting::set(\App\Core\LoginAlert::FAILURE_KEY, Input::post()->bool('telegram_login_alert_failure') ? '1' : '0');
         Setting::set(
             \App\Core\WeeklyRoundup::ENABLED_KEY,
-            !empty($_POST['telegram_roundup']) ? '1' : '0'
+            Input::post()->bool('telegram_roundup') ? '1' : '0'
         );
         // Обложка сводки: загрузка файла или адрес из медиабиблиотеки.
         // Пустое присланное поле — явная очистка (кнопка «×»).
@@ -390,16 +372,15 @@ final class TelegramController
         if ($cover !== null) {
             Setting::set(\App\Core\WeeklyRoundup::COVER_KEY, $cover);
         }
-        $gatewayToken = mb_substr(trim((string) ($_POST['telegram_gateway_token'] ?? '')), 0, 10000);
-        if (!empty($_POST['clear_telegram_gateway_token'])) {
+        $gatewayToken = Input::post()->str('telegram_gateway_token', '', 10000);
+        if (Input::post()->bool('clear_telegram_gateway_token')) {
             Setting::set('telegram_gateway_token', '');
         } elseif ($gatewayToken !== '') {
             Setting::set('telegram_gateway_token', $gatewayToken);
         }
 
         Flash::success('Дополнительные настройки сохранены.');
-        header('Location: /admin/telegram#telegram-extras');
-        exit;
+        Redirect::to('/admin/telegram#telegram-extras');
     }
 
     /** Проверка доставки уведомлений без сохранения введённого списка. */
@@ -411,20 +392,17 @@ final class TelegramController
 
         if (!TelegramBot::isConfigured()) {
             Flash::error('Сначала настройте и проверьте основного Telegram-бота.');
-            header('Location: /admin/telegram#telegram-extras');
-            exit;
+            Redirect::to('/admin/telegram#telegram-extras');
         }
-        $raw = trim((string) ($_POST['telegram_notify_chat_ids'] ?? ''));
+        $raw = Input::post()->str('telegram_notify_chat_ids');
         if (mb_strlen($raw) > 5000) {
             Flash::error('Список получателей слишком длинный.');
-            header('Location: /admin/telegram#telegram-extras');
-            exit;
+            Redirect::to('/admin/telegram#telegram-extras');
         }
         $ids = FormNotifier::parseChatIds($raw);
         if ($ids === []) {
             Flash::error('Укажите хотя бы один корректный chat_id получателя.');
-            header('Location: /admin/telegram#telegram-extras');
-            exit;
+            Redirect::to('/admin/telegram#telegram-extras');
         }
 
         $sent = 0;
@@ -444,8 +422,7 @@ final class TelegramController
                 . '. Проверьте chat_id и убедитесь, что получатель запустил бота.');
         }
 
-        header('Location: /admin/telegram#telegram-extras');
-        exit;
+        Redirect::to('/admin/telegram#telegram-extras');
     }
 
     /** Токен Bot API: цифры, двоеточие, ключ. */

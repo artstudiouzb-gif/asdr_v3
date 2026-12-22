@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Core\Auth;
+use App\Core\Input;
 use App\Core\Search;
 
 /**
@@ -19,7 +20,7 @@ final class SearchController
         header('Content-Type: application/json; charset=UTF-8');
         header('X-Robots-Tag: noindex');
 
-        $term = (string) ($_GET['q'] ?? '');
+        $term = Input::query()->raw('q');
         echo json_encode(
             ['results' => Search::query($term)],
             JSON_UNESCAPED_UNICODE

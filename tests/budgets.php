@@ -1139,7 +1139,7 @@ function quality_budgets(): array
                 . 'исключение, которое ловит роутер',
             // 269 до октября 2026 было ошибкой счёта: одноимённые контроллеры
             // затирали друг друга (quality_relative_path). Факт — 303.
-            'ceiling' => static fn (): int => 257,
+            'ceiling' => static fn (): int => 28,
             'measure' => static function (): array {
                 return quality_regex_in_files(quality_controller_files(), '/\bexit\b/');
             },
@@ -1152,7 +1152,7 @@ function quality_budgets(): array
                 . 'где-то пробелы обрезали, где-то нет, массив вместо строки давал '
                 . '«Array» или TypeError. Правило одно — InputBag (Input::post/query)',
             // 654 — то же недосчитанное число; факт при полном счёте — 735.
-            'ceiling' => static fn (): int => 700,
+            'ceiling' => static fn (): int => 0,
             'measure' => static function (): array {
                 return quality_regex_in_files(quality_controller_files(), '/\$_(POST|GET|REQUEST)\b/');
             },

@@ -168,7 +168,7 @@ final class FormController
 
         View::render('admin/forms/submission', [
             'submission' => $submission,
-            'returnQuery' => $this->cleanSubmissionQuery($_GET['return_query'] ?? ''),
+            'returnQuery' => $this->cleanSubmissionQuery(Input::query()->raw('return_query')),
         ]);
     }
 
@@ -186,14 +186,14 @@ final class FormController
             FormSubmission::delete($id);
             Flash::success('Заявка удалена.');
         }
-        $query = $this->cleanSubmissionQuery($_POST['return_query'] ?? '');
+        $query = $this->cleanSubmissionQuery(Input::post()->raw('return_query'));
         Redirect::to('/admin/forms/submissions' . ($query !== '' ? '?' . $query : ''));
     }
 
     private function renderSubmissions(?int $fixedFormId): void
     {
         $forms = FormDef::all();
-        $formId = $fixedFormId ?? max(0, (int) ($_GET['form_id'] ?? 0));
+        $formId = $fixedFormId ?? max(0, Input::query()->int('form_id'));
         $selectedForm = null;
         if ($formId > 0) {
             foreach ($forms as $form) {
@@ -206,16 +206,16 @@ final class FormController
                 $formId = 0;
             }
         }
-        $status = (string) ($_GET['status'] ?? '');
+        $status = Input::query()->raw('status');
         $status = in_array($status, ['unread', 'read'], true) ? $status : '';
         $filters = [
             'form_id' => $formId,
             'status' => $status,
-            'q' => mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 120),
+            'q' => Input::query()->str('q', '', 120),
         ];
         $result = FormSubmission::search(
             $filters,
-            max(1, (int) ($_GET['page'] ?? 1)),
+            Input::query()->int('page', 1, 1),
             20
         );
 
@@ -270,7 +270,7 @@ final class FormController
     private function saveTranslations(int $formId, array $fields): void
     {
         $defaultCode = Language::defaultCode();
-        $input = is_array($_POST['translations'] ?? null) ? $_POST['translations'] : [];
+        $input = Input::post()->array('translations');
         $clean = static fn (mixed $value, int $max): string => mb_substr(trim(is_string($value) ? $value : ''), 0, $max);
 
         foreach (Language::active() as $lang) {
@@ -307,15 +307,15 @@ final class FormController
      */
     private function collectInput(?int $id, ?array $existing = null): array
     {
-        $name = trim((string) ($_POST['name'] ?? ''));
-        $slugInput = trim((string) ($_POST['slug'] ?? ''));
+        $name = Input::post()->str('name');
+        $slugInput = Input::post()->str('slug');
         // Письмо несёт заявку целиком, поэтому адрес получателя меняет только
         // тот, кому открыт журнал заявок: иначе редактор подставлял свою почту
         // и получал персональные данные в обход запрета на журнал.
         $notifyEmail = RbacGuard::can('manage_submissions')
             ? Input::post()->str('notify_email', '', 190)
             : (string) ($existing['notify_email'] ?? '');
-        $successMessage = trim((string) ($_POST['success_message'] ?? ''));
+        $successMessage = Input::post()->str('success_message');
 
         if ($name === '') {
             return [['name' => $name], 'Укажите название формы.'];
@@ -325,7 +325,7 @@ final class FormController
         }
 
         $fields = [];
-        foreach ((array) ($_POST['fields'] ?? []) as $field) {
+        foreach (Input::post()->array('fields') as $field) {
             $fieldName = trim((string) ($field['name'] ?? ''));
             $fieldLabel = trim((string) ($field['label'] ?? ''));
             if ($fieldName === '' || $fieldLabel === '') {

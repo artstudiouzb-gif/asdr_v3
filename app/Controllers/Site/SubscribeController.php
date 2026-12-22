@@ -6,8 +6,10 @@ namespace App\Controllers\Site;
 
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
 use App\Core\Locale;
 use App\Core\RateLimiter;
+use App\Core\Redirect;
 use App\Models\Setting;
 use App\Models\Subscriber;
 
@@ -35,16 +37,16 @@ final class SubscribeController
             $this->back();
         }
 
-        $consent = !empty($_POST['consent']);
+        $consent = Input::post()->bool('consent');
         if (Setting::get('form_consent_enabled', '0') === '1' && !$consent) {
             Flash::error(t('Подтвердите согласие на обработку персональных данных.'));
             $this->back();
         }
 
         $result = Subscriber::subscribe(
-            (string) ($_POST['email'] ?? ''),
+            Input::post()->raw('email'),
             Locale::current(),
-            (string) ($_POST['source'] ?? 'website'),
+            Input::post()->raw('source', 'website'),
             $consent
         );
         match ($result) {
@@ -57,13 +59,12 @@ final class SubscribeController
 
     public function unsubscribe(): void
     {
-        if (Subscriber::unsubscribeByToken((string) ($_GET['token'] ?? ''))) {
+        if (Subscriber::unsubscribeByToken(Input::query()->raw('token'))) {
             Flash::success(t('Вы отписаны от дайджеста. Спасибо, что были с нами!'));
         } else {
             Flash::error(t('Ссылка отписки недействительна или уже использована.'));
         }
-        header('Location: ' . Locale::url('', Locale::current()));
-        exit;
+        Redirect::to(Locale::url('', Locale::current()));
     }
 
     private function back(): never
@@ -80,7 +81,6 @@ final class SubscribeController
         } elseif (is_array($parts) && isset($parts['query'])) {
             $path .= '?' . $parts['query'];
         }
-        header('Location: ' . $path);
-        exit;
+        Redirect::to($path);
     }
 }

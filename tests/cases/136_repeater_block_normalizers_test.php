@@ -113,8 +113,8 @@ test('Contact cards normalizer и рендерер блокируют опасн
 test('Контроллер делегирует повторяющиеся блоки отдельным нормализаторам', function (): void {
     $controller = (string) file_get_contents(APP_ROOT . '/app/Controllers/Admin/BlockController.php');
 
-    assert_contains('CardsGridBlockNormalizer::normalize($_POST, $locale, $type)', $controller);
-    assert_contains('TestimonialsBlockNormalizer::normalize($_POST, $locale)', $controller);
-    assert_contains('FaqBlockNormalizer::normalize($_POST, $locale)', $controller);
-    assert_contains('ContactCardsBlockNormalizer::normalize($_POST, $locale)', $controller);
+    assert_contains('CardsGridBlockNormalizer::normalize(Input::post()->all(), $locale, $type)', $controller);
+    assert_contains('TestimonialsBlockNormalizer::normalize(Input::post()->all(), $locale)', $controller);
+    assert_contains('FaqBlockNormalizer::normalize(Input::post()->all(), $locale)', $controller);
+    assert_contains('ContactCardsBlockNormalizer::normalize(Input::post()->all(), $locale)', $controller);
 });

@@ -183,7 +183,7 @@ test('Шаблон показателей: отсчёт только у чист
 test('Контроллер делегирует счётчики CountersBlockNormalizer', function (): void {
     $controller = (string) file_get_contents(APP_ROOT . '/app/Controllers/Admin/BlockController.php');
 
-    assert_contains('CountersBlockNormalizer::normalize($_POST, $locale)', $controller);
+    assert_contains('CountersBlockNormalizer::normalize(Input::post()->all(), $locale)', $controller);
     assert_not_contains('// Число хранится как целое', $controller);
 });
 

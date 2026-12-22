@@ -8,6 +8,8 @@ use App\Core\Config;
 use App\Core\Csrf;
 use App\Core\Database;
 use App\Core\EnvironmentCheck;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\Language;
 use App\Models\Setting;
@@ -104,11 +106,11 @@ final class InstallController
         Csrf::verifyRequest();
 
         $data = [
-            'host' => trim((string) ($_POST['db_host'] ?? '127.0.0.1')),
-            'port' => trim((string) ($_POST['db_port'] ?? '3306')),
-            'database' => trim((string) ($_POST['db_name'] ?? '')),
-            'username' => trim((string) ($_POST['db_user'] ?? '')),
-            'password' => (string) ($_POST['db_pass'] ?? ''),
+            'host' => Input::post()->str('db_host', '127.0.0.1'),
+            'port' => Input::post()->str('db_port', '3306'),
+            'database' => Input::post()->str('db_name'),
+            'username' => Input::post()->str('db_user'),
+            'password' => Input::post()->raw('db_pass'),
         ];
 
         if ($data['database'] === '' || $data['username'] === '') {
@@ -158,8 +160,7 @@ final class InstallController
         }
 
         $_SESSION['install_db'] = $data;
-        header('Location: /install/step3');
-        exit;
+        Redirect::to('/install/step3');
     }
 
     /**
@@ -205,10 +206,10 @@ final class InstallController
         $this->requireConfig();
         Csrf::verifyRequest();
 
-        $siteName = trim((string) ($_POST['site_name'] ?? ''));
-        $description = trim((string) ($_POST['site_description'] ?? ''));
-        $timezone = (string) ($_POST['timezone'] ?? 'Asia/Tashkent');
-        $defaultLang = (string) ($_POST['default_language'] ?? 'ru');
+        $siteName = Input::post()->str('site_name');
+        $description = Input::post()->str('site_description');
+        $timezone = Input::post()->raw('timezone', 'Asia/Tashkent');
+        $defaultLang = Input::post()->raw('default_language', 'ru');
 
         if ($siteName === '') {
             View::render('install/step3', [
@@ -238,8 +239,7 @@ final class InstallController
         $this->updateConfigTimezone($timezone);
 
         $_SESSION['install_site'] = true;
-        header('Location: /install/step4');
-        exit;
+        Redirect::to('/install/step4');
     }
 
     // --- Шаг 4: супер-администратор + финализация ---
@@ -258,9 +258,9 @@ final class InstallController
         $this->requireConfig();
         Csrf::verifyRequest();
 
-        $username = trim((string) ($_POST['username'] ?? ''));
-        $email = trim((string) ($_POST['email'] ?? ''));
-        $password = (string) ($_POST['password'] ?? '');
+        $username = Input::post()->str('username');
+        $email = Input::post()->str('email');
+        $password = Input::post()->raw('password');
 
         $data = ['username' => $username, 'email' => $email];
 
@@ -381,14 +381,12 @@ final class InstallController
     private function requireConfig(): void
     {
         if (!is_file(APP_ROOT . '/config/config.php')) {
-            header('Location: /install/step2');
-            exit;
+            Redirect::to('/install/step2');
         }
         try {
             Database::pdo();
         } catch (\Throwable $e) {
-            header('Location: /install/step2');
-            exit;
+            Redirect::to('/install/step2');
         }
     }
 

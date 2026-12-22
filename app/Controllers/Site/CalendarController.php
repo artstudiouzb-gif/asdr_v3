@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Site;
 
 use App\Core\CalendarGrid;
+use App\Core\Input;
 use App\Core\Locale;
 use App\Core\View;
 use App\Models\ContentEntry;
@@ -28,7 +29,7 @@ final class CalendarController
             return;
         }
 
-        [$year, $month] = CalendarGrid::parseMonth((string) ($_GET['m'] ?? ''));
+        [$year, $month] = CalendarGrid::parseMonth(Input::query()->raw('m'));
 
         // Мероприятий немного — берём все опубликованные и группируем по дате.
         $entries = ContentEntry::forTypePublic((int) $type['id'], '', 'new', 500, 0, Locale::current());

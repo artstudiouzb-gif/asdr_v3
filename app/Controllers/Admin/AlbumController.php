@@ -32,15 +32,13 @@ final class AlbumController
         Auth::requireLogin();
         Csrf::verifyRequest();
 
-        $id = PhotoAlbum::create((string) ($_POST['title'] ?? ''));
+        $id = PhotoAlbum::create(Input::post()->raw('title'));
         if ($id === null) {
             Flash::error('Укажите название альбома.');
-            header('Location: /admin/albums');
-            exit;
+            Redirect::to('/admin/albums');
         }
         Flash::success('Альбом создан — добавьте фотографии.');
-        header('Location: /admin/albums/' . $id . '/edit');
-        exit;
+        Redirect::to('/admin/albums/' . $id . '/edit');
     }
 
     /**
@@ -95,16 +93,15 @@ final class AlbumController
 
         PhotoAlbum::update(
             $id,
-            (string) ($_POST['title'] ?? ''),
-            (string) ($_POST['description'] ?? ''),
-            (string) ($_POST['cover_url'] ?? ''),
-            !empty($_POST['is_published']),
-            !empty($_POST['is_featured'])
+            Input::post()->raw('title'),
+            Input::post()->raw('description'),
+            Input::post()->raw('cover_url'),
+            Input::post()->bool('is_published'),
+            Input::post()->bool('is_featured')
         );
         $this->saveTranslations($id);
         Flash::success('Альбом сохранён.');
-        header('Location: /admin/albums/' . $id . '/edit');
-        exit;
+        Redirect::to('/admin/albums/' . $id . '/edit');
     }
 
     /**
@@ -114,7 +111,7 @@ final class AlbumController
     private function saveTranslations(int $albumId): void
     {
         $defaultCode = Language::defaultCode();
-        $input = (array) ($_POST['translations'] ?? []);
+        $input = Input::post()->array('translations');
         foreach (Language::active() as $lang) {
             $code = (string) $lang['code'];
             if ($code === $defaultCode) {
@@ -136,8 +133,7 @@ final class AlbumController
 
         PhotoAlbum::delete((int) $params['id']);
         Flash::success('Альбом удалён (вместе с составом; файлы остаются в медиабиблиотеке).');
-        header('Location: /admin/albums');
-        exit;
+        Redirect::to('/admin/albums');
     }
 
     /**

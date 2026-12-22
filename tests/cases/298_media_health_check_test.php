@@ -113,7 +113,7 @@ test('Проверка медиатеки доступна из админки �
     // Только супер-админ и только по явному запросу: обход каталога при каждом
     // открытии раздела — это плата за диагностику всегда.
     assert_contains('Auth::requireSuperAdmin()', $controller);
-    assert_contains("(\$_GET['media_check'] ?? '') === '1'", $controller);
+    assert_contains("Input::query()->raw('media_check') === '1'", $controller);
     assert_contains('MediaHealth::scan()', $controller);
     assert_contains('MediaHealth::missing()', $controller, 'сверка записей с диском тоже включена');
     assert_contains('media_check=1#perf-images', $view, 'ссылка ведёт на свой раздел');

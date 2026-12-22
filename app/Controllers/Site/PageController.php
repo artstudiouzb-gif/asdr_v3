@@ -7,6 +7,7 @@ namespace App\Controllers\Site;
 use App\Core\BlockRenderer;
 use App\Core\ContentLanguageNotice;
 use App\Core\Locale;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\Block;
 use App\Models\Page;
@@ -55,15 +56,13 @@ final class PageController
 
         $canonicalSlug = (string) ($page['slug'] ?? '');
         if (($page['lang'] ?? '') === $lang && $canonicalSlug !== '' && $slug !== $canonicalSlug) {
-            header('Location: ' . Locale::url($canonicalSlug, $lang), true, 301);
-            exit;
+            Redirect::to(Locale::url($canonicalSlug, $lang), 301);
         }
 
         // Главная доступна по «/», а не «/{slug}» — со slug'ом это дубль
         // контента. Постоянный редирект на канонический корневой URL.
         if (!empty($page['is_home'])) {
-            header('Location: ' . Locale::url('/'), true, 301);
-            exit;
+            Redirect::to(Locale::url('/'), 301);
         }
 
         // Шапка раздела — тот же случай: заголовок, лид и блоки этой страницы
@@ -71,8 +70,7 @@ final class PageController
         // адреса с одинаковым содержимым и canonical на самих себя.
         $pageSection = Page::sectionOf($page, $lang);
         if ($pageSection !== '') {
-            header('Location: ' . Page::sectionUrl($pageSection, $lang), true, 301);
-            exit;
+            Redirect::to(Page::sectionUrl($pageSection, $lang), 301);
         }
 
         $langs = Page::availableLangs((int) $page['id']);

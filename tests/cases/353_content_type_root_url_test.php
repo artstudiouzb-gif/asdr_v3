@@ -179,6 +179,6 @@ test('Настройка доступна редактору и сохраняе
 
     assert_contains('name="root_url"', $create, 'настройка есть при создании типа');
     assert_contains('name="root_url"', $edit, 'и при правке');
-    assert_contains("\$_POST['root_url']", $controller, 'значение читается при сохранении');
+    assert_contains("bool('root_url')", $controller, 'значение читается при сохранении');
     assert_contains('rootUrlConflict', $controller, 'занятый адрес отклоняется с объяснением');
 });

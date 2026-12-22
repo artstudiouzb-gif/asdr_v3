@@ -13,6 +13,7 @@ use App\Core\AiAssistantService;
 use App\Core\Auth;
 use App\Core\Cache;
 use App\Core\Csrf;
+use App\Core\Input;
 use App\Core\RateLimiter;
 use App\Models\BlockSnippet;
 use App\Models\FileEntry;
@@ -40,10 +41,10 @@ final class AiController
         $this->begin();
 
         $file = null;
-        $fileId = (int) ($_POST['file_id'] ?? 0);
+        $fileId = Input::post()->int('file_id');
         if ($fileId > 0) {
             $file = FileEntry::findById($fileId);
-        } elseif (($url = trim((string) ($_POST['url'] ?? ''))) !== '') {
+        } elseif (($url = Input::post()->str('url')) !== '') {
             // Адрес из галереи новости сопоставляется с медиатекой тем же
             // методом, что и везде: произвольный путь в запросе позволил бы
             // читать чужие файлы сервера.
@@ -67,17 +68,17 @@ final class AiController
     {
         $this->begin();
 
-        $target = (string) ($_POST['target'] ?? 'meta_description');
-        $kind = (string) ($_POST['kind'] ?? AiAssistantService::KIND_NEWS);
+        $target = Input::post()->raw('target', 'meta_description');
+        $kind = Input::post()->raw('kind', AiAssistantService::KIND_NEWS);
         // У страницы тела в форме нет — содержимое собирается блоками, а в
         // запросе есть лид. Пустой текст оставил бы генератору один заголовок.
-        $content = trim((string) ($_POST['content'] ?? ''));
+        $content = Input::post()->str('content');
         if ($content === '') {
-            $content = trim((string) ($_POST['lead'] ?? ''));
+            $content = Input::post()->str('lead');
         }
 
         $result = AiAssistantService::generateField(
-            trim((string) ($_POST['title'] ?? '')),
+            Input::post()->str('title'),
             $content,
             $target,
             mb_substr($kind, 0, 40)
@@ -98,10 +99,10 @@ final class AiController
         $this->begin();
 
         $result = AiEditor::review(
-            trim((string) ($_POST['title'] ?? '')),
-            trim((string) ($_POST['lead'] ?? '')),
-            trim((string) ($_POST['content'] ?? '')),
-            mb_substr((string) ($_POST['kind'] ?? 'новость'), 0, 40)
+            Input::post()->str('title'),
+            Input::post()->str('lead'),
+            Input::post()->str('content'),
+            mb_substr(Input::post()->raw('kind', 'новость'), 0, 40)
         );
 
         $this->json(['ok' => true, 'remarks' => $result['remarks'], 'notice' => $result['notice']]);
@@ -121,8 +122,8 @@ final class AiController
         }
 
         $result = AiEditor::classify(
-            trim((string) ($_POST['title'] ?? '')),
-            trim((string) ($_POST['content'] ?? '')),
+            Input::post()->str('title'),
+            Input::post()->str('content'),
             $categories
         );
 
@@ -144,7 +145,7 @@ final class AiController
     {
         $this->begin(true);
 
-        $result = AiLogDoctor::explain((string) ($_POST['message'] ?? ''));
+        $result = AiLogDoctor::explain(Input::post()->raw('message'));
         $this->json([
             'ok' => true,
             'meaning' => $result['meaning'],
@@ -162,7 +163,7 @@ final class AiController
         $this->begin();
 
         $result = AiPageDraft::fromDescription(
-            (string) ($_POST['description'] ?? ''),
+            Input::post()->raw('description'),
             Auth::isSuperAdmin()
         );
 

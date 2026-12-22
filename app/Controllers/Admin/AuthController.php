@@ -7,6 +7,8 @@ namespace App\Controllers\Admin;
 use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\User;
 
@@ -20,8 +22,7 @@ final class AuthController
     public function showLogin(): void
     {
         if (Auth::check()) {
-            header('Location: /admin');
-            exit;
+            Redirect::to('/admin');
         }
 
         View::render('admin/auth/login', ['error' => null]);
@@ -31,8 +32,8 @@ final class AuthController
     {
         Csrf::verifyRequest();
 
-        $username = trim((string) ($_POST['username'] ?? ''));
-        $password = (string) ($_POST['password'] ?? '');
+        $username = Input::post()->str('username');
+        $password = Input::post()->raw('password');
 
         if ($username === '' || $password === '') {
             View::render('admin/auth/login', ['error' => 'Введите логин и пароль.']);
@@ -46,17 +47,14 @@ final class AuthController
         switch ($result['status']) {
             case 'ok':
                 \App\Models\AuditLog::auth('login', (int) ($_SESSION['user_id'] ?? 0) ?: null, $username);
-                header('Location: /admin');
-                exit;
+                Redirect::to('/admin');
             case 'setup_required':
                 \App\Models\AuditLog::auth('login.setup-required', (int) ($_SESSION['user_id'] ?? 0) ?: null, $username);
                 \App\Core\Flash::error('Для доступа к панели сначала подключите второй фактор: приложение-аутентификатор или код в Telegram.');
-                header('Location: /admin/profile');
-                exit;
+                Redirect::to('/admin/profile');
             case 'needs_code':
                 \App\Models\AuditLog::auth('login.pending-2fa', Auth::pendingUserId(), $username);
-                header('Location: /admin/login/2fa');
-                exit;
+                Redirect::to('/admin/login/2fa');
             case 'send_failed':
                 \App\Models\AuditLog::auth('login.send-failed', null, $username);
                 View::render('admin/auth/login', [
@@ -79,8 +77,7 @@ final class AuthController
     public function showTwoFactor(): void
     {
         if (Auth::pendingUserId() === null) {
-            header('Location: /admin/login');
-            exit;
+            Redirect::to('/admin/login');
         }
 
         View::render('admin/auth/2fa', ['error' => null]);
@@ -91,19 +88,17 @@ final class AuthController
         Csrf::verifyRequest();
 
         if (Auth::pendingUserId() === null) {
-            header('Location: /admin/login');
-            exit;
+            Redirect::to('/admin/login');
         }
 
-        $code = trim((string) ($_POST['code'] ?? ''));
+        $code = Input::post()->str('code');
         $pendingId = Auth::pendingUserId();
         $pendingUser = $pendingId !== null ? User::findById($pendingId) : null;
         $pendingUsername = (string) ($pendingUser['username'] ?? '');
 
         if (Auth::completeTwoFactor($code)) {
             \App\Models\AuditLog::auth('2fa', (int) ($_SESSION['user_id'] ?? 0) ?: null, (string) ($_SESSION['username'] ?? ''));
-            header('Location: /admin');
-            exit;
+            Redirect::to('/admin');
         }
         \App\Models\AuditLog::auth('2fa.failed', $pendingId, $pendingUsername);
 
@@ -112,8 +107,7 @@ final class AuthController
             Flash::error(Auth::pendingResetForAttempts()
                 ? 'Слишком много неверных кодов. Войдите заново с паролем.'
                 : 'Код устарел. Войдите заново — мы отправим новый.');
-            header('Location: /admin/login');
-            exit;
+            Redirect::to('/admin/login');
         }
 
         View::render('admin/auth/2fa', ['error' => 'Неверный код. Попробуйте снова.']);
@@ -125,8 +119,7 @@ final class AuthController
         Csrf::verifyRequest();
 
         if (Auth::pendingUserId() === null) {
-            header('Location: /admin/login');
-            exit;
+            Redirect::to('/admin/login');
         }
 
         $pendingId = Auth::pendingUserId();
@@ -151,7 +144,6 @@ final class AuthController
         Csrf::verifyRequest();
         \App\Models\AuditLog::auth('logout', (int) ($_SESSION['user_id'] ?? 0) ?: null, (string) ($_SESSION['username'] ?? ''));
         Auth::logout();
-        header('Location: /admin/login');
-        exit;
+        Redirect::to('/admin/login');
     }
 }

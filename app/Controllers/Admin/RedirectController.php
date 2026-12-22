@@ -7,6 +7,7 @@ namespace App\Controllers\Admin;
 use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
 use App\Core\View;
 use App\Models\Redirect;
 
@@ -23,7 +24,7 @@ final class RedirectController
             'items' => Redirect::all(),
             'notFound' => \App\Models\NotFoundLog::top(50),
             // Быстрое создание из 404-трекера: ?from= предзаполняет форму.
-            'prefillFrom' => (string) ($_GET['from'] ?? ''),
+            'prefillFrom' => Input::query()->raw('from'),
         ]);
     }
 
@@ -32,11 +33,11 @@ final class RedirectController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $from = (string) ($_POST['from_path'] ?? '');
+        $from = Input::post()->raw('from_path');
         $ok = Redirect::create(
             $from,
-            (string) ($_POST['to_url'] ?? ''),
-            (int) ($_POST['code'] ?? 301)
+            Input::post()->raw('to_url'),
+            Input::post()->int('code', 301)
         );
         if ($ok) {
             // Путь закрыт редиректом — убираем его из 404-трекера.
@@ -56,7 +57,7 @@ final class RedirectController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        [$added, $skipped] = Redirect::import((string) ($_POST['list'] ?? ''));
+        [$added, $skipped] = Redirect::import(Input::post()->raw('list'));
         if ($added > 0) {
             Flash::success("Импортировано редиректов: {$added}." . ($skipped > 0 ? " Пропущено (ошибки/дубли): {$skipped}." : ''));
         } else {
@@ -71,7 +72,7 @@ final class RedirectController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        Redirect::setActive((int) $params['id'], ($_POST['active'] ?? '') === '1');
+        Redirect::setActive((int) $params['id'], Input::post()->raw('active') === '1');
         Flash::success('Состояние редиректа обновлено.');
         $this->back();
     }
@@ -103,7 +104,6 @@ final class RedirectController
 
     private function back(): never
     {
-        header('Location: /admin/redirects');
-        exit;
+        \App\Core\Redirect::to('/admin/redirects');
     }
 }

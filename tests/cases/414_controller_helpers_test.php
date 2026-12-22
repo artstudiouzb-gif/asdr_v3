@@ -47,6 +47,19 @@ test('InputBag: закрытый набор, флажок, список стро
     assert_same([3, 8], $in->ids('ids'), 'мусор, ноль, отрицательные и повторы выпадают');
 });
 
+test('InputBag: пароль и HTML — без обрезки, группы и репитеры — с теми же правилами', function (): void {
+    $in = new InputBag(['password' => ' p w ', 'arr' => ['x'], 'ratio' => '12.5', 'telegram' => ['token' => ' t ', 'enabled' => '1'], 'plain' => 'x']);
+
+    assert_same(' p w ', $in->raw('password'), 'пробелы — часть пароля');
+    assert_same('d', $in->raw('arr', 'd'), 'массив вместо строки — умолчание');
+    assert_same(12, $in->int('ratio', 5), 'дробная часть отбрасывается');
+    assert_same(['x'], $in->array('arr'));
+    assert_same([], $in->array('plain'), 'строка вместо репитера — пусто');
+    assert_same('t', $in->group('telegram')->str('token'));
+    assert_true($in->group('telegram')->bool('enabled'));
+    assert_same('', $in->group('plain')->str('token'), 'строка вместо группы не роняет форму');
+});
+
 test('Redirect: бросает исключение с адресом, заголовок без перевода строки', function (): void {
     try {
         Redirect::to('/admin/links');

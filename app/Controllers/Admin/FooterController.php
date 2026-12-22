@@ -8,6 +8,8 @@ use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\FooterConfig;
 use App\Core\Flash;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\View;
 
 final class FooterController
@@ -28,7 +30,7 @@ final class FooterController
         Csrf::verifyRequest();
 
         $columns = [];
-        foreach ((array) ($_POST['columns'] ?? []) as $col) {
+        foreach (Input::post()->array('columns') as $col) {
             $columns[] = [
                 'heading' => (string) ($col['heading'] ?? ''),
                 'widget' => (string) ($col['widget'] ?? ''),
@@ -42,7 +44,7 @@ final class FooterController
         }
 
         $bottomLinks = [];
-        foreach ((array) ($_POST['bottom_links'] ?? []) as $link) {
+        foreach (Input::post()->array('bottom_links') as $link) {
             if (!is_array($link)) {
                 continue;
             }
@@ -56,19 +58,18 @@ final class FooterController
             // Версия формата приходит из формы: разовый перенос колонок не
             // должен повторяться при каждом сохранении (иначе удалённые
             // «Контакты» возвращались бы сами).
-            'v' => (int) ($_POST['v'] ?? 1),
-            'style' => $_POST['style'] ?? 'columns',
+            'v' => Input::post()->int('v', 1),
+            'style' => Input::post()->raw('style', 'columns'),
             'columns' => $columns,
             'bottom' => \App\Core\Input::post()->str('bottom'),
-            'bottom_by_lang' => (array) ($_POST['bottom_by_lang'] ?? []),
+            'bottom_by_lang' => Input::post()->array('bottom_by_lang'),
             'bottom_links' => $bottomLinks,
             // Фон подвала описывают те же поля, что и фон секции страницы,
             // поэтому и разбирает их тот же нормализатор.
-            'background' => \App\Core\BlockData\BlockPresentationNormalizer::background($_POST),
+            'background' => \App\Core\BlockData\BlockPresentationNormalizer::background(Input::post()->all()),
         ]);
 
         Flash::success('Подвал сохранён.');
-        header('Location: /admin/footer');
-        exit;
+        Redirect::to('/admin/footer');
     }
 }

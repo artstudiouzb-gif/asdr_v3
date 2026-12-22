@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Site;
 
 use App\Core\Csrf;
+use App\Core\Input;
 use App\Core\RateLimiter;
 use App\Models\NewsPoll;
 
@@ -15,14 +16,14 @@ final class PollController
     {
         header("Content-Type: application/json; charset=utf-8");
 
-        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+        if (!Csrf::verify(Input::post()->raw('csrf_token'))) {
             http_response_code(419);
             echo json_encode(["ok" => false, "error" => t('Сессия устарела')], JSON_UNESCAPED_UNICODE);
             return;
         }
 
         $pollId = (int) ($params["id"] ?? 0);
-        $optionIndex = (int) ($_POST["option"] ?? -1);
+        $optionIndex = Input::post()->int('option', -1);
 
         if ($pollId <= 0 || $optionIndex < 0) {
             http_response_code(400);

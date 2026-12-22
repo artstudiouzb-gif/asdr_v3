@@ -8,7 +8,9 @@ use App\Core\Auth;
 use App\Core\Cache;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
 use App\Core\PageTemplateFile;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\BlockSnippet;
 use App\Models\Language;
@@ -24,7 +26,7 @@ final class SnippetController
 {
     private function resolveLang(): string
     {
-        $lang = (string) ($_POST['block_lang'] ?? Language::defaultCode());
+        $lang = Input::post()->raw('block_lang', Language::defaultCode());
         return Language::isActive($lang) ? $lang : Language::defaultCode();
     }
 
@@ -43,7 +45,7 @@ final class SnippetController
         }
 
         $lang = $this->resolveLang();
-        $name = trim((string) ($_POST['snippet_name'] ?? ''));
+        $name = Input::post()->str('snippet_name');
         if ($name === '') {
             Flash::error('Укажите название шаблона.');
             $this->back($pageId, $lang);
@@ -77,13 +79,13 @@ final class SnippetController
         }
 
         $lang = $this->resolveLang();
-        $snippet = BlockSnippet::findById((int) ($_POST['snippet_id'] ?? 0));
+        $snippet = BlockSnippet::findById(Input::post()->int('snippet_id'));
         if ($snippet === null) {
             Flash::error('Шаблон не найден.');
             $this->back($pageId, $lang);
         }
 
-        if (!$this->applySnippet($snippet, $page, $lang, ($_POST['mode'] ?? 'append') === 'replace')) {
+        if (!$this->applySnippet($snippet, $page, $lang, Input::post()->raw('mode', 'append') === 'replace')) {
             Flash::error('Шаблон повреждён.');
         }
         $this->back($pageId, $lang);
@@ -183,20 +185,20 @@ final class SnippetController
         Auth::requireLogin();
         Csrf::verifyRequest();
 
-        $snippet = BlockSnippet::findById((int) ($_POST['snippet_id'] ?? 0));
+        $snippet = BlockSnippet::findById(Input::post()->int('snippet_id'));
         if ($snippet === null) {
             Flash::error('Шаблон не найден.');
             $this->backToLibrary();
         }
 
-        $page = Page::findById((int) ($_POST['page_id'] ?? 0));
+        $page = Page::findById(Input::post()->int('page_id'));
         if ($page === null || ($page['deleted_at'] ?? null) !== null) {
             Flash::error('Выберите страницу или проект, к которым применить шаблон.');
             $this->backToLibrary();
         }
 
         $lang = $this->resolveLang();
-        if (!$this->applySnippet($snippet, $page, $lang, ($_POST['mode'] ?? 'append') === 'replace')) {
+        if (!$this->applySnippet($snippet, $page, $lang, Input::post()->raw('mode', 'append') === 'replace')) {
             Flash::error('Шаблон повреждён.');
             $this->backToLibrary();
         }
@@ -209,7 +211,7 @@ final class SnippetController
         Auth::requireLogin();
         Csrf::verifyRequest();
 
-        if (BlockSnippet::rename((int) $params['id'], (string) ($_POST['name'] ?? ''))) {
+        if (BlockSnippet::rename((int) $params['id'], Input::post()->raw('name'))) {
             Flash::success('Название шаблона изменено.');
         } else {
             Flash::error('Название не изменено: пустое имя или шаблон не найден.');
@@ -219,8 +221,7 @@ final class SnippetController
 
     private function backToLibrary(): never
     {
-        header('Location: /admin/snippets');
-        exit;
+        Redirect::to('/admin/snippets');
     }
 
     /**
@@ -243,18 +244,18 @@ final class SnippetController
         }
 
         $lang = $this->resolveLang();
-        $preset = \App\Core\PagePresets::find((string) ($_POST['preset'] ?? ''), $lang);
+        $preset = \App\Core\PagePresets::find(Input::post()->raw('preset'), $lang);
         if ($preset === null) {
             Flash::error('Сборка не найдена.');
             $this->back($pageId, $lang);
         }
 
-        $replace = ($_POST['mode'] ?? 'append') === 'replace';
+        $replace = Input::post()->raw('mode', 'append') === 'replace';
         // Замена удаляет блоки безвозвратно — сначала снимаем автокопию.
         $backup = $replace ? BlockSnippet::autoBackup($pageId, $lang, (string) ($page['title'] ?? '')) : null;
         $count = BlockSnippet::applyToPage($preset['blocks'], $pageId, $lang, $replace);
 
-        $presetKey = (string) ($_POST['preset'] ?? '');
+        $presetKey = Input::post()->raw('preset');
         if ($presetKey === 'home' || !empty($page['is_home']) || (string) ($page['slug'] ?? '') === 'home') {
             \App\Core\Database::pdo()->exec("UPDATE pages SET is_home = 0 WHERE id <> " . (int) $pageId);
             \App\Core\Database::pdo()->exec("UPDATE pages SET is_home = 1, status = 'published' WHERE id = " . (int) $pageId);
@@ -280,7 +281,7 @@ final class SnippetController
     {
         Auth::requireLogin();
 
-        $snippet = BlockSnippet::findById((int) ($_GET['id'] ?? 0));
+        $snippet = BlockSnippet::findById(Input::query()->int('id'));
         if ($snippet === null) {
             http_response_code(404);
             View::render('errors/404');
@@ -336,7 +337,7 @@ final class SnippetController
         // Имя из файла может совпасть с уже сохранённым — это нормально, но
         // пустое имя оставило бы в списке безымянную строку.
         $name = $parsed['name'] !== '' ? $parsed['name'] : 'Импорт от ' . date('d.m.Y H:i');
-        $posted = trim((string) ($_POST['snippet_name'] ?? ''));
+        $posted = Input::post()->str('snippet_name');
         if ($posted !== '') {
             $name = mb_substr($posted, 0, 190);
         }
@@ -358,8 +359,7 @@ final class SnippetController
     private function backToImport(): never
     {
         $referer = (string) ($_SERVER['HTTP_REFERER'] ?? '/admin/pages');
-        header('Location: ' . (str_starts_with($referer, '/') ? $referer : '/admin/pages'));
-        exit;
+        Redirect::to((str_starts_with($referer, '/') ? $referer : '/admin/pages'));
     }
 
     /** @param array<string, string> $params */
@@ -371,14 +371,12 @@ final class SnippetController
         BlockSnippet::delete((int) $params['id']);
         Flash::success('Шаблон удалён.');
         $referer = $_SERVER['HTTP_REFERER'] ?? '/admin/pages';
-        header('Location: ' . (str_starts_with($referer, '/') ? $referer : '/admin/pages'));
-        exit;
+        Redirect::to((str_starts_with($referer, '/') ? $referer : '/admin/pages'));
     }
 
     /** Возврат в форму владельца: у проекта она своя, страница отдаёт 404. */
     private function back(int $pageId, string $lang): never
     {
-        header('Location: ' . \App\Core\BlockOwner::editUrl($pageId, $lang));
-        exit;
+        Redirect::to(\App\Core\BlockOwner::editUrl($pageId, $lang));
     }
 }

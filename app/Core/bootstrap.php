@@ -213,15 +213,28 @@ if (PHP_SAPI !== 'cli') {
         \App\Core\Auth::enforceTwoFactorSetup($bootstrapPath);
     }
 
+    // Эти действия выполняются до роутера, поэтому редирект (`Redirect::to()`)
+    // ловить за ними больше некому.
+    $runEarly = static function (callable $action): bool {
+        try {
+            return $action() !== false;
+        } catch (\App\Core\RedirectException $redirect) {
+            $redirect->send();
+
+            return true;
+        }
+    };
+
     // Настройка шлюза обслуживается до общего Router, чтобы механизм оставался
     // автономным и не раскрывал отдельный маршрут неавторизованному сканеру.
     if ($bootstrapPath === '/admin/security/admin-entry' && $bootstrapMethod === 'POST') {
-        (new \App\Controllers\Admin\AdminEntrySettingsController())->update();
+        $runEarly([new \App\Controllers\Admin\AdminEntrySettingsController(), 'update']);
+        exit;
     }
 
     // Центр уведомлений подключён как изолированный admin-модуль. Gateway уже
     // отработал, а сам контроллер повторно требует живую сессию и CSRF для POST.
-    if (APP_INSTALLED && \App\Controllers\Admin\NotificationController::dispatch($bootstrapPath, $bootstrapMethod)) {
+    if (APP_INSTALLED && $runEarly(static fn (): bool => \App\Controllers\Admin\NotificationController::dispatch($bootstrapPath, $bootstrapMethod))) {
         exit;
     }
 }

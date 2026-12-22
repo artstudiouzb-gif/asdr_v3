@@ -33,12 +33,12 @@ final class LanguageController
             Language::all(),
             static fn (array $item): bool => (string) ($item['code'] ?? '') !== 'ru'
         ));
-        $requested = strtolower(trim((string) ($_GET['lang'] ?? '')));
+        $requested = strtolower(Input::query()->str('lang'));
         $codes = array_map(static fn (array $item): string => (string) $item['code'], $languages);
         $lang = in_array($requested, $codes, true) ? $requested : ($codes[0] ?? 'uz');
 
-        $query = trim((string) ($_GET['q'] ?? ''));
-        $status = (string) ($_GET['status'] ?? 'all');
+        $query = Input::query()->str('q');
+        $status = Input::query()->raw('status', 'all');
         if (!in_array($status, ['all', 'missing', 'custom'], true)) {
             $status = 'all';
         }
@@ -81,7 +81,7 @@ final class LanguageController
         }
 
         $perPage = 100;
-        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $page = Input::query()->int('page', 1, 1);
         $totalFiltered = count($rows);
         $pages = max(1, (int) ceil($totalFiltered / $perPage));
         $page = min($page, $pages);
@@ -107,19 +107,18 @@ final class LanguageController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $lang = strtolower(trim((string) ($_POST['lang'] ?? '')));
+        $lang = strtolower(Input::post()->str('lang'));
         $allowed = array_map(
             static fn (array $item): string => (string) $item['code'],
             array_filter(Language::all(), static fn (array $item): bool => (string) ($item['code'] ?? '') !== 'ru')
         );
         if (!in_array($lang, $allowed, true)) {
             Flash::error('Выберите существующий язык перевода.');
-            header('Location: /admin/languages/translations');
-            exit;
+            Redirect::to('/admin/languages/translations');
         }
 
-        $keys = (array) ($_POST['translation_key'] ?? []);
-        $values = (array) ($_POST['translation_value'] ?? []);
+        $keys = Input::post()->array('translation_key');
+        $values = Input::post()->array('translation_value');
         $known = array_fill_keys(Lang::sourceKeys(), true);
         $save = [];
         foreach ($keys as $index => $key) {
@@ -134,9 +133,9 @@ final class LanguageController
         Lang::flush();
         Flash::success('Переводы интерфейса сохранены.');
 
-        $query = trim((string) ($_POST['q'] ?? ''));
-        $status = (string) ($_POST['status'] ?? 'all');
-        $page = max(1, (int) ($_POST['page'] ?? 1));
+        $query = Input::post()->str('q');
+        $status = Input::post()->raw('status', 'all');
+        $page = Input::post()->int('page', 1, 1);
         $params = http_build_query(array_filter([
             'lang' => $lang,
             'q' => $query,
@@ -144,8 +143,7 @@ final class LanguageController
             'page' => $page > 1 ? $page : '',
         ], static fn ($value): bool => $value !== ''));
 
-        header('Location: /admin/languages/translations' . ($params !== '' ? '?' . $params : ''));
-        exit;
+        Redirect::to('/admin/languages/translations' . ($params !== '' ? '?' . $params : ''));
     }
 
     /** Узбекская кириллица в переключателе языков: показывать или нет. */
@@ -194,14 +192,12 @@ final class LanguageController
         [$data, $error] = $this->collectInput(null);
         if ($error !== null) {
             Flash::error($error);
-            header('Location: /admin/languages');
-            exit;
+            Redirect::to('/admin/languages');
         }
 
         Language::create($data);
         Flash::success('Язык добавлен.');
-        header('Location: /admin/languages');
-        exit;
+        Redirect::to('/admin/languages');
     }
 
     /** @param array<string, string> $params */
@@ -221,8 +217,7 @@ final class LanguageController
         [$data, $error] = $this->collectInput($id);
         if ($error !== null) {
             Flash::error($error);
-            header('Location: /admin/languages');
-            exit;
+            Redirect::to('/admin/languages');
         }
 
         $oldCode = (string) ($lang['code'] ?? '');
@@ -230,8 +225,7 @@ final class LanguageController
         InterfaceTranslation::renameLanguage($oldCode, (string) $data['code']);
         Lang::flush();
         Flash::success('Язык обновлён.');
-        header('Location: /admin/languages');
-        exit;
+        Redirect::to('/admin/languages');
     }
 
     /** @param array<string, string> $params */
@@ -244,8 +238,7 @@ final class LanguageController
         $lang = Language::findById($id);
         if ($lang && (int) $lang['is_default'] === 1) {
             Flash::error('Нельзя удалить язык по умолчанию. Сначала назначьте другой язык основным.');
-            header('Location: /admin/languages');
-            exit;
+            Redirect::to('/admin/languages');
         }
 
         if ($lang) {
@@ -254,8 +247,7 @@ final class LanguageController
         Language::delete($id);
         Lang::flush();
         Flash::success('Язык удалён.');
-        header('Location: /admin/languages');
-        exit;
+        Redirect::to('/admin/languages');
     }
 
     /**
@@ -263,8 +255,8 @@ final class LanguageController
      */
     private function collectInput(?int $id): array
     {
-        $code = strtolower(trim((string) ($_POST['code'] ?? '')));
-        $name = trim((string) ($_POST['name'] ?? ''));
+        $code = strtolower(Input::post()->str('code'));
+        $name = Input::post()->str('name');
 
         if (!preg_match('/^[a-z]{2,8}$/', $code)) {
             return [[], 'Код языка должен состоять из 2–8 латинских букв (например, ru, uz, en).'];
@@ -279,11 +271,11 @@ final class LanguageController
         return [[
             'code' => $code,
             'name' => $name,
-            'short_name' => trim((string) ($_POST['short_name'] ?? '')),
-            'is_default' => !empty($_POST['is_default']),
-            'is_active' => !empty($_POST['is_active']),
+            'short_name' => Input::post()->str('short_name'),
+            'is_default' => Input::post()->bool('is_default'),
+            'is_active' => Input::post()->bool('is_active'),
             'is_public' => Input::post()->bool('is_public'),
-            'sort_order' => (int) ($_POST['sort_order'] ?? 0),
+            'sort_order' => Input::post()->int('sort_order'),
         ], null];
     }
 }

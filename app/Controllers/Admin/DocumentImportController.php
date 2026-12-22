@@ -6,6 +6,7 @@ namespace App\Controllers\Admin;
 
 use App\Core\Auth;
 use App\Core\Csrf;
+use App\Core\Input;
 use App\Core\LegacyDocumentImporter;
 use App\Core\View;
 
@@ -46,8 +47,8 @@ final class DocumentImportController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $offset = max(0, (int) ($_POST['offset'] ?? 0));
-        $dryRun = (string) ($_POST['dry'] ?? '') === '1';
+        $offset = max(0, Input::post()->int('offset'));
+        $dryRun = Input::post()->raw('dry') === '1';
 
         try {
             $result = LegacyDocumentImporter::run(

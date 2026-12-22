@@ -27,7 +27,7 @@ test('Создание независимого перевода использ�
     ] as $controllerFile) {
         $controller = (string) file_get_contents($controllerFile);
         assert_contains('Csrf::verifyRequest();', $controller, basename($controllerFile) . ': CSRF проверяется');
-        assert_contains("\$_POST['target_lang']", $controller, basename($controllerFile) . ': язык читается из POST');
+        assert_contains("Input::post()->str('target_lang')", $controller, basename($controllerFile) . ': язык читается из POST');
     }
 
     assert_contains('formmethod="post"', $helper, 'сайдбар переопределяет отправку на POST');

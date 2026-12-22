@@ -96,7 +96,7 @@ test('Подключение второго фактора требует пар
     $profile = (string) file_get_contents(APP_ROOT . '/app/Controllers/Admin/ProfileController.php');
     $enable = substr($profile, (int) strpos($profile, 'public function enableTotp'));
     $enable = substr($enable, 0, (int) strpos($enable, 'public function disableTotp'));
-    assert_contains("password_verify((string) (\$_POST['password'] ?? '')", $enable);
+    assert_contains("password_verify(Input::post()->raw('password')", $enable);
 
     $form = (string) file_get_contents(APP_ROOT . '/app/Views/admin/profile/index.php');
     assert_contains('id="totp_enable_password"', $form, 'в форме подключения нет поля пароля');

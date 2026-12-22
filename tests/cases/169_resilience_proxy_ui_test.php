@@ -55,7 +55,7 @@ test('request guard and trusted proxy resolution run before database startup', f
 test('search load is bounded and repeated requests are cached', function (): void {
     $controller = (string) file_get_contents(APP_ROOT . '/app/Controllers/Site/SearchController.php');
 
-    assert_contains('mb_substr(', $controller);
+    assert_contains("str('q', '', ", $controller);
     assert_contains('Cache::remember(', $controller);
     assert_contains("'search:' . Locale::current()", $controller);
     assert_contains("'search-suggest:' . Locale::current()", $controller);

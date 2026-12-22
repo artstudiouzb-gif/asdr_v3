@@ -7,8 +7,10 @@ namespace App\Controllers\Admin;
 use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
 use App\Core\Locale;
 use App\Core\PasswordPolicy;
+use App\Core\Redirect;
 use App\Core\Session;
 use App\Core\View;
 use App\Models\SessionRegistry;
@@ -108,24 +110,21 @@ final class ProfileController
         $userId = (int) Auth::id();
         $user = User::findById($userId);
         $secret = (string) ($_SESSION['totp_setup_secret'] ?? '');
-        $code = (string) preg_replace('/\s+/', '', (string) ($_POST['code'] ?? ''));
+        $code = (string) preg_replace('/\s+/', '', Input::post()->raw('code'));
 
         if (!\App\Core\SecretBox::hasValidCurrentKey()) {
             Flash::error('Не задан ключ шифрования APP_ENCRYPTION_KEY — секрет приложения негде безопасно хранить.');
-            header('Location: /admin/profile');
-            exit;
+            Redirect::to('/admin/profile');
         }
 
-        if ($user === null || !password_verify((string) ($_POST['password'] ?? ''), $user['password_hash'])) {
+        if ($user === null || !password_verify(Input::post()->raw('password'), $user['password_hash'])) {
             Flash::error('Неверный пароль. Приложение-аутентификатор не подключён.');
-            header('Location: /admin/profile');
-            exit;
+            Redirect::to('/admin/profile');
         }
 
         if ($secret === '' || !\App\Core\TOTP::verify($secret, $code)) {
             Flash::error('Неверный код. Проверьте, что время на устройстве синхронизировано, и попробуйте ещё раз.');
-            header('Location: /admin/profile');
-            exit;
+            Redirect::to('/admin/profile');
         }
 
         User::enableTotp($userId, $secret);
@@ -141,8 +140,7 @@ final class ProfileController
             'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
         ]);
         Flash::success('Приложение-аутентификатор подключено. Коды входа теперь можно брать из него.');
-        header('Location: /admin/profile');
-        exit;
+        Redirect::to('/admin/profile');
     }
 
     /** Отключение — с подтверждением паролем: это ослабляет защиту входа. */
@@ -153,10 +151,9 @@ final class ProfileController
 
         $userId = (int) Auth::id();
         $user = User::findById($userId);
-        if ($user === null || !password_verify((string) ($_POST['password'] ?? ''), $user['password_hash'])) {
+        if ($user === null || !password_verify(Input::post()->raw('password'), $user['password_hash'])) {
             Flash::error('Неверный пароль. Приложение-аутентификатор не отключён.');
-            header('Location: /admin/profile');
-            exit;
+            Redirect::to('/admin/profile');
         }
 
         User::disableTotp($userId);
@@ -169,8 +166,7 @@ final class ProfileController
             'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
         ]);
         Flash::success('Приложение-аутентификатор отключён.');
-        header('Location: /admin/profile');
-        exit;
+        Redirect::to('/admin/profile');
     }
 
     /**
@@ -190,8 +186,7 @@ final class ProfileController
             Flash::error($res['message']);
         }
 
-        header('Location: /admin/profile');
-        exit;
+        Redirect::to('/admin/profile');
     }
 
     /** Отвязка Telegram — с подтверждением паролем (ослабляет защиту входа). */
@@ -202,10 +197,9 @@ final class ProfileController
 
         $userId = (int) Auth::id();
         $user = User::findById($userId);
-        if (!$user || !password_verify((string) ($_POST['password'] ?? ''), $user['password_hash'])) {
+        if (!$user || !password_verify(Input::post()->raw('password'), $user['password_hash'])) {
             Flash::error('Неверный пароль. Telegram не отвязан.');
-            header('Location: /admin/profile');
-            exit;
+            Redirect::to('/admin/profile');
         }
 
         User::updateTelegramChatId($userId, null);
@@ -218,8 +212,7 @@ final class ProfileController
             'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
         ]);
         Flash::success('Telegram отвязан.');
-        header('Location: /admin/profile');
-        exit;
+        Redirect::to('/admin/profile');
     }
 
     public function changePassword(): void
@@ -230,9 +223,9 @@ final class ProfileController
         $userId = (int) Auth::id();
         $user = User::findById($userId);
 
-        $current = (string) ($_POST['current_password'] ?? '');
-        $new = (string) ($_POST['new_password'] ?? '');
-        $confirm = (string) ($_POST['new_password_confirm'] ?? '');
+        $current = Input::post()->raw('current_password');
+        $new = Input::post()->raw('new_password');
+        $confirm = Input::post()->raw('new_password_confirm');
 
         $error = null;
         if (!$user || !password_verify($current, $user['password_hash'])) {
@@ -252,8 +245,7 @@ final class ProfileController
                 'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
             ]);
             Flash::error($error);
-            header('Location: /admin/profile');
-            exit;
+            Redirect::to('/admin/profile');
         }
 
         User::updatePassword($userId, $new);
@@ -275,8 +267,7 @@ final class ProfileController
             'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
         ]);
         Flash::success('Пароль изменён. Другие сессии завершены.');
-        header('Location: /admin/profile');
-        exit;
+        Redirect::to('/admin/profile');
     }
 
     /** @param array<string, string> $params */
@@ -287,8 +278,7 @@ final class ProfileController
 
         SessionRegistry::revoke((int) Auth::id(), (int) $params['id']);
         Flash::success('Сессия отозвана.');
-        header('Location: /admin/profile');
-        exit;
+        Redirect::to('/admin/profile');
     }
 
     public function revokeOthers(): void
@@ -302,8 +292,7 @@ final class ProfileController
             'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
         ]);
         Flash::success('Все другие сессии завершены.');
-        header('Location: /admin/profile');
-        exit;
+        Redirect::to('/admin/profile');
     }
 
     /**
@@ -318,13 +307,12 @@ final class ProfileController
         $userId = (int) Auth::id();
         $user = User::findById($userId);
 
-        if (!$user || !password_verify((string) ($_POST['password'] ?? ''), $user['password_hash'])) {
+        if (!$user || !password_verify(Input::post()->raw('password'), $user['password_hash'])) {
             Flash::error('Неверный пароль. Телефон не изменён.');
-            header('Location: /admin/profile');
-            exit;
+            Redirect::to('/admin/profile');
         }
 
-        $raw = trim((string) ($_POST['phone'] ?? ''));
+        $raw = Input::post()->str('phone');
         if ($raw === '') {
             User::updatePhone($userId, null);
             $updatedUser = User::findById($userId);
@@ -336,8 +324,7 @@ final class ProfileController
             $phone = \App\Core\TelegramGateway::normalizePhone($raw);
             if ($phone === null) {
                 Flash::error('Некорректный номер. Укажите телефон в международном формате, например +998901234567.');
-                header('Location: /admin/profile');
-                exit;
+                Redirect::to('/admin/profile');
             }
             User::updatePhone($userId, $phone);
             $updatedUser = User::findById($userId);
@@ -347,8 +334,7 @@ final class ProfileController
             Flash::success('Телефон сохранён. Коды входа будут приходить в Telegram (Verification Codes).');
         }
 
-        header('Location: /admin/profile');
-        exit;
+        Redirect::to('/admin/profile');
     }
 
     public function updateAdminLang(): void
@@ -357,7 +343,7 @@ final class ProfileController
         Csrf::verifyRequest();
 
         $userId = (int) Auth::id();
-        $code = trim((string) ($_POST['admin_lang'] ?? ''));
+        $code = Input::post()->str('admin_lang');
         $activeCodes = \App\Models\Language::activeCodes();
 
         $adminLang = in_array($code, $activeCodes, true) ? $code : null;
@@ -370,8 +356,7 @@ final class ProfileController
         }
 
         Flash::success('Язык интерфейса по умолчанию сохранён.');
-        header('Location: /admin/profile');
-        exit;
+        Redirect::to('/admin/profile');
     }
 
     public function updateAdminTheme(): void
@@ -386,7 +371,7 @@ final class ProfileController
         // тёмной темы операционной системы, — два механизма спорили, и
         // выбранная тема перекрашивалась чужими цветами. Остался один выбор
         // из трёх значений, он же единственный источник тёмного вида.
-        $appearance = trim((string) ($_POST['admin_appearance'] ?? 'system'));
+        $appearance = Input::post()->str('admin_appearance', 'system');
         if (!in_array($appearance, ['system', 'light', 'dark'], true)) {
             $appearance = 'system';
         }
@@ -395,7 +380,6 @@ final class ProfileController
         $_SESSION['admin_appearance'] = $appearance;
 
         Flash::success('Внешний вид панели сохранён.');
-        header('Location: /admin/profile');
-        exit;
+        Redirect::to('/admin/profile');
     }
 }

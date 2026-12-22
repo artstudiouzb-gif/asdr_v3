@@ -21,7 +21,7 @@ test('Флаг прозрачной шапки доезжает от формы 
     assert_contains('name="transparent_header"', $form, 'флажок есть в форме проекта');
 
     $controller = (string) file_get_contents(APP_ROOT . '/app/Controllers/Admin/ProjectController.php');
-    assert_contains("'transparent_header' => !empty(\$_POST['transparent_header'])", $controller, 'контроллер собирает флаг');
+    assert_contains("'transparent_header' => Input::post()->bool('transparent_header')", $controller, 'контроллер собирает флаг');
 
     $model = (string) file_get_contents(APP_ROOT . '/app/Models/Project.php');
     // Колонка нужна в обоих запросах: только в UPDATE — и новый проект
