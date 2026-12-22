@@ -8,7 +8,7 @@ test('Инлайновые скрипты панели несут nonce', functi
     $bad = [];
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(APP_ROOT . '/app/Views/admin', FilesystemIterator::SKIP_DOTS)) as $file) {
         $source = (string) file_get_contents((string) $file);
-        // Тег с PHP внутри: «?>» его не закрывает.
+        // В теге бывает вставка PHP: её закрывающая скобка тег не закрывает.
         preg_match_all('~<script\b((?:<\?.*?\?>|[^>])*)>~is', $source, $tags);
         foreach ($tags[1] as $attributes) {
             if (preg_match('~\bsrc\s*=|\bnonce\s*=|type\s*=\s*["\']application/json~i', $attributes) !== 1) {
