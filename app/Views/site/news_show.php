@@ -185,6 +185,8 @@ $toc = [];
 // Очистка на выводе: в базе лежат и записи, сохранённые до очистки при
 // сохранении. Врезки SocialEmbed добавляются уже после неё — это наш код.
 $contentHtml = \App\Core\SocialEmbed::transform(\App\Core\HtmlSanitizer::sanitizeArticle((string) $news['content']));
+// h1 на странице — заголовок новости; набранные в тексте становятся h2.
+$contentHtml = \App\Core\PageHero::singleHeading($contentHtml, true);
 if ($isPremium) {
     $n = 0;
     $contentHtml = (string) preg_replace_callback(

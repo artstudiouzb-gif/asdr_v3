@@ -404,9 +404,13 @@ final class SitemapController
 
         $sections = [];
         foreach ($types as $id => $type) {
+            // Пустой каталог в карту не зовём: на странице нечего индексировать.
+            if (!isset($newest[$id])) {
+                continue;
+            }
             $sections[] = self::sectionEntry($baseUrl, [
                 'path' => \App\Models\ContentType::path($type),
-                'lastmod' => $newest[$id] ?? '',
+                'lastmod' => $newest[$id],
                 'changefreq' => 'weekly',
                 'priority' => '0.6',
             ], (int) ($type['has_translations'] ?? 0) === 1 ? $langs : [$default]);
