@@ -8,6 +8,7 @@ use App\Core\BlockRenderer;
 use App\Core\ContentLanguageNotice;
 use App\Core\Locale;
 use App\Core\Redirect;
+use App\Core\Slug;
 use App\Core\View;
 use App\Models\Block;
 use App\Models\Page;
@@ -55,7 +56,7 @@ final class PageController
         }
 
         $canonicalSlug = (string) ($page['slug'] ?? '');
-        if (($page['lang'] ?? '') === $lang && $canonicalSlug !== '' && $slug !== $canonicalSlug) {
+        if (($page['lang'] ?? '') === $lang && $canonicalSlug !== '' && !Slug::same($slug, $canonicalSlug)) {
             Redirect::to(Locale::url($canonicalSlug, $lang), 301);
         }
 

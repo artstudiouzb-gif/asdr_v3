@@ -12,6 +12,7 @@ use App\Core\Input;
 use App\Core\Locale;
 use App\Core\OpenGraphHelper;
 use App\Core\Redirect;
+use App\Core\Slug;
 use App\Core\View;
 use App\Models\News;
 use App\Models\NewsImage;
@@ -215,7 +216,7 @@ final class NewsController
         }
 
         $canonicalSlug = (string) ($news['slug'] ?? '');
-        if (($news['lang'] ?? '') === $lang && $canonicalSlug !== '' && $requestedSlug !== $canonicalSlug) {
+        if (($news['lang'] ?? '') === $lang && $canonicalSlug !== '' && !Slug::same($requestedSlug, $canonicalSlug)) {
             Redirect::to(Locale::url('news/' . $canonicalSlug, $lang), 301);
         }
 

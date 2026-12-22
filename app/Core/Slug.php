@@ -22,6 +22,17 @@ final class Slug
         'ö' => 'o', 'ğ' => 'g', 'ş' => 'sh', 'ç' => 'ch',
     ];
 
+    /**
+     * Один ли это адрес. У записей, перенесённых со старого сайта, slug хранится
+     * закодированным (`o%ca%bbtkazildi`), а браузер присылает те же байты
+     * заглавными (`%CA%BB`): строгое сравнение считало их разными и отвечало
+     * редиректом на самих себя — страница не открывалась вовсе.
+     */
+    public static function same(string $requested, string $stored): bool
+    {
+        return rawurldecode($requested) === rawurldecode($stored);
+    }
+
     public static function make(string $text): string
     {
         $text = mb_strtolower(trim($text));
