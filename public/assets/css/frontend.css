@@ -3127,3 +3127,17 @@ body.has-admin-bar.has-transparent-header .site-topbar {
     color: #ffffff;
 }
 /* generated:embedded-styles:end */
+
+/* Свои иконки агентства (scripts/icons/agency.svg): линия и акцент. */
+/* Толщина линии — в пикселях, а не в долях рисунка: иначе у крупной иконки
+   линии грубые, у мелкой — волосяные, и рядом они кажутся из разных наборов. */
+.icon-line { stroke: var(--icon-line, currentColor); stroke-width: var(--icon-stroke, 2px); vector-effect: non-scaling-stroke; }
+.icon-accent { fill: var(--icon-accent, currentColor); }
+/* На подложке, которая при наведении заливается цветом, иконка одноцветная. */
+.feature-card__icon { --icon-line: var(--gov-title); --icon-accent: var(--gov-teal); }
+.block-cards:not(.block-cards--icons-no-bg) .feature-card:hover .feature-card__icon,
+.block-cards--custom-text .feature-card__icon { --icon-line: currentColor; --icon-accent: currentColor; }
+/* Акцент здесь — «Цвет иконки» самой карточки. В плитке детали мельче 36px
+   сливаются, поэтому свои иконки чуть крупнее значков Tabler. */
+.icon-text__icon { --icon-line: var(--gov-title); --icon-stroke: 1.6px; }
+.icon-text__icon .icon-agency { width: 36px; height: 36px; }

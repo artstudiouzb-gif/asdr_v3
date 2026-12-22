@@ -16,10 +16,6 @@ const files = [
         target: 'public/assets/vendor/coloris/LICENSE',
     },
     {
-        source: 'node_modules/@tabler/icons-sprite/dist/tabler-sprite-nostroke.svg',
-        target: 'public/assets/vendor/tabler/tabler-sprite.svg',
-    },
-    {
         source: 'node_modules/@tabler/icons-sprite/LICENSE',
         target: 'public/assets/vendor/tabler/LICENSE',
     },
@@ -75,17 +71,34 @@ for (const file of files) {
     await writeFile(file.target, expected);
 }
 
-const tablerSprite = await readText('node_modules/@tabler/icons-sprite/dist/tabler-sprite-nostroke.svg');
+// Свои иконки агентства лежат в исходниках и вклеиваются в тот же спрайт:
+// второй спрайт потребовал бы второго каталога, индекса и ветки в пикере.
+const agencySymbols = (await readText('scripts/icons/agency.svg')).match(/<symbol[\s\S]*?<\/symbol>/g) ?? [];
+const tablerSprite = (await readText('node_modules/@tabler/icons-sprite/dist/tabler-sprite-nostroke.svg'))
+    .replace(/<\/defs>\s*<\/svg>\s*$/, (tail) => agencySymbols.join('') + tail);
+if (agencySymbols.length === 0 || !tablerSprite.includes(agencySymbols[0])) {
+    throw new Error('scripts/icons/agency.svg не попал в спрайт иконок.');
+}
 const tablerNames = Array.from(
     tablerSprite.matchAll(/<symbol id="tabler-([^"]+)"/g),
     (match) => match[1]
-);
+).sort((a, b) => Number(b.startsWith('agency-')) - Number(a.startsWith('agency-')));
 const tablerCatalog = `${JSON.stringify({
     version: 1,
     source: '@tabler/icons-sprite',
     icons: tablerNames,
 }, null, 2)}\n`;
+const tablerSpriteTarget = 'public/assets/vendor/tabler/tabler-sprite.svg';
 const tablerCatalogTarget = 'public/assets/vendor/tabler/tabler-icons.json';
+
+if (checkOnly) {
+    if ((await readText(tablerSpriteTarget).catch(() => '')) !== tablerSprite) {
+        throw new Error(`${tablerSpriteTarget} is stale. Run npm run build:vendor.`);
+    }
+} else {
+    await mkdir(tablerSpriteTarget.slice(0, tablerSpriteTarget.lastIndexOf('/')), { recursive: true });
+    await writeFile(tablerSpriteTarget, tablerSprite);
+}
 
 if (checkOnly) {
     let current;
