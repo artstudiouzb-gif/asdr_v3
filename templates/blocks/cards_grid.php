@@ -116,6 +116,7 @@ $cardClasses = ($cardBg !== '' ? ' block-cards--custom-bg' : '')
 // .feature-card и остальные карточки сайта остаются нетронутыми. Цвета —
 // роли темы: прежние --gov-accent/--gov-primary/--gov-text не объявлены
 // нигде, и срабатывал зашитый запасной #17999b при любом акценте из админки.
+$isSteps = false;
 if ($variant === 'icon' && $visualStyle === 'new') {
     $cardClasses .= ' block-cards--style-new';
     $resolvedCardGap = $cardGap > 0 ? $cardGap . 'px' : 'clamp(20px,2.4vw,36px)';
@@ -128,6 +129,38 @@ if ($variant === 'icon' && $visualStyle === 'new') {
     $templateCss .= $scope . ' .block-cards--style-new .feature-card__num{color:var(--gov-teal-text);font-size:var(--font-size-meta,var(--step--3));font-weight:700;letter-spacing:var(--meta-letter-spacing,.12em);}';
     $templateCss .= $scope . ' .block-cards--style-new .feature-card__title{color:var(--cards-text,var(--gov-title));font-size:var(--font-size-h3,var(--step-2));line-height:1.25;margin-bottom:10px;}';
     $templateCss .= $scope . ' .block-cards--style-new .feature-card__text{color:var(--cards-text,var(--gov-ink));max-width:34ch;}';
+
+    // Нумерованные карточки без единой иконки — это шаги процесса. Номеру в
+    // обычной верхней строке не с чем стоять в паре: он висел один справа, а
+    // над заголовком оставалась пустота. Здесь номер — узел на общей линии.
+    // Только один ряд: шесть карточек в два ряда — это перечень тем, и линия
+    // придумала бы между ними порядок.
+    $isSteps = $numbering && !$explicitSlider && $itemCount > 1 && $itemCount <= $columns
+        && array_filter($items, static fn (array $item): bool => !empty($item['icon_svg'])) === [];
+    if ($isSteps) {
+        $cardClasses .= ' block-cards--steps';
+        $steps = $scope . ' .block-cards--steps';
+        $templateCss .= $steps . ' .section-head{border-bottom:0;padding-bottom:0;}';
+        $templateCss .= $steps . ' .feature-card,' . $steps . ' .feature-card:hover{position:relative;border-top:0;padding:0;}';
+        $templateCss .= $steps . ' .feature-card__spacer{display:none;}';
+        $templateCss .= $steps . ' .feature-card__top{display:block;margin-bottom:10px;}';
+        $templateCss .= $steps . ' .cards-grid{margin-top:12px;}';
+        $templateCss .= $steps . ' .feature-card:last-child{grid-column:auto;}';
+        $templateCss .= $steps . ' .feature-card__num{display:grid;place-items:center;width:52px;height:52px;box-sizing:border-box;border:2px solid var(--gov-teal);border-radius:50%;background:var(--gov-surface);color:var(--gov-title);font-size:var(--step-0);line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums;}';
+        $templateCss .= $steps . ' .feature-card:not(:last-child)::after{content:"";display:block;position:absolute;top:25px;left:64px;right:0;height:2px;background:color-mix(in srgb,var(--gov-teal) 45%,transparent);}';
+        // На широком экране линия доходит до следующего номера; при переносе
+        // на новый ряд ей некуда идти, и она кончается у края карточки.
+        $templateCss .= '@media (min-width:1101px){' . $steps . ' .feature-card:not(:last-child)::after{right:calc(12px - ' . $resolvedCardGap . ');}}';
+        // Телефон: цепочка сверху вниз — номер слева, текст рядом. Полоса с
+        // прокруткой вбок прятала бы следующие шаги.
+        $templateCss .= '@media (max-width:640px){'
+            . $steps . ' .cards-grid{grid-template-columns:minmax(0,1fr);gap:0;}'
+            . $steps . ' .feature-card{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 16px;padding-bottom:28px;}'
+            . $steps . ' .feature-card:last-child{padding-bottom:0;}'
+            . $steps . ' .feature-card__top{margin:0;}'
+            . $steps . ' .feature-card__content{padding-top:10px;}'
+            . $steps . ' .feature-card:not(:last-child)::after{top:58px;bottom:6px;left:25px;right:auto;width:2px;height:auto;}}';
+    }
 }
 ?>
 <?php if ($variant === 'image' || $imageBelow): ?>
@@ -269,7 +302,7 @@ if ($variant === 'icon' && $visualStyle === 'new') {
     // остаются столбцом: полоса из двух прячет половину ради одной строки.
     // Управление у такой полосы стоит под ней, а не в шапке — на телефоне
     // оно нужно у пальца, рядом с карточками.
-    $mobileTrack = !$explicitSlider && $layout === 'auto' && $itemCount > 2;
+    $mobileTrack = !$isSteps && !$explicitSlider && $layout === 'auto' && $itemCount > 2;
     $cardsCarousel = $explicitSlider || $mobileTrack;
     ?>
     <div class="block-cards<?= $cardClasses ?><?= $numbering ? ' block-cards--numbered' : '' ?>"<?= $cardsCarousel ? ' data-carousel' : '' ?>>
