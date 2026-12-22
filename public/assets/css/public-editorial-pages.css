@@ -1241,3 +1241,24 @@ html[data-theme="dark"] :is(.content-pagehead__emblem, .page-mark) { opacity: .0
 
     
 }
+
+/* «Текст»: заголовок слева, текст справа ---------------------------------
+   Строка чтения — общая ширина --editorial-reading, на любой странице: вне
+   редакционной обёртки текст шёл во всю ширину сайта, до 164 знаков в строке.
+   В колонке и вкладке места на вторую колонку нет — там заголовок сверху. */
+@media (min-width: 1001px) {
+    .block-text--title-side:not(.cms-columns__col *, .cms-tabs__panel *) {
+        display: grid;
+        grid-template-columns: minmax(0, 320px) minmax(0, 760px);
+        gap: 48px;
+        align-items: start;
+    }
+    .block-text--title-side:not(.cms-columns__col *, .cms-tabs__panel *) .block-text__layout.block-text__layout.block-text__layout {
+        display: block;
+    }
+    .cms-block--text .block-text--title-side:not(.cms-columns__col *, .cms-tabs__panel *) .block-text__title.block-text__title,
+    .cms-block--text .block-text--title-side:not(.cms-columns__col *, .cms-tabs__panel *) .block-text__content.block-text__content.block-text__content {
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+}

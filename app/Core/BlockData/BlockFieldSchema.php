@@ -168,6 +168,11 @@ final class BlockFieldSchema
                     'system' => ['list:4+dot', 'Текст и список с маркерами-значками сбоку'],
                     'spotlight' => ['quote', 'Текст и карточка цитаты рядом'],
                 ]),
+                'title_position' => Field::enum('Положение заголовка', [
+                    'side' => 'Слева от текста',
+                    'top' => 'Над текстом',
+                ], 'side', 'На телефоне и внутри колонок заголовок всегда над текстом. Рядом с фото — тоже.')
+                    ->onlyWhen('variant', ['default', 'section', 'intro']),
                 'content' => Field::richtext('Текст'),
                 'media_image' => Field::media(
                     'Фотография / постер видео',

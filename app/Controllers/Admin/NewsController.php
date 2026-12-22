@@ -223,7 +223,7 @@ final class NewsController
             'news' => $news,
             'gallery' => \App\Models\NewsImage::forNews((int) $news['id']),
             // Предпросмотр показывает ту же колонку виджетов, что и сайт.
-            'sidebar' => \App\Core\WidgetRenderer::sidebarFor($news['sidebar_layout'] ?? 'right_sidebar', $lang),
+            'sidebar' => \App\Core\WidgetRenderer::newsSidebar($news, $lang),
             'robotsNoindex' => true,
             'previewNotice' => true,
         ]);

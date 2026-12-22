@@ -65,8 +65,12 @@ $resolvedMediaType = match ($mediaType) {
     'youtube' => $mediaYoutubeId !== null ? 'youtube' : 'placeholder',
     default => 'placeholder',
 };
+// Заголовок слева от текста: раскладке нужна вся ширина ряда, поэтому рядом с
+// фото, списком или цитатой она не действует — там вторая колонка уже занята.
+$titleSide = $title !== '' && $data['title_position'] === 'side'
+    && (in_array($variant, ['default', 'section'], true) || ($variant === 'intro' && $resolvedMediaType === 'placeholder'));
 ?>
-<div class="block-text block-text--<?= htmlspecialchars($variant, ENT_QUOTES) ?>">
+<div class="block-text block-text--<?= htmlspecialchars($variant, ENT_QUOTES) ?><?= $titleSide ? ' block-text--title-side' : '' ?>">
     <?php if ($title !== ''): ?>
         <h2 class="block-text__title"><?= \App\Core\TitleMarkup::html($title) ?></h2>
     <?php endif; ?>
@@ -85,6 +89,7 @@ $resolvedMediaType = match ($mediaType) {
                     </ol>
                 <?php endif; ?>
             </div>
+            <?php if (!$titleSide): ?>
             <figure class="block-text__media block-text__media--<?= $resolvedMediaType ?>">
                 <?php if ($resolvedMediaType === 'image'): ?>
                     <?= Media::picture($mediaImage, $mediaAlt, null, null, 'block-text__media-image ' . $mediaClasses, true, '(max-width: 1000px) 100vw, 44vw') ?>
@@ -103,6 +108,7 @@ $resolvedMediaType = match ($mediaType) {
                     <figcaption class="block-text__media-caption"><?= htmlspecialchars($mediaCaption, ENT_QUOTES) ?></figcaption>
                 <?php endif; ?>
             </figure>
+            <?php endif; ?>
         <?php else: ?>
             <div class="block-text__content rich-content"><?= $content ?></div>
         <?php endif; ?>
