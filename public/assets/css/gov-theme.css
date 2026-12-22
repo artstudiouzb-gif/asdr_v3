@@ -726,7 +726,6 @@ body .site-header--container-floating.site-header--sticky-full.is-scrolled {
        AccentContrast::onLight() как раз от нейтральной поверхности. */
     color: var(--gov-teal-text); font-weight: 700;
 }
-.site-lang-dropdown__item-flag { font-size: var(--step-0); line-height: 1; }
 .site-lang-dropdown__item-name { flex: 1; white-space: nowrap; }
 .site-lang-dropdown__check { color: var(--gov-teal); flex-shrink: 0; }
 
@@ -1096,7 +1095,7 @@ body .site-header { transition: background-color 0.25s ease, box-shadow 0.25s ea
 .site-header__logo:hover .site-header__logo-img,
 .site-header__logo:hover span {
     transform: none !important;
-    scale: 1 !important;
+    scale: 1;
     transition: none !important;
 }/* Гасим только ::after (декоративное подчёркивание). ::before — это фирменная
    эмблема вместо логотипа (см. .site-header__logo:not(:has(img))::before), и
@@ -1104,13 +1103,13 @@ body .site-header { transition: background-color 0.25s ease, box-shadow 0.25s ea
    «Дизайне» знак не появлялся в шапке ни при каком файле. */
 
 .site-header__logo::after {
-    display: none !important;
-    content: none !important;
+    display: none;
+    content: none;
 }/* Логотип-картинка загружен — знак не нужен. */
 
 .site-header__logo:has(img)::before {
-    display: none !important;
-    content: none !important;
+    display: none;
+    content: none;
 }
 body .site-header--sticky.is-scrolled {
     backdrop-filter: blur(16px) !important;
@@ -1127,7 +1126,7 @@ body.has-transparent-header .cms-block--hero .block-hero--media .block-hero__inn
 body .site-header .site-theme-toggle,
 .site-topbar .site-theme-toggle {
     position: relative;
-    display: inline-flex !important;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 38px !important;
@@ -1136,7 +1135,7 @@ body .site-header .site-theme-toggle,
     border: none !important;
     background: transparent !important;
     box-shadow: none !important;
-    border-radius: 50% !important;
+    border-radius: 50%;
     color: currentColor !important;
     cursor: pointer;
     overflow: visible;
@@ -1192,25 +1191,6 @@ body.has-transparent-header .site-topbar .site-theme-toggle:hover {
     transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
 }
 
-.site-theme-toggle__icon--sun {
-    opacity: 1;
-    transform: rotate(0deg) scale(1);
-}
-
-.site-theme-toggle__icon--moon {
-    opacity: 0;
-    transform: rotate(-90deg) scale(0.3);
-}
-
-:root[data-theme="dark"] .site-theme-toggle__icon--sun {
-    opacity: 0;
-    transform: rotate(90deg) scale(0.3);
-}
-
-:root[data-theme="dark"] .site-theme-toggle__icon--moon {
-    opacity: 1;
-    transform: rotate(0deg) scale(1);
-}
 
 @media (prefers-reduced-motion: reduce) {
     body .site-header .site-theme-toggle,
@@ -2160,7 +2140,7 @@ body.lightbox-active { overflow: hidden; }
 
 @media (max-width: 720px) {
     .site-header__inner {
-        flex-wrap: nowrap !important;
+        flex-wrap: nowrap;
         gap: 10px;
         padding-inline: 16px;
     }
@@ -2230,9 +2210,6 @@ body.lightbox-active { overflow: hidden; }
 }/* Кнопка печати в хлебных крошках */
 
 .content-crumbs { width: 100%; align-items: center; }
-.crumbs-print-btn { display: inline-flex; align-items: center; gap: 4px; background: none; border: none; cursor: pointer; color: inherit; font-size: inherit; font-weight: 600; padding: 0 4px; margin-left: auto; text-decoration: none; font-family: var(--font-family); opacity: 0.75; transition: opacity 0.15s ease; }
-.crumbs-print-btn:hover { opacity: 1; text-decoration: underline; }
-.crumbs-print-btn svg { display: inline-block; vertical-align: middle; }
 
 /* Печать схемы. Браузер по умолчанию не печатает фоновую графику, поэтому
    тёмные карточки («Координационный совет», «Директор») уходили белым по
@@ -3072,10 +3049,6 @@ h6, .h6 { font-size: var(--font-size-h6, var(--step-0)); }
 
 .listing { display: flex; flex-direction: column; gap: clamp(26px, 3.4vw, 44px); padding-block: 0 28px; }/* Надзаголовок раздела: называет рубрику сайта, а не страницу. */
 
-.listing__eyebrow {
-    margin: 0 0 6px; color: var(--gov-teal-text);
-    font-size: var(--step--2); font-weight: 700; letter-spacing: .04em;
-}
 .listing__title { font-size: var(--font-size-h1, var(--step-8)); margin: 0 0 10px; }
 .listing__lead { color: var(--gov-muted); font-size: var(--step-0); line-height: var(--base-line-height, 1.6); margin: 0; }/* Заголовок + лид простой страницы (без hero-шапки). *//* Боковые отступы задаёт контейнер страницы, поэтому у шапки раздела их нет:
    иначе заголовок уезжает вправо относительно остального контента. */
@@ -3727,19 +3700,19 @@ h6, .h6 { font-size: var(--font-size-h6, var(--step-0)); }
 .block-hero--media .block-hero__eyebrow { color: var(--hero-text, #fff); }
 .block-hero--media .block-hero__title { color: var(--hero-text, #fff); font-size: var(--font-size-hero-title, var(--font-size-h1, var(--step-10))); line-height: 1.1; margin: 0 0 20px; font-weight: 700; letter-spacing: -0.02em; }
 .block-hero--media .block-hero__subtitle { color: var(--hero-text, rgba(255,255,255,.85)); font-size: var(--step-0); max-width: 520px; }
-.block-hero__actions { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 16px !important; margin-top: 30px; }
+.block-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 30px; }
 .block-hero__button { 
-    display: inline-flex !important; 
-    align-items: center !important; 
-    justify-content: center !important; 
+    display: inline-flex; 
+    align-items: center; 
+    justify-content: center; 
     /* Симметричные отступы по умолчанию. Узкий левый отступ нужен только
        под зону иконки (46px) — его ставит модификатор --with-icon, иначе
        текст кнопки прилипает к левому краю. */
     padding: 2px 24px;
     height: 50px !important;
     min-height: 50px !important;
-    max-height: 50px !important;
-    box-sizing: border-box !important;
+    max-height: 50px;
+    box-sizing: border-box;
     background: var(--gov-navy); 
     color: #fff; 
     text-transform: uppercase; 
@@ -3754,7 +3727,7 @@ h6, .h6 { font-size: var(--font-size-h6, var(--step-0)); }
     gap: 10px;
 }
 
-.block-hero__button--with-icon { padding-left: 4px !important; }/* --- Зона иконки в кнопках (Button Icon Area & Enlarged Scale) --- */
+.block-hero__button--with-icon { padding-left: 4px; }/* --- Зона иконки в кнопках (Button Icon Area & Enlarged Scale) --- */
 
 /* Размер зоны иконки настраивается у блока «Герой» (`--hero-btn-icon`
    приезжает в scoped CSS). 46px было записано числом в трёх правилах сразу,
@@ -5036,7 +5009,7 @@ body.has-transparent-header .cms-block--hero:first-child .block-hero--h-full { m
     display: none;
 }
 .media-tabs__tab.is-active::after {
-    display: none !important;
+    display: none;
 }
 .media-tabs__tab.is-active { 
     color: #fff !important;
@@ -5541,16 +5514,7 @@ body .site-header--transparent:not(.is-scrolled) .site-theme-toggle__moon {
    означала, что композитор не простаивает ни секунды: браузер перерисовывает
    кадр даже на неподвижной странице. Это стоит батареи на телефоне и мешает
    замерам отзывчивости. */
-@media (prefers-reduced-motion: no-preference) {
-    .site-theme-toggle:hover .theme-star--1,
-    .site-theme-toggle:focus-visible .theme-star--1 {
-        animation: moon-star-twinkle 2s infinite ease-in-out;
-    }
-    .site-theme-toggle:hover .theme-star--2,
-    .site-theme-toggle:focus-visible .theme-star--2 {
-        animation: moon-star-twinkle 2s 1s infinite ease-in-out;
-    }
-}/* --- Кнопки поиска (Search Toggle / Submit) --- */
+/* --- Кнопки поиска (Search Toggle / Submit) --- */
 
 .site-search-toggle, .site-search button {
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease;
@@ -5685,23 +5649,6 @@ body .site-header--transparent:not(.is-scrolled) .site-menu__overflow.is-open .s
     }
 }/* --- Индикатор прогресса прокрутки --- */
 
-.site-scroll-progress {
-    display: none;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: transparent;
-    z-index: 999;
-    pointer-events: none;
-}
-.site-scroll-progress__bar {
-    height: 100%;
-    width: var(--scroll-progress, 0%);
-    background: linear-gradient(90deg, var(--gov-teal), var(--gov-teal));
-    box-shadow: 0 0 10px var(--gov-teal);
-    transition: width 0.1s linear;
-}/* --- Всплывающие Toast-уведомления --- */
 
 .site-toast-container {
     position: fixed;
@@ -6599,7 +6546,6 @@ body .site-header--transparent:not(.is-scrolled) .site-menu__overflow-panel > .s
    она молча расходилась с оригиналом — подложка иконки у «Карточек» давно
    берёт тон акцента, а здесь оставалась синеватой (замерено). *//* --- Контактные карточки / Отделы (Contact Cards Block) --- */
 
-.contact-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
 .contact-card {
     display: flex; flex-direction: column; gap: 14px; padding: 24px;
     border: 1px solid var(--gov-border); border-radius: var(--radius);

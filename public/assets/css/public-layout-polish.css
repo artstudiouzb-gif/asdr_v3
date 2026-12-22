@@ -292,10 +292,6 @@
 }
 
 /* Legal document cards and footer */
-.docs-grid,
-.documents-grid {
-    gap: 18px;
-}
 
 .doc-card {
     border-radius: var(--radius);

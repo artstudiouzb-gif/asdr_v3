@@ -249,13 +249,6 @@ final class DesignSettings
             'choices' => ['cards_lg' => 'Большие карточки', 'cards_sm' => 'Компактные карточки', 'list' => 'Списком'],
             'default' => 'cards_lg',
         ],
-        'detail_layout' => [
-            'label' => 'Шаблон детальной страницы',
-            'hint' => 'Как показывать карточку записи каталога.',
-            'group' => 'Каталог',
-            'choices' => ['plain' => 'В одну колонку', 'sidebar' => 'С боковой панелью'],
-            'default' => 'plain',
-        ],
     ];
 
     /**
@@ -265,22 +258,22 @@ final class DesignSettings
         'classic' => [
             'label' => 'Классический',
             'desc' => 'Строгий официальный стиль, умеренные отступы.',
-            'values' => ['container' => 'standard', 'radius' => 'small', 'card_gap' => 'sm', 'density' => 'standard', 'font_size' => 'md', 'line_height' => 'normal', 'heading_line_height' => 'normal', 'heading_font_weight' => '700', 'heading_letter_spacing' => 'normal', 'button' => 'rounded', 'block_surface' => 'all', 'card_style' => 'soft', 'sidebar_position' => 'floating', 'catalog_layout' => 'cards_lg', 'detail_layout' => 'plain', 'title_mark' => 'accent', 'title_reveal' => 'off', 'section_marker' => 'line', 'scroll_top' => 'on', 'emblem_decor' => 'on', 'own_icons' => 'on', 'link_style' => 'arrow', 'button_fill' => 'off', 'motion' => 'full', 'palette' => 'gov_blue', 'font_style' => 'system'],
+            'values' => ['container' => 'standard', 'radius' => 'small', 'card_gap' => 'sm', 'density' => 'standard', 'font_size' => 'md', 'line_height' => 'normal', 'heading_line_height' => 'normal', 'heading_font_weight' => '700', 'heading_letter_spacing' => 'normal', 'button' => 'rounded', 'block_surface' => 'all', 'card_style' => 'soft', 'sidebar_position' => 'floating', 'catalog_layout' => 'cards_lg', 'title_mark' => 'accent', 'title_reveal' => 'off', 'section_marker' => 'line', 'scroll_top' => 'on', 'emblem_decor' => 'on', 'own_icons' => 'on', 'link_style' => 'arrow', 'button_fill' => 'off', 'motion' => 'full', 'palette' => 'gov_blue', 'font_style' => 'system'],
         ],
         'modern' => [
             'label' => 'Современный',
             'desc' => 'Крупные скругления, воздух, акцентная шапка.',
-            'values' => ['container' => 'wide', 'radius' => 'large', 'card_gap' => 'md', 'density' => 'spacious', 'font_size' => 'lg', 'line_height' => 'relaxed', 'heading_line_height' => 'tight', 'heading_font_weight' => '800', 'heading_letter_spacing' => 'tight', 'button' => 'pill', 'block_surface' => 'all', 'card_style' => 'elevated', 'sidebar_position' => 'floating', 'catalog_layout' => 'cards_lg', 'detail_layout' => 'sidebar', 'title_mark' => 'accent', 'title_reveal' => 'fade', 'section_marker' => 'line', 'scroll_top' => 'on', 'emblem_decor' => 'on', 'own_icons' => 'on', 'link_style' => 'draw', 'button_fill' => 'accent', 'motion' => 'full', 'palette' => 'violet', 'font_style' => 'noto'],
+            'values' => ['container' => 'wide', 'radius' => 'large', 'card_gap' => 'md', 'density' => 'spacious', 'font_size' => 'lg', 'line_height' => 'relaxed', 'heading_line_height' => 'tight', 'heading_font_weight' => '800', 'heading_letter_spacing' => 'tight', 'button' => 'pill', 'block_surface' => 'all', 'card_style' => 'elevated', 'sidebar_position' => 'floating', 'catalog_layout' => 'cards_lg', 'title_mark' => 'accent', 'title_reveal' => 'fade', 'section_marker' => 'line', 'scroll_top' => 'on', 'emblem_decor' => 'on', 'own_icons' => 'on', 'link_style' => 'draw', 'button_fill' => 'accent', 'motion' => 'full', 'palette' => 'violet', 'font_style' => 'noto'],
         ],
         'minimal' => [
             'label' => 'Минимал',
             'desc' => 'Прямые углы, максимум воздуха, список в каталоге.',
-            'values' => ['container' => 'narrow', 'radius' => 'none', 'card_gap' => 'md', 'density' => 'spacious', 'font_size' => 'md', 'line_height' => 'normal', 'heading_line_height' => 'normal', 'heading_font_weight' => '700', 'heading_letter_spacing' => 'normal', 'button' => 'square', 'block_surface' => 'all', 'card_style' => 'flat', 'sidebar_position' => 'fixed', 'catalog_layout' => 'list', 'detail_layout' => 'plain', 'title_mark' => 'accent', 'title_reveal' => 'off', 'section_marker' => 'off', 'scroll_top' => 'on', 'emblem_decor' => 'on', 'own_icons' => 'on', 'link_style' => 'draw', 'button_fill' => 'primary', 'motion' => 'full', 'palette' => 'graphite', 'font_style' => 'serif'],
+            'values' => ['container' => 'narrow', 'radius' => 'none', 'card_gap' => 'md', 'density' => 'spacious', 'font_size' => 'md', 'line_height' => 'normal', 'heading_line_height' => 'normal', 'heading_font_weight' => '700', 'heading_letter_spacing' => 'normal', 'button' => 'square', 'block_surface' => 'all', 'card_style' => 'flat', 'sidebar_position' => 'fixed', 'catalog_layout' => 'list', 'title_mark' => 'accent', 'title_reveal' => 'off', 'section_marker' => 'off', 'scroll_top' => 'on', 'emblem_decor' => 'on', 'own_icons' => 'on', 'link_style' => 'draw', 'button_fill' => 'primary', 'motion' => 'full', 'palette' => 'graphite', 'font_style' => 'serif'],
         ],
         'compact' => [
             'label' => 'Компактный',
             'desc' => 'Плотная сетка, маленькие карточки — много данных.',
-            'values' => ['container' => 'standard', 'radius' => 'small', 'card_gap' => 'xs', 'density' => 'compact', 'font_size' => 'sm', 'line_height' => 'tight', 'heading_line_height' => 'tight', 'heading_font_weight' => '700', 'heading_letter_spacing' => 'tight', 'button' => 'rounded', 'block_surface' => 'all', 'card_style' => 'soft', 'sidebar_position' => 'fixed', 'catalog_layout' => 'cards_sm', 'detail_layout' => 'sidebar', 'title_mark' => 'accent', 'title_reveal' => 'off', 'section_marker' => 'line', 'scroll_top' => 'on', 'emblem_decor' => 'on', 'own_icons' => 'on', 'link_style' => 'arrow', 'button_fill' => 'off', 'motion' => 'full', 'palette' => 'classic_red', 'font_style' => 'system'],
+            'values' => ['container' => 'standard', 'radius' => 'small', 'card_gap' => 'xs', 'density' => 'compact', 'font_size' => 'sm', 'line_height' => 'tight', 'heading_line_height' => 'tight', 'heading_font_weight' => '700', 'heading_letter_spacing' => 'tight', 'button' => 'rounded', 'block_surface' => 'all', 'card_style' => 'soft', 'sidebar_position' => 'fixed', 'catalog_layout' => 'cards_sm', 'title_mark' => 'accent', 'title_reveal' => 'off', 'section_marker' => 'line', 'scroll_top' => 'on', 'emblem_decor' => 'on', 'own_icons' => 'on', 'link_style' => 'arrow', 'button_fill' => 'off', 'motion' => 'full', 'palette' => 'classic_red', 'font_style' => 'system'],
         ],
     ];
 
@@ -1027,11 +1020,10 @@ final class DesignSettings
     public static function bodyClasses(array $v): string
     {
         return trim(sprintf(
-            'design-catalog-%s design-sidebar-%s design-cards-%s design-detail-%s',
+            'design-catalog-%s design-sidebar-%s design-cards-%s',
             preg_replace('/[^a-z_]/', '', (string) ($v['catalog_layout'] ?? 'grid')),
             preg_replace('/[^a-z]/', '', (string) ($v['sidebar_position'] ?? 'floating')),
-            preg_replace('/[^a-z]/', '', (string) ($v['card_style'] ?? 'soft')),
-            preg_replace('/[^a-z]/', '', (string) ($v['detail_layout'] ?? 'plain'))
+            preg_replace('/[^a-z]/', '', (string) ($v['card_style'] ?? 'soft'))
         )) . ' design-mmenu-burger'
           . ' design-surface-' . (isset(self::OPTIONS['block_surface']['choices'][(string) ($v['block_surface'] ?? '')])
               ? (string) $v['block_surface']
