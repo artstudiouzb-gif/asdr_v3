@@ -19,6 +19,8 @@ use App\Core\BlockVersioning;
 use App\Core\ConcurrencyException;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Core\TextProcessor;
 use App\Models\Block;
@@ -44,23 +46,21 @@ final class BlockController
             return;
         }
 
-        $type = (string) ($_POST['type'] ?? '');
-        $lang = (string) ($_POST['block_lang'] ?? Language::defaultCode());
+        $type = Input::post()->raw('type');
+        $lang = Input::post()->raw('block_lang', Language::defaultCode());
         if (!Language::isActive($lang)) {
             $lang = Language::defaultCode();
         }
 
         if (!BlockTypeRegistry::has($type)) {
             Flash::error('Неизвестный тип блока.');
-            header('Location: ' . \App\Core\BlockOwner::editUrl($pageId, $lang));
-            exit;
+            Redirect::to(\App\Core\BlockOwner::editUrl($pageId, $lang));
         }
 
         // Блок сырого HTML может создавать только супер-администратор.
         if ($type === 'html' && !Auth::isSuperAdmin()) {
             Flash::error('Блок «HTML-код» доступен только супер-администратору.');
-            header('Location: ' . \App\Core\BlockOwner::editUrl($pageId, $lang));
-            exit;
+            Redirect::to(\App\Core\BlockOwner::editUrl($pageId, $lang));
         }
 
         // Вложенность в контейнер (колонки, вкладки): блок добавляется внутрь,
@@ -68,29 +68,27 @@ final class BlockController
         $parentBlockId = null;
         $columnIndex = 0;
         $redirectTo = \App\Core\BlockOwner::editUrl($pageId, $lang);
-        if (!empty($_POST['parent_block_id'])) {
-            $parent = Block::findById((int) $_POST['parent_block_id']);
+        if (Input::post()->bool('parent_block_id')) {
+            $parent = Block::findById(Input::post()->int('parent_block_id'));
             if (!$parent || (int) $parent['page_id'] !== $pageId
                 || !BlockTypeRegistry::isContainer((string) $parent['type'])
             ) {
                 Flash::error('Некорректный родительский блок.');
-                header('Location: ' . $redirectTo);
-                exit;
+                Redirect::to($redirectTo);
             }
             // Запрет контейнера в контейнере.
             if (BlockTypeRegistry::isContainer($type)) {
                 Flash::error('Блок «' . (BlockTypeRegistry::TYPE_LABELS[$type] ?? $type)
                     . '» нельзя вкладывать в колонки или вкладки.');
-                header('Location: ' . $redirectTo);
-                exit;
+                Redirect::to($redirectTo);
             }
             $parentBlockId = (int) $parent['id'];
-            $columnIndex = max(0, (int) ($_POST['column_index'] ?? 0));
+            $columnIndex = max(0, Input::post()->int('column_index'));
         }
 
         // Новый блок приходит с образцом наполнения: пустой блок не объясняет,
         // из чего он состоит, и редактор видит на странице пустое место.
-        $title = trim((string) ($_POST['title'] ?? ''));
+        $title = Input::post()->str('title');
         $sample = \App\Core\BlockSamples::for($type, $lang);
         // Блок формы без выбранной формы показывает заглушку. Если на сайте
         // формы уже есть, подставляем первую — блок сразу рабочий.
@@ -122,8 +120,7 @@ final class BlockController
         Flash::success($sample !== []
             ? 'Блок добавлен с примером наполнения — замените тексты своими.'
             : 'Блок добавлен. Заполните его содержимое.');
-        header('Location: /admin/blocks/' . $blockId . '/edit');
-        exit;
+        Redirect::to('/admin/blocks/' . $blockId . '/edit');
     }
 
     /** @param array<string, string> $params */
@@ -162,11 +159,11 @@ final class BlockController
             return;
         }
 
-        $title = trim((string) ($_POST['title'] ?? ''));
+        $title = Input::post()->str('title');
         // Кастомный CSS может менять только супер-администратор; для редактора
         // сохраняем прежнее значение независимо от присланных данных.
         $customCss = Auth::isSuperAdmin()
-            ? (string) ($_POST['custom_css'] ?? '')
+            ? Input::post()->raw('custom_css')
             : (string) ($block['custom_css'] ?? '');
         $locale = ((string) $block['lang'] === 'en') ? 'en' : 'ru';
         $data = $this->collectData($block['type'], $locale);
@@ -177,7 +174,7 @@ final class BlockController
             $stored = json_decode((string) $block['data'], true);
             $data['html'] = (string) (is_array($stored) ? ($stored['html'] ?? '') : '');
         }
-        $data = array_merge($data, BlockPresentationNormalizer::normalize($_POST));
+        $data = array_merge($data, BlockPresentationNormalizer::normalize(Input::post()->all()));
 
         // Перевёрнутое окно молча не чиним: блок и правда не покажется никогда —
         // честнее предупредить, чем угадывать намерение редактора.
@@ -185,7 +182,7 @@ final class BlockController
             Flash::error('Условия показа: дата окончания не позже даты начала — блок не будет показан. Проверьте даты.');
         }
 
-        $expectedVersion = (int) ($_POST['expected_lock_version'] ?? 0);
+        $expectedVersion = Input::post()->int('expected_lock_version');
         try {
             BlockVersioning::updateWithSnapshot(
                 $block,
@@ -229,8 +226,7 @@ final class BlockController
         // отправлять туда автоматически, для следующей правки приходится
         // снова искать блок в длинном списке. Параметр нужен скрипту формы,
         // чтобы удалить уже сохранённый локальный черновик.
-        header('Location: /admin/blocks/' . (int) $block['id'] . '/edit?draft_saved=block%3A' . (int) $block['id']);
-        exit;
+        Redirect::to('/admin/blocks/' . (int) $block['id'] . '/edit?draft_saved=block%3A' . (int) $block['id']);
     }
 
     /**
@@ -269,11 +265,10 @@ final class BlockController
             View::render('errors/404');
             return;
         }
-        $rev = BlockRevision::findById((int) ($_POST['revision_id'] ?? 0));
+        $rev = BlockRevision::findById(Input::post()->int('revision_id'));
         if (!$rev || (int) $rev['block_id'] !== (int) $block['id']) {
             Flash::error('Ревизия не найдена.');
-            header('Location: /admin/blocks/' . (int) $block['id'] . '/revisions');
-            exit;
+            Redirect::to('/admin/blocks/' . (int) $block['id'] . '/revisions');
         }
 
         // custom_css трогает только супер-админ; редактору оставляем текущий.
@@ -295,7 +290,7 @@ final class BlockController
             $revData['html'] = (string) (is_array($stored) ? ($stored['html'] ?? '') : '');
         }
 
-        $expectedVersion = (int) ($_POST['expected_lock_version'] ?? ($block['lock_version'] ?? 1));
+        $expectedVersion = Input::post()->int('expected_lock_version', (int) ($block['lock_version'] ?? 1));
         try {
             BlockVersioning::updateWithSnapshot(
                 $block,
@@ -308,14 +303,12 @@ final class BlockController
             );
         } catch (ConcurrencyException) {
             Flash::error('Блок уже изменился после открытия истории. Проверьте свежую версию и повторите восстановление.');
-            header('Location: /admin/blocks/' . (int) $block['id'] . '/revisions');
-            exit;
+            Redirect::to('/admin/blocks/' . (int) $block['id'] . '/revisions');
         }
         \App\Core\Cache::clearPageCache((int) $block['page_id']);
 
         Flash::success('Блок восстановлен из выбранной версии.');
-        header('Location: ' . $this->pageEditUrl($block));
-        exit;
+        Redirect::to($this->pageEditUrl($block));
     }
 
     /**
@@ -400,12 +393,11 @@ final class BlockController
             return;
         }
         $from = (string) $block['type'];
-        $to = (string) ($_POST['to'] ?? '');
+        $to = Input::post()->raw('to');
         $editUrl = '/admin/blocks/' . (int) $block['id'] . '/edit';
         if (!BlockConversion::allowed($from, $to)) {
             Flash::error('Этот блок нельзя сменить на выбранный тип.');
-            header('Location: ' . $editUrl);
-            exit;
+            Redirect::to($editUrl);
         }
 
         $stored = json_decode((string) $block['data'], true);
@@ -419,20 +411,18 @@ final class BlockController
                 $data,
                 (string) ($block['custom_css'] ?? ''),
                 Auth::id(),
-                (int) ($_POST['expected_lock_version'] ?? ($block['lock_version'] ?? 1)),
+                Input::post()->int('expected_lock_version', (int) ($block['lock_version'] ?? 1)),
                 $to
             );
         } catch (ConcurrencyException) {
             Flash::error('Блок уже изменился в другой вкладке. Проверьте свежую версию и повторите смену типа.');
-            header('Location: ' . $editUrl);
-            exit;
+            Redirect::to($editUrl);
         }
         \App\Core\Cache::clearPageCache((int) $block['page_id']);
 
         $labels = BlockTypeRegistry::editorLabels();
         Flash::success('Тип блока сменён на «' . ($labels[$to] ?? $to) . '». Прежний вид — в «Истории изменений».');
-        header('Location: ' . $editUrl);
-        exit;
+        Redirect::to($editUrl);
     }
 
     /** @param array<string, string> $params */
@@ -451,8 +441,7 @@ final class BlockController
         Block::delete((int) $block['id']);
         \App\Core\Cache::clearPageCache((int) $block['page_id']);
         Flash::success('Блок удалён.');
-        header('Location: ' . $this->pageEditUrl($block));
-        exit;
+        Redirect::to($this->pageEditUrl($block));
     }
 
     /**
@@ -485,18 +474,18 @@ final class BlockController
         Auth::requireLogin();
         header('Content-Type: application/json; charset=UTF-8');
 
-        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+        if (!Csrf::verify(Input::post()->raw('csrf_token'))) {
             http_response_code(419);
             echo json_encode(['ok' => false, 'error' => 'CSRF']);
             return;
         }
 
-        $pageId = (int) ($_POST['page_id'] ?? 0);
-        $lang = (string) ($_POST['block_lang'] ?? Language::defaultCode());
+        $pageId = Input::post()->int('page_id');
+        $lang = Input::post()->raw('block_lang', Language::defaultCode());
         if (!Language::isActive($lang)) {
             $lang = Language::defaultCode();
         }
-        $order = array_map('intval', (array) ($_POST['order'] ?? []));
+        $order = array_map('intval', Input::post()->array('order'));
 
         if ($pageId <= 0 || $order === []) {
             http_response_code(400);
@@ -587,7 +576,7 @@ final class BlockController
         }
 
         $lang = (string) $block['lang'];
-        $direction = $_POST['direction'] ?? '';
+        $direction = Input::post()->raw('direction', '');
         if ($direction === 'up') {
             Block::moveUp((int) $block['id'], (int) $block['page_id'], $lang);
         } elseif ($direction === 'down') {
@@ -595,8 +584,7 @@ final class BlockController
         }
         \App\Core\Cache::clearPageCache((int) $block['page_id']);
 
-        header('Location: ' . $this->pageEditUrl($block));
-        exit;
+        Redirect::to($this->pageEditUrl($block));
     }
 
     /**
@@ -620,8 +608,7 @@ final class BlockController
         \App\Core\Cache::clearPageCache((int) $block['page_id']);
 
         Flash::success($newState ? 'Блок включён и снова выводится на сайте.' : 'Блок отключён — он скрыт на сайте, но сохранён.');
-        header('Location: ' . $this->pageEditUrl($block));
-        exit;
+        Redirect::to($this->pageEditUrl($block));
     }
 
     private function pageEditUrl(array $block): string
@@ -634,7 +621,7 @@ final class BlockController
         switch ($type) {
             case 'text':
                 $items = [];
-                foreach ((array) ($_POST['items'] ?? []) as $item) {
+                foreach (Input::post()->array('items') as $item) {
                     if (!is_array($item)) {
                         continue;
                     }
@@ -647,13 +634,13 @@ final class BlockController
                         'title' => TextProcessor::typographPlain($itemTitle, $locale),
                     ];
                 }
-                $textData = BlockFieldSchema::normalize('text', $_POST, $locale);
-                $mediaType = (string) ($_POST['media_type'] ?? 'none');
+                $textData = BlockFieldSchema::normalize('text', Input::post()->all(), $locale);
+                $mediaType = Input::post()->raw('media_type', 'none');
                 $mediaType = in_array($mediaType, ['none', 'image', 'video', 'youtube'], true)
                     ? $mediaType
                     : 'none';
-                $mediaVideo = \App\Core\BlockData\BlockDataInput::safeMedia($_POST['media_video'] ?? '');
-                $mediaYoutube = trim((string) ($_POST['media_youtube'] ?? ''));
+                $mediaVideo = \App\Core\BlockData\BlockDataInput::safeMedia(Input::post()->raw('media_video', ''));
+                $mediaYoutube = Input::post()->str('media_youtube');
                 // Тип медиа не выбран — выводим его из заполненного поля: у
                 // вводного блока справа то, что редактор туда положил.
                 if ($mediaType === 'none') {
@@ -673,20 +660,20 @@ final class BlockController
                     'media_youtube' => \App\Core\Video::youtubeId($mediaYoutube) !== null ? $mediaYoutube : '',
                     // Символ набирается редактором: подрезаем до одного знака —
                     // в углу карточки стоит кавычка, а не строка текста.
-                    'quote_mark_text' => mb_substr(trim((string) ($_POST['quote_mark_text'] ?? '')), 0, 2),
+                    'quote_mark_text' => Input::post()->str('quote_mark_text', '', 2),
                 ]);
             case 'html':
                 // Даже супер-администратор сохраняет только безопасную
                 // разметку: скрипты, inline-стили, on* и опасные URI запрещены.
-                $rawHtml = (string) ($_POST['html'] ?? '');
+                $rawHtml = Input::post()->raw('html');
                 return [
                     'html' => \App\Core\HtmlSanitizer::sanitize($rawHtml),
                 ];
             case 'cta':
-                return BlockFieldSchema::normalize('cta', $_POST, $locale);
+                return BlockFieldSchema::normalize('cta', Input::post()->all(), $locale);
             case 'slider':
                 $slides = [];
-                foreach ((array) ($_POST['slides'] ?? []) as $slide) {
+                foreach (Input::post()->array('slides') as $slide) {
                     $image = trim((string) ($slide['image'] ?? ''));
                     if ($image === '') {
                         continue;
@@ -700,30 +687,30 @@ final class BlockController
                     ];
                 }
                 return array_merge(
-                    BlockFieldSchema::normalize('slider', $_POST, $locale),
+                    BlockFieldSchema::normalize('slider', Input::post()->all(), $locale),
                     ['slides' => $slides]
                 );
             case 'form':
-                $formId = (int) ($_POST['form_id'] ?? 0);
+                $formId = Input::post()->int('form_id');
                 return array_merge(
-                    BlockFieldSchema::normalize('form', $_POST, $locale),
+                    BlockFieldSchema::normalize('form', Input::post()->all(), $locale),
                     // Форма — ссылка на запись в БД, поэтому мимо схемы.
                     ['form_id' => $formId > 0 ? $formId : null]
                 );
             case 'columns':
-                $columnsData = BlockFieldSchema::normalize('columns', $_POST, $locale);
+                $columnsData = BlockFieldSchema::normalize('columns', Input::post()->all(), $locale);
                 // Ширина колонок идёт мимо схемы: список допустимых пропорций
                 // свой у каждого числа колонок, то есть значение зависит от
                 // соседнего поля.
                 $columnsData['ratio'] = \App\Core\ColumnRatio::normalize(
-                    (string) ($_POST['ratio'] ?? ''),
+                    Input::post()->raw('ratio'),
                     (int) $columnsData['columns']
                 );
                 return $columnsData;
             case 'tabs':
                 // Содержимое вкладок — вложенные блоки, здесь только подписи.
                 $tabItems = [];
-                foreach ((array) ($_POST['items'] ?? []) as $item) {
+                foreach (Input::post()->array('items') as $item) {
                     if (!is_array($item)) {
                         continue;
                     }
@@ -738,45 +725,45 @@ final class BlockController
                     ];
                 }
                 return array_merge(
-                    BlockFieldSchema::normalize('tabs', $_POST, $locale),
+                    BlockFieldSchema::normalize('tabs', Input::post()->all(), $locale),
                     ['items' => array_slice($tabItems, 0, 10)]
                 );
             case 'testimonials':
-                return TestimonialsBlockNormalizer::normalize($_POST, $locale);
+                return TestimonialsBlockNormalizer::normalize(Input::post()->all(), $locale);
             case 'collage':
-                return \App\Core\BlockData\CollageBlockNormalizer::normalize($_POST, $locale);
+                return \App\Core\BlockData\CollageBlockNormalizer::normalize(Input::post()->all(), $locale);
             case 'table':
-                return BlockFieldSchema::normalize('table', $_POST, $locale);
+                return BlockFieldSchema::normalize('table', Input::post()->all(), $locale);
             case 'image':
-                return BlockFieldSchema::normalize('image', $_POST, $locale);
+                return BlockFieldSchema::normalize('image', Input::post()->all(), $locale);
             case 'embed':
-                return BlockFieldSchema::normalize('embed', $_POST, $locale);
+                return BlockFieldSchema::normalize('embed', Input::post()->all(), $locale);
             case 'instagram_feed':
-                return BlockFieldSchema::normalize('instagram_feed', $_POST, $locale);
+                return BlockFieldSchema::normalize('instagram_feed', Input::post()->all(), $locale);
             case 'chart':
-                return BlockFieldSchema::normalize('chart', $_POST, $locale);
+                return BlockFieldSchema::normalize('chart', Input::post()->all(), $locale);
             case 'divider':
-                return BlockFieldSchema::normalize('divider', $_POST, $locale);
+                return BlockFieldSchema::normalize('divider', Input::post()->all(), $locale);
             case 'buttons':
-                return \App\Core\BlockData\ButtonsBlockNormalizer::normalize($_POST, $locale);
+                return \App\Core\BlockData\ButtonsBlockNormalizer::normalize(Input::post()->all(), $locale);
             case 'counters':
-                return CountersBlockNormalizer::normalize($_POST, $locale);
+                return CountersBlockNormalizer::normalize(Input::post()->all(), $locale);
             case 'team_list':
                 return array_merge(
-                    BlockFieldSchema::normalize('team_list', $_POST, $locale),
+                    BlockFieldSchema::normalize('team_list', Input::post()->all(), $locale),
                     // Сектор — ссылка на запись в БД, поэтому мимо схемы.
-                    ['department' => trim((string) ($_POST['department'] ?? ''))]
+                    ['department' => Input::post()->str('department')]
                 );
             case 'projects_list':
-                return BlockFieldSchema::normalize('projects_list', $_POST, $locale);
+                return BlockFieldSchema::normalize('projects_list', Input::post()->all(), $locale);
             case 'news_latest':
                 return array_merge(
-                    BlockFieldSchema::normalize('news_latest', $_POST, $locale),
-                    ['category' => max(0, (int) ($_POST['category'] ?? 0))]
+                    BlockFieldSchema::normalize('news_latest', Input::post()->all(), $locale),
+                    ['category' => max(0, Input::post()->int('category'))]
                 );
             case 'partners':
                 $items = [];
-                foreach ((array) ($_POST['items'] ?? []) as $item) {
+                foreach (Input::post()->array('items') as $item) {
                     $logo = trim((string) ($item['logo'] ?? ''));
                     if ($logo === '') {
                         continue;
@@ -792,20 +779,20 @@ final class BlockController
                     ];
                 }
                 return array_merge(
-                    BlockFieldSchema::normalize('partners', $_POST, $locale),
+                    BlockFieldSchema::normalize('partners', Input::post()->all(), $locale),
                     ['items' => $items]
                 );
             case 'subscribe':
-                return SubscribeBlockNormalizer::normalize($_POST, $locale);
+                return SubscribeBlockNormalizer::normalize(Input::post()->all(), $locale);
             case 'faq':
-                return FaqBlockNormalizer::normalize($_POST, $locale);
+                return FaqBlockNormalizer::normalize(Input::post()->all(), $locale);
             case 'contact_cards':
-                return ContactCardsBlockNormalizer::normalize($_POST, $locale);
+                return ContactCardsBlockNormalizer::normalize(Input::post()->all(), $locale);
             case 'hero':
-                return HeroBlockNormalizer::normalize($_POST, $locale);
+                return HeroBlockNormalizer::normalize(Input::post()->all(), $locale);
             case 'cards_grid':
             case 'media_gallery':
-                $collected = \App\Core\BlockData\CardsGridBlockNormalizer::normalize($_POST, $locale, $type);
+                $collected = \App\Core\BlockData\CardsGridBlockNormalizer::normalize(Input::post()->all(), $locale, $type);
                 // Проекты собираются с обложками, поэтому вариант без фото им
                 // не подходит; но выбор между текстом на фото и текстом под ним
                 // остаётся за редактором. Это зависимость одного поля от
@@ -818,12 +805,12 @@ final class BlockController
                 return $collected;
             case 'news_feature':
                 return array_merge(
-                    BlockFieldSchema::normalize('news_feature', $_POST, $locale),
-                    ['category' => max(0, (int) ($_POST['category'] ?? 0))]
+                    BlockFieldSchema::normalize('news_feature', Input::post()->all(), $locale),
+                    ['category' => max(0, Input::post()->int('category'))]
                 );
             case 'news_docs':
                 $docs = [];
-                foreach ((array) ($_POST['docs'] ?? []) as $doc) {
+                foreach (Input::post()->array('docs') as $doc) {
                     $docTitle = trim((string) ($doc['title'] ?? ''));
                     if ($docTitle === '') {
                         continue;
@@ -839,17 +826,17 @@ final class BlockController
                     ];
                 }
                 return array_merge(
-                    BlockFieldSchema::normalize('news_docs', $_POST, $locale),
+                    BlockFieldSchema::normalize('news_docs', Input::post()->all(), $locale),
                     [
-                        'category' => max(0, (int) ($_POST['category'] ?? 0)),
+                        'category' => max(0, Input::post()->int('category')),
                         'docs' => $docs,
                     ]
                 );
             case 'icon_text':
-                return \App\Core\BlockData\IconTextBlockNormalizer::normalize($_POST, $locale);
+                return \App\Core\BlockData\IconTextBlockNormalizer::normalize(Input::post()->all(), $locale);
             case 'leader_card':
                 $facts = [];
-                foreach ((array) ($_POST['items'] ?? []) as $item) {
+                foreach (Input::post()->array('items') as $item) {
                     $label = trim((string) ($item['label'] ?? ''));
                     $value = trim((string) ($item['value'] ?? ''));
                     if ($label === '' && $value === '') {
@@ -863,13 +850,13 @@ final class BlockController
                 }
 
                 return array_merge(
-                    BlockFieldSchema::normalize('leader_card', $_POST, $locale),
+                    BlockFieldSchema::normalize('leader_card', Input::post()->all(), $locale),
                     ['items' => $facts]
                 );
             case 'bio_education':
                 $collect = static function (string $key, array $fields) use ($locale): array {
                     $rows = [];
-                    foreach ((array) ($_POST[$key] ?? []) as $row) {
+                    foreach (Input::post()->array($key) as $row) {
                         $vals = [];
                         $empty = true;
                         foreach ($fields as $f) {
@@ -887,7 +874,7 @@ final class BlockController
                 };
                 $collectWidgetIds = static function (string $key): array {
                     $ids = [];
-                    foreach ((array) ($_POST[$key] ?? []) as $rawId) {
+                    foreach (Input::post()->array($key) as $rawId) {
                         if (!is_scalar($rawId)) {
                             continue;
                         }
@@ -907,7 +894,7 @@ final class BlockController
                     $widgetsBefore
                 ));
                 return array_merge(
-                    BlockFieldSchema::normalize('bio_education', $_POST, $locale),
+                    BlockFieldSchema::normalize('bio_education', Input::post()->all(), $locale),
                     [
                         'career' => $collect('career', ['years', 'text']),
                         'edu_items' => $collect('edu_items', ['years', 'title', 'org']),
@@ -917,7 +904,7 @@ final class BlockController
                 );
             case 'anchor_nav':
                 $items = [];
-                foreach ((array) ($_POST['items'] ?? []) as $item) {
+                foreach (Input::post()->array('items') as $item) {
                     $label = trim((string) ($item['label'] ?? ''));
                     $url = trim((string) ($item['url'] ?? ''));
                     if ($label === '') {
@@ -930,12 +917,12 @@ final class BlockController
                     $items[] = ['label' => TextProcessor::typographPlain($label, $locale), 'url' => $url !== '' ? $url : '#'];
                 }
                 return array_merge(
-                    BlockFieldSchema::normalize('anchor_nav', $_POST, $locale),
+                    BlockFieldSchema::normalize('anchor_nav', Input::post()->all(), $locale),
                     ['items' => $items]
                 );
             case 'stages':
                 $items = [];
-                foreach ((array) ($_POST['items'] ?? []) as $item) {
+                foreach (Input::post()->array('items') as $item) {
                     $year = trim((string) ($item['year'] ?? ''));
                     $itemTitle = trim((string) ($item['title'] ?? ''));
                     $itemText = trim((string) ($item['text'] ?? ''));
@@ -958,12 +945,12 @@ final class BlockController
                     ];
                 }
                 return array_merge(
-                    BlockFieldSchema::normalize('stages', $_POST, $locale),
+                    BlockFieldSchema::normalize('stages', Input::post()->all(), $locale),
                     ['items' => $items]
                 );
             case 'text_image':
                 $items = [];
-                foreach ((array) ($_POST['items'] ?? []) as $item) {
+                foreach (Input::post()->array('items') as $item) {
                     $label = trim((string) ($item['label'] ?? ''));
                     if ($label === '') {
                         continue;
@@ -972,12 +959,12 @@ final class BlockController
                     $items[] = ['icon_svg' => $iconSvg, 'label' => TextProcessor::typographPlain($label, $locale)];
                 }
                 return array_merge(
-                    BlockFieldSchema::normalize('text_image', $_POST, $locale),
+                    BlockFieldSchema::normalize('text_image', Input::post()->all(), $locale),
                     ['items' => $items]
                 );
             case 'docs_list':
                 $items = [];
-                foreach ((array) ($_POST['items'] ?? []) as $item) {
+                foreach (Input::post()->array('items') as $item) {
                     $itemTitle = trim((string) ($item['title'] ?? ''));
                     if ($itemTitle === '') {
                         continue;
@@ -1035,18 +1022,18 @@ final class BlockController
                     ];
                 }
                 return array_merge(
-                    BlockFieldSchema::normalize('docs_list', $_POST, $locale),
+                    BlockFieldSchema::normalize('docs_list', Input::post()->all(), $locale),
                     ['items' => $items, 'content_type' => \App\Core\Input::post()->int('content_type', 0, 0)]
                 );
             case 'map_point':
                 return array_merge(
-                    BlockFieldSchema::normalize('map_point', $_POST, $locale),
+                    BlockFieldSchema::normalize('map_point', Input::post()->all(), $locale),
                     // Адрес карты принимается и ссылкой, и целым тегом <iframe>.
                     ['embed_url' => \App\Core\MapEmbedUrl::normalize(\App\Core\Input::post()->str('embed_url'))]
                 );
             case 'org_structure':
                 $branches = [];
-                foreach ((array) ($_POST['branches'] ?? []) as $branch) {
+                foreach (Input::post()->array('branches') as $branch) {
                     $bTitle = trim((string) ($branch['title'] ?? ''));
                     $bName = trim((string) ($branch['name'] ?? ''));
                     $bUnits = trim((string) ($branch['units'] ?? ''));
@@ -1067,7 +1054,7 @@ final class BlockController
                 // Построчные поля сохраняются как есть: типографика съела бы
                 // служебные маркеры разметки («- группа», «* проектный офис»).
                 return array_merge(
-                    BlockFieldSchema::normalize('org_structure', $_POST, $locale),
+                    BlockFieldSchema::normalize('org_structure', Input::post()->all(), $locale),
                     ['branches' => $branches]
                 );
             default:

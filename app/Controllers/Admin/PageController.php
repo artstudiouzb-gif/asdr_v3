@@ -13,6 +13,7 @@ use App\Core\Database;
 use App\Core\BlockOwner;
 use App\Core\Flash;
 use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\Slug;
 use App\Core\View;
 use App\Models\Block;
@@ -27,7 +28,7 @@ final class PageController
     {
         Auth::requireLogin();
         $filters = AdminListQuery::normalize(
-            $_GET,
+            Input::query()->all(),
             ['newest', 'oldest', 'title_asc', 'title_desc'],
             'newest'
         );
@@ -56,8 +57,7 @@ final class PageController
         }
         \App\Core\Cache::forgetPrefix('page:');
         Flash::success('Страница дублирована как черновик.');
-        header('Location: /admin/pages/' . $newId . '/edit');
-        exit;
+        Redirect::to('/admin/pages/' . $newId . '/edit');
     }
 
     public function create(): void
@@ -106,8 +106,7 @@ final class PageController
         }
 
         Flash::success('Страница создана. Теперь добавьте блоки контента.');
-        header('Location: /admin/pages/' . $id . '/edit?draft_saved=page%3Anew');
-        exit;
+        Redirect::to('/admin/pages/' . $id . '/edit?draft_saved=page%3Anew');
     }
 
     /** @param array<string, string> $params */
@@ -152,8 +151,8 @@ final class PageController
         Csrf::verifyRequest();
 
         $id = (int) $params['id'];
-        $fromLang = (string) ($_POST['from_lang'] ?? Language::defaultCode());
-        $toLang = (string) ($_POST['to_lang'] ?? $this->resolveBlockLang());
+        $fromLang = Input::post()->raw('from_lang', Language::defaultCode());
+        $toLang = Input::post()->raw('to_lang', $this->resolveBlockLang());
         $owner = Page::findById($id);
         if (!$owner) {
             http_response_code(404);
@@ -164,21 +163,18 @@ final class PageController
         // и у проекта разные.
         if (!Language::isActive($fromLang) || !Language::isActive($toLang)) {
             Flash::error('Выбран некорректный язык блоков.');
-            header('Location: ' . BlockOwner::editUrlFor($owner));
-            exit;
+            Redirect::to(BlockOwner::editUrlFor($owner));
         }
         if ($fromLang === $toLang) {
             Flash::error('Исходный и целевой языки должны отличаться.');
-            header('Location: ' . BlockOwner::editUrlFor($owner, $toLang));
-            exit;
+            Redirect::to(BlockOwner::editUrlFor($owner, $toLang));
         }
 
         $count = Block::copyLanguageBlocks($id, $fromLang, $toLang);
         Cache::clearPageCache($id);
         Flash::success("Скопировано {$count} блоков с языка " . strtoupper($fromLang) . " на язык " . strtoupper($toLang) . ". Теперь вы можете отредактировать тексты.");
 
-        header('Location: ' . BlockOwner::editUrlFor($owner, $toLang));
-        exit;
+        Redirect::to(BlockOwner::editUrlFor($owner, $toLang));
     }
 
     /** @param array<string, string> $params */
@@ -187,23 +183,20 @@ final class PageController
         Auth::requireLogin();
         Csrf::verifyRequest();
         $id = (int) $params['id'];
-        $targetLang = trim((string) ($_POST['target_lang'] ?? ''));
+        $targetLang = Input::post()->str('target_lang');
         if ($targetLang === '' || !Language::isActive($targetLang)) {
             Flash::error('Указан некорректный язык перевода.');
-            header('Location: /admin/pages/' . $id . '/edit');
-            exit;
+            Redirect::to('/admin/pages/' . $id . '/edit');
         }
 
         try {
             $newId = \App\Core\TranslationGroupHelper::createTranslation('pages', $id, $targetLang);
             Flash::success("Создан отдельный пост перевода страницы на язык «{$targetLang}».");
-            header('Location: /admin/pages/' . $newId . '/edit');
-            exit;
         } catch (\Throwable $e) {
             Flash::error('Не удалось создать перевод: ' . $e->getMessage());
-            header('Location: /admin/pages/' . $id . '/edit');
-            exit;
+            Redirect::to('/admin/pages/' . $id . '/edit');
         }
+        Redirect::to('/admin/pages/' . $newId . '/edit');
     }
 
     /**
@@ -267,7 +260,7 @@ final class PageController
             return;
         }
 
-        if (!ContentRevision::isFresh('page', $id, (string) ($_POST['expected_updated_at'] ?? ''))) {
+        if (!ContentRevision::isFresh('page', $id, Input::post()->raw('expected_updated_at'))) {
             $blockLang = $this->resolveBlockLang();
             View::render('admin/pages/form', [
                 'page' => $page,
@@ -295,7 +288,7 @@ final class PageController
             return;
         }
 
-        $expectedVersion = (int) ($_POST['expected_lock_version'] ?? 0);
+        $expectedVersion = Input::post()->int('expected_lock_version');
         try {
             Database::transaction(function (\PDO $_pdo) use ($id, $data, $expectedVersion): void {
                 ContentRevision::capture('page', $id, Auth::id());
@@ -331,8 +324,7 @@ final class PageController
 
         Flash::success('Страница обновлена.');
         $blockLang = $this->resolveBlockLang();
-        header('Location: /admin/pages/' . $id . '/edit?block_lang=' . urlencode($blockLang) . '&draft_saved=page%3A' . $id);
-        exit;
+        Redirect::to('/admin/pages/' . $id . '/edit?block_lang=' . urlencode($blockLang) . '&draft_saved=page%3A' . $id);
     }
 
     /** @param array<string, string> $params */
@@ -344,8 +336,7 @@ final class PageController
         Page::delete((int) $params['id']);
         \App\Core\Cache::clearPageCache((int) $params['id']);
         Flash::success('Страница удалена.');
-        header('Location: ' . AdminListQuery::returnPath('/admin/pages', $_POST['return_query'] ?? ''));
-        exit;
+        Redirect::to(AdminListQuery::returnPath('/admin/pages', Input::post()->raw('return_query')));
     }
 
     /** @param array<string, string> $params */
@@ -374,20 +365,17 @@ final class PageController
         $returnPath = str_starts_with($referer, '/') && !str_starts_with($referer, '//')
             ? $referer
             : '/admin/pages';
-        header('Location: ' . $returnPath);
-        exit;
+        Redirect::to($returnPath);
     }
 
     private function resolveBlockLang(?string $fallback = null): string
     {
-        $lang = (string) (
-            $_GET['block_lang']
-            ?? $_POST['block_lang']
-            ?? $_GET['lang']
-            ?? $_POST['active_lang_tab']
-            ?? $fallback
-            ?? Language::defaultCode()
-        );
+        $query = Input::query();
+        $post = Input::post();
+        $lang = $fallback ?? Language::defaultCode();
+        foreach ([[$post, 'active_lang_tab'], [$query, 'lang'], [$post, 'block_lang'], [$query, 'block_lang']] as [$bag, $key]) {
+            $lang = $bag->raw($key, $lang);
+        }
 
         return Language::isActive($lang) ? $lang : Language::defaultCode();
     }
@@ -395,7 +383,7 @@ final class PageController
     private function saveTranslations(int $pageId): void
     {
         $defaultCode = Language::defaultCode();
-        $input = (array) ($_POST['translations'] ?? []);
+        $input = Input::post()->array('translations');
 
         foreach (Language::active() as $lang) {
             $code = (string) $lang['code'];
@@ -427,14 +415,14 @@ final class PageController
      */
     private function collectInput(?int $id, ?array $existing = null): array
     {
-        $title = trim((string) ($_POST['title'] ?? ''));
-        $slugInput = trim((string) ($_POST['slug'] ?? ''));
-        $metaTitle = trim((string) ($_POST['meta_title'] ?? ''));
-        $metaDescription = trim((string) ($_POST['meta_description'] ?? ''));
-        $lead = trim((string) ($_POST['lead'] ?? ''));
-        $status = (isset($_POST['publish_action']) || ($_POST['status'] ?? 'draft') === 'published') ? 'published' : 'draft';
-        $isHome = !empty($_POST['is_home']);
-        $parentRaw = trim((string) ($_POST['parent_id'] ?? ''));
+        $title = Input::post()->str('title');
+        $slugInput = Input::post()->str('slug');
+        $metaTitle = Input::post()->str('meta_title');
+        $metaDescription = Input::post()->str('meta_description');
+        $lead = Input::post()->str('lead');
+        $status = (Input::post()->has('publish_action') || Input::post()->raw('status', 'draft') === 'published') ? 'published' : 'draft';
+        $isHome = Input::post()->bool('is_home');
+        $parentRaw = Input::post()->str('parent_id');
         $parentId = $parentRaw !== '' && $parentRaw !== '0' ? (int) $parentRaw : null;
 
         // Главная страница сайта ни при каких обстоятельствах не должна слетать в черновик или терять статус is_home при сохранении формы.
@@ -445,11 +433,7 @@ final class PageController
         if ($isHome) {
             $parentId = null;
         }
-        $layoutType = in_array(
-            $_POST['layout_type'] ?? 'no_sidebar',
-            ['no_sidebar', 'left_sidebar', 'right_sidebar'],
-            true
-        ) ? (string) $_POST['layout_type'] : 'no_sidebar';
+        $layoutType = Input::post()->oneOf('layout_type', ['no_sidebar', 'left_sidebar', 'right_sidebar'], 'no_sidebar');
 
         if ($title === '') {
             return [[
@@ -479,7 +463,7 @@ final class PageController
             ], $parentError];
         }
 
-        $lang = (string) ($_POST['lang'] ?? $_GET['lang'] ?? Language::defaultCode());
+        $lang = Input::post()->raw('lang', Input::query()->raw('lang', Language::defaultCode()));
         if (!Language::isActive($lang)) {
             $lang = Language::defaultCode();
         }
@@ -491,8 +475,8 @@ final class PageController
         // в настройках и блок «HTML»: правит только супер-администратор.
         // Редактору сохраняем прежние значения, что бы ни пришло в форме.
         if (\App\Core\Auth::isSuperAdmin()) {
-            $customCss = self::limitAssetField((string) ($_POST['custom_css'] ?? ''));
-            $customJs = self::limitAssetField((string) ($_POST['custom_js'] ?? ''));
+            $customCss = self::limitAssetField(Input::post()->raw('custom_css'));
+            $customJs = self::limitAssetField(Input::post()->raw('custom_js'));
         } else {
             $customCss = trim((string) ($existing['custom_css'] ?? ''));
             $customJs = trim((string) ($existing['custom_js'] ?? ''));
@@ -501,7 +485,7 @@ final class PageController
         // Шапка раздела: одна страница на раздел и язык — иначе на сайте
         // выигрывала бы случайная. Занятое место освобождаем молча, это
         // осознанное действие редактора.
-        $section = (string) ($_POST['section'] ?? '');
+        $section = Input::post()->raw('section');
         if (!isset(Page::SECTIONS[$section])) {
             $section = '';
         }
@@ -516,8 +500,8 @@ final class PageController
             'status' => $status,
             'is_home' => $isHome,
             'layout_type' => $layoutType,
-            'hide_chrome' => !empty($_POST['hide_chrome']), // лендинг (группа 6)
-            'transparent_header' => !empty($_POST['transparent_header']),
+            'hide_chrome' => Input::post()->bool('hide_chrome'), // лендинг (группа 6)
+            'transparent_header' => Input::post()->bool('transparent_header'),
             'hide_title' => Input::post()->bool('hide_title'),
             'hide_crumbs' => Input::post()->bool('hide_crumbs'),
             'custom_css' => $customCss !== '' ? $customCss : null,

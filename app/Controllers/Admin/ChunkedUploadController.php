@@ -6,6 +6,7 @@ namespace App\Controllers\Admin;
 
 use App\Core\Auth;
 use App\Core\Csrf;
+use App\Core\Input;
 use App\Core\RateLimiter;
 use App\Core\RbacGuard;
 use App\Core\Uploader;
@@ -28,7 +29,7 @@ final class ChunkedUploadController
 
         header('Content-Type: application/json; charset=UTF-8');
 
-        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+        if (!Csrf::verify(Input::post()->raw('csrf_token'))) {
             $this->json(['ok' => false, 'error' => 'CSRF token mismatch'], 419);
         }
 
@@ -39,11 +40,11 @@ final class ChunkedUploadController
             $this->json(['ok' => false, 'error' => 'Слишком много запросов, повторите позже.'], 429);
         }
 
-        $uploadId = preg_replace('/[^a-f0-9]/', '', strtolower((string) ($_POST['upload_id'] ?? '')));
-        $index = (int) ($_POST['index'] ?? -1);
-        $total = (int) ($_POST['total'] ?? 0);
-        $name = (string) ($_POST['name'] ?? '');
-        $accessType = ($_POST['access_type'] ?? 'public') === 'protected' ? 'protected' : 'public';
+        $uploadId = preg_replace('/[^a-f0-9]/', '', strtolower(Input::post()->raw('upload_id')));
+        $index = Input::post()->int('index', -1);
+        $total = Input::post()->int('total');
+        $name = Input::post()->raw('name');
+        $accessType = Input::post()->raw('access_type', 'public') === 'protected' ? 'protected' : 'public';
         if ($accessType === 'protected' && !RbacGuard::can('manage_protected_files')) {
             $this->json(['ok' => false, 'error' => 'Недостаточно прав для защищённого файла'], 403);
         }

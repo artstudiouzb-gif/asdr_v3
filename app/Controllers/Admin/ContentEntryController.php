@@ -9,6 +9,8 @@ use App\Core\AdminListQuery;
 use App\Core\ContentFields;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\Slug;
 use App\Core\View;
 use App\Models\ContentEntry;
@@ -37,7 +39,7 @@ final class ContentEntryController
             return;
         }
         $filters = AdminListQuery::normalize(
-            $_GET,
+            Input::query()->all(),
             ['manual', 'newest', 'oldest', 'title_asc', 'title_desc'],
             'manual'
         );
@@ -96,8 +98,7 @@ final class ContentEntryController
             return;
         }
         Flash::success('Запись создана.');
-        header('Location: /admin/content/' . $type['slug'] . '/' . $id . '/edit');
-        exit;
+        Redirect::to('/admin/content/' . $type['slug'] . '/' . $id . '/edit');
     }
 
     /** @param array<string, string> $params */
@@ -145,8 +146,7 @@ final class ContentEntryController
             return;
         }
         Flash::success('Запись сохранена.');
-        header('Location: /admin/content/' . $type['slug']);
-        exit;
+        Redirect::to('/admin/content/' . $type['slug']);
     }
 
     /** @param array<string, string> $params */
@@ -165,8 +165,7 @@ final class ContentEntryController
         // Запись могла стоять в блоке «Документы» на любой странице.
         \App\Core\Cache::forgetPrefix('page:');
         Flash::success('Запись удалена.');
-        header('Location: ' . AdminListQuery::returnPath('/admin/content/' . $type['slug'], $_POST['return_query'] ?? ''));
-        exit;
+        Redirect::to(AdminListQuery::returnPath('/admin/content/' . $type['slug'], Input::post()->raw('return_query')));
     }
 
     /**
@@ -175,7 +174,7 @@ final class ContentEntryController
     private function save(array $type, ?array $entry): array
     {
         $fields = ContentType::fields((int) $type['id']);
-        $title = trim((string) ($_POST['title'] ?? ''));
+        $title = Input::post()->str('title');
         if ($title === '') {
             return [false, 'Укажите заголовок записи.', 0];
         }
@@ -185,11 +184,11 @@ final class ContentEntryController
             return [false, implode(' ', $errors), 0];
         }
 
-        $slug = Slug::make((string) ($_POST['slug'] ?? '') ?: $title);
+        $slug = Slug::make(Input::post()->raw('slug') ?: $title);
         if (ContentEntry::slugExists((int) $type['id'], $slug, $entry['id'] ?? null)) {
             $slug .= '-' . bin2hex(random_bytes(2));
         }
-        $status = ($_POST['status'] ?? 'draft') === 'published' ? 'published' : 'draft';
+        $status = Input::post()->raw('status', 'draft') === 'published' ? 'published' : 'draft';
         // Вид PDF — у записи с файлом; пусто значит «как в настройке блока».
         $openAs = \App\Core\Input::post()->oneOf('open_as', \App\Core\PdfViewer::VIEWS, '');
         if ($openAs !== '' && in_array('file', array_column($fields, 'field_type'), true)) {
@@ -216,7 +215,7 @@ final class ContentEntryController
                 if ($trErrors !== []) {
                     \App\Core\Flash::error(strtoupper($code) . ': ' . implode(' ', $trErrors));
                 }
-                $trTitle = trim((string) ($_POST['title_' . $code] ?? ''));
+                $trTitle = Input::post()->str('title_' . $code);
                 ContentEntry::upsertTranslation($id, $code, $trTitle !== '' ? $trTitle : null, $trValues);
             }
         }

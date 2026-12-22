@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers\Site;
 
+use App\Core\Input;
 use App\Models\ContentEntry;
 use App\Models\ContentType;
 use App\Models\News;
@@ -49,7 +50,7 @@ final class OpenDataController
     public function dataset(array $params): void
     {
         $raw = (string) ($params['dataset'] ?? '');
-        $isCsv = str_ends_with($raw, '.csv') || ($_GET['format'] ?? '') === 'csv';
+        $isCsv = str_ends_with($raw, '.csv') || Input::query()->raw('format') === 'csv';
         if (str_ends_with($raw, '.json')) {
             $raw = substr($raw, 0, -5);
         } elseif (str_ends_with($raw, '.csv')) {

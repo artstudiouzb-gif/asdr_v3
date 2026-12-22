@@ -6,6 +6,7 @@ namespace App\Controllers\Site;
 
 use App\Core\ContentLanguageNotice;
 use App\Core\Fragment;
+use App\Core\Input;
 use App\Core\Locale;
 use App\Core\View;
 use App\Models\ContentEntry;
@@ -110,9 +111,9 @@ final class ContentController
         $fields = ContentType::fields((int) $type['id']);
 
         $perPage = 12;
-        $q = trim((string) ($_GET['q'] ?? ''));
-        $sort = in_array($_GET['sort'] ?? '', ['new', 'old', 'title'], true) ? (string) $_GET['sort'] : 'new';
-        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $q = Input::query()->str('q');
+        $sort = Input::query()->oneOf('sort', ['new', 'old', 'title'], 'new');
+        $page = Input::query()->int('page', 1, 1);
 
         $total = ContentEntry::countTypePublic((int) $type['id'], $q, $lang);
         $pages = max(1, (int) ceil($total / $perPage));

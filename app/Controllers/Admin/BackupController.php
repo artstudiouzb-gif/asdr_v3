@@ -19,7 +19,7 @@ final class BackupController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        if ((string) ($_POST['backup_action'] ?? '') === 'restore') {
+        if (Input::post()->raw('backup_action') === 'restore') {
             $this->restore();
             return;
         }
@@ -28,8 +28,7 @@ final class BackupController
             $path = Backup::create();
         } catch (\Throwable $e) {
             Flash::error('Не удалось создать бэкап: ' . $e->getMessage());
-            header('Location: /admin/settings');
-            exit;
+            Redirect::to('/admin/settings');
         }
 
         // Отдаём архив на скачивание и удаляем его с диска после отправки,
@@ -74,23 +73,21 @@ final class BackupController
 
     private function restore(): void
     {
-        if (($_POST['restore_ack'] ?? '') !== '1') {
+        if (Input::post()->raw('restore_ack') !== '1') {
             Flash::error('Подтвердите, что понимаете последствия восстановления.');
-            header('Location: /admin/settings#backup-section');
-            exit;
+            Redirect::to('/admin/settings#backup-section');
         }
 
         $upload = $_FILES['backup_file'] ?? null;
         if (!is_array($upload)) {
             Flash::error('Выберите ZIP-файл резервной копии.');
-            header('Location: /admin/settings#backup-section');
-            exit;
+            Redirect::to('/admin/settings#backup-section');
         }
 
         try {
             $result = BackupRestore::restoreUploaded(
                 $upload,
-                (string) ($_POST['restore_confirm_code'] ?? '')
+                Input::post()->raw('restore_confirm_code')
             );
             Flash::success(sprintf(
                 'Сайт восстановлен. Таблиц: %d, файлов: %d. Страховочная копия текущего состояния сохранена на сервере: %s',
@@ -102,7 +99,6 @@ final class BackupController
             Flash::error($e->getMessage());
         }
 
-        header('Location: /admin/settings#backup-section');
-        exit;
+        Redirect::to('/admin/settings#backup-section');
     }
 }

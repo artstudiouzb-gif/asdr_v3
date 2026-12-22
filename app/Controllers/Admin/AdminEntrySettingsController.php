@@ -8,8 +8,10 @@ use App\Core\AdminEntryConfig;
 use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
 use App\Core\Logger;
 use App\Core\NotificationCenter;
+use App\Core\Redirect;
 
 /** Handles the protected admin-entry settings form before the main router. */
 final class AdminEntrySettingsController
@@ -19,8 +21,8 @@ final class AdminEntrySettingsController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $action = (string) ($_POST['action'] ?? 'save');
-        if (empty($_POST['confirm_access_change'])) {
+        $action = Input::post()->raw('action', 'save');
+        if (!Input::post()->bool('confirm_access_change')) {
             Flash::error('Подтвердите, что новый адрес сохранён в безопасном месте.');
             $this->redirect();
         }
@@ -51,11 +53,11 @@ final class AdminEntrySettingsController
             }
 
             $state = AdminEntryConfig::state();
-            $ttl = (int) ($_POST['admin_entry_ttl'] ?? $state['ttl']);
-            $cidrs = (string) ($_POST['admin_entry_allowed_cidrs'] ?? '');
+            $ttl = Input::post()->int('admin_entry_ttl', (int) $state['ttl']);
+            $cidrs = Input::post()->raw('admin_entry_allowed_cidrs');
             $path = $action === 'regenerate'
                 ? AdminEntryConfig::generatePath()
-                : (string) ($_POST['admin_entry_path'] ?? '');
+                : Input::post()->raw('admin_entry_path');
 
             AdminEntryConfig::save($path, $ttl, preg_split('/[\s,]+/', $cidrs, -1, PREG_SPLIT_NO_EMPTY) ?: []);
             $event = $action === 'regenerate'
@@ -105,7 +107,6 @@ final class AdminEntrySettingsController
 
     private function redirect(): never
     {
-        header('Location: /admin/security#admin-entry');
-        exit;
+        Redirect::to('/admin/security#admin-entry');
     }
 }

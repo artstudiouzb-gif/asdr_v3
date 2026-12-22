@@ -85,7 +85,7 @@ final class SearchController
      */
     public function suggest(): void
     {
-        $query = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 120);
+        $query = Input::query()->str('q', '', 120);
         $results = [];
 
         if (mb_strlen($query) >= 2

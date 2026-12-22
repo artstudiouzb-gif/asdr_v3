@@ -329,7 +329,7 @@ final class Router
             // Редирект — законный конец действия, а не ошибка: `Redirect::to()`
             // заменяет пару header() + exit, и заголовок ставится здесь, одним
             // местом для всех контроллеров.
-            header($redirect->headerLine(), true, $redirect->status);
+            $redirect->send();
         }
     }
 }

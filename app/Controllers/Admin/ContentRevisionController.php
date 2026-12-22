@@ -8,6 +8,7 @@ use App\Core\Auth;
 use App\Core\Cache;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\ContentRevision;
 use App\Models\News;
@@ -66,8 +67,7 @@ final class ContentRevisionController
         ContentRevision::restore($revisionId, Auth::id());
         Cache::forgetPrefix('page:');
         Flash::success('Версия восстановлена. Предыдущее состояние также сохранено в истории.');
-        header('Location: ' . sprintf(self::EDIT_PATHS[$type], $id));
-        exit;
+        Redirect::to(sprintf(self::EDIT_PATHS[$type], $id));
     }
 
     private function findEntity(string $type, int $id): ?array

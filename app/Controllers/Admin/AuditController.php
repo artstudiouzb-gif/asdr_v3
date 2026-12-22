@@ -7,6 +7,8 @@ namespace App\Controllers\Admin;
 use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\AuditLog;
 use App\Models\ErrorLog;
@@ -24,18 +26,18 @@ final class AuditController
     {
         Auth::requireSuperAdmin();
 
-        $method = strtoupper(trim((string) ($_GET['method'] ?? '')));
+        $method = strtoupper(Input::query()->str('method'));
         if (!in_array($method, ['AUTH', 'POST', 'PUT', 'PATCH', 'DELETE'], true)) {
             $method = '';
         }
         $filters = [
-            'user_id' => (int) ($_GET['user_id'] ?? 0),
+            'user_id' => Input::query()->int('user_id'),
             'method' => $method,
-            'q' => mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 200),
-            'from' => trim((string) ($_GET['from'] ?? '')),
-            'to' => trim((string) ($_GET['to'] ?? '')),
+            'q' => Input::query()->str('q', '', 200),
+            'from' => Input::query()->str('from'),
+            'to' => Input::query()->str('to'),
         ];
-        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $page = Input::query()->int('page', 1, 1);
 
         $result = AuditLog::search($filters, $page, self::PER_PAGE);
         $pages = max(1, (int) ceil($result['total'] / self::PER_PAGE));
@@ -62,15 +64,15 @@ final class AuditController
         // Просмотр — удобный момент для авточистки просроченных записей.
         ErrorLog::purgeExpired();
 
-        $level = strtoupper(trim((string) ($_GET['level'] ?? '')));
+        $level = strtoupper(Input::query()->str('level'));
         if (!in_array($level, ['ERROR', 'CRITICAL'], true)) {
             $level = '';
         }
         $filters = [
             'level' => $level,
-            'q' => mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 200),
+            'q' => Input::query()->str('q', '', 200),
         ];
-        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $page = Input::query()->int('page', 1, 1);
 
         $result = ErrorLog::search($filters, $page, self::PER_PAGE);
         $pages = max(1, (int) ceil($result['total'] / self::PER_PAGE));
@@ -96,7 +98,6 @@ final class AuditController
 
         $deleted = ErrorLog::clear();
         Flash::success('Журнал ошибок очищен (удалено записей: ' . $deleted . ').');
-        header('Location: /admin/audit/errors');
-        exit;
+        Redirect::to('/admin/audit/errors');
     }
 }

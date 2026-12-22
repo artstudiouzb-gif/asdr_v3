@@ -9,7 +9,9 @@ use App\Core\Csrf;
 use App\Core\Database;
 use App\Core\DatabaseDoctor;
 use App\Core\Flash;
+use App\Core\Input;
 use App\Core\MigrationRunner;
+use App\Core\Redirect;
 use App\Core\View;
 use PDO;
 
@@ -61,7 +63,7 @@ final class DatabaseController
         }
 
         $doctorReport = null;
-        if (isset($_GET['diagnose']) && $_GET['diagnose'] === '1') {
+        if (Input::query()->raw('diagnose') === '1') {
             $doctorReport = DatabaseDoctor::diagnose($pdo, $schemaSql, $migrationsDir);
         }
 
@@ -98,8 +100,7 @@ final class DatabaseController
             Flash::error('Ошибка при обновлении базы данных: ' . $e->getMessage());
         }
 
-        header('Location: /admin/database');
-        exit;
+        Redirect::to('/admin/database');
     }
 
     public function optimize(): void
@@ -143,7 +144,6 @@ final class DatabaseController
             Flash::error('Ошибка оптимизации таблиц: ' . $e->getMessage());
         }
 
-        header('Location: /admin/database');
-        exit;
+        Redirect::to('/admin/database');
     }
 }

@@ -9,10 +9,12 @@ use App\Core\Auth;
 use App\Core\AppUrl;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
 use App\Core\Logger;
 use App\Core\Mailer;
 use App\Core\PasswordPolicy;
 use App\Core\RateLimiter;
+use App\Core\Redirect;
 use App\Core\SecurityHeaders;
 use App\Core\View;
 use App\Models\PasswordResetToken;
@@ -28,8 +30,7 @@ final class PasswordResetController
     public function showForgot(): void
     {
         if (Auth::check()) {
-            header('Location: /admin');
-            exit;
+            Redirect::to('/admin');
         }
         View::render('admin/auth/forgot', ['error' => null, 'sent' => false]);
     }
@@ -49,7 +50,7 @@ final class PasswordResetController
             return;
         }
 
-        $email = trim((string) ($_POST['email'] ?? ''));
+        $email = Input::post()->str('email');
         $user = filter_var($email, FILTER_VALIDATE_EMAIL) ? User::findByEmail($email) : null;
 
         if ($user !== null) {
@@ -88,7 +89,7 @@ final class PasswordResetController
     {
         Csrf::verifyRequest();
 
-        $token = (string) ($_POST['token'] ?? ($params['token'] ?? ''));
+        $token = Input::post()->raw('token', (string) (($params['token'] ?? '')));
         $record = PasswordResetToken::findValid($token);
 
         if ($record === null) {
@@ -100,8 +101,8 @@ final class PasswordResetController
             return;
         }
 
-        $password = (string) ($_POST['password'] ?? '');
-        $confirm = (string) ($_POST['password_confirm'] ?? '');
+        $password = Input::post()->raw('password');
+        $confirm = Input::post()->raw('password_confirm');
         $user = User::findById((int) $record['user_id']);
 
         if ($password !== $confirm) {
@@ -130,8 +131,7 @@ final class PasswordResetController
         ]);
 
         Flash::success('Пароль изменён. Войдите с новым паролем.');
-        header('Location: /admin/login');
-        exit;
+        Redirect::to('/admin/login');
     }
 
     private function sendResetEmail(string $email, string $username, string $token): void

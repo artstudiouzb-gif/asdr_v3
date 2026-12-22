@@ -10,7 +10,9 @@ use App\Core\Config;
 use App\Core\Csrf;
 use App\Core\Flash;
 use App\Core\Heartbeat;
+use App\Core\Input;
 use App\Core\Logger;
+use App\Core\Redirect;
 use App\Core\SiteMigration;
 use App\Core\SiteMigrationState;
 use App\Core\View;
@@ -81,8 +83,8 @@ final class MigrationController
     {
         $this->guardQueue();
 
-        $password = (string) ($_POST['password'] ?? '');
-        if (!hash_equals($password, (string) ($_POST['password_repeat'] ?? ''))) {
+        $password = Input::post()->raw('password');
+        if (!hash_equals($password, Input::post()->raw('password_repeat'))) {
             $this->fail('Пароли не совпадают.');
         }
         try {
@@ -110,12 +112,12 @@ final class MigrationController
     {
         $this->guardQueue();
 
-        $name = (string) ($_POST['archive'] ?? '');
+        $name = Input::post()->raw('archive');
         $archive = SiteMigration::resolve(SiteMigration::incomingDir(), $name);
         if ($archive === null) {
             $this->fail('Архив не найден в ' . SiteMigration::incomingDir() . '.');
         }
-        if (strtoupper(trim((string) ($_POST['confirm'] ?? ''))) !== SiteMigration::CONFIRM_CODE) {
+        if (strtoupper(Input::post()->str('confirm')) !== SiteMigration::CONFIRM_CODE) {
             $this->fail('Установка не запущена: введите ' . SiteMigration::CONFIRM_CODE . ' для подтверждения.');
         }
 
@@ -126,7 +128,7 @@ final class MigrationController
         if (!$info['checksum']) {
             $this->fail('Рядом с архивом нет файла ' . $name . '.sha256 — положите его в ту же папку.');
         }
-        $plain = ($_POST['plain_backup'] ?? '') === '1';
+        $plain = Input::post()->raw('plain_backup') === '1';
         if ($info['manifest'] === null && !$plain) {
             $this->fail('Это обычная резервная копия, а не пакет переезда: ключ шифрования не сверить. '
                 . 'Отметьте «ключ перенесён вручную», если это так.');
@@ -135,7 +137,7 @@ final class MigrationController
             $this->fail($info['key_message']);
         }
 
-        $password = (string) ($_POST['password'] ?? '');
+        $password = Input::post()->raw('password');
         if ($info['encrypted']) {
             if (!Backup::encryptionSupported()) {
                 $this->fail('Архив зашифрован, а libzip этого сервера не умеет AES-256.');
@@ -145,8 +147,8 @@ final class MigrationController
             }
         }
 
-        $from = trim((string) ($_POST['from_url'] ?? ''));
-        $to = trim((string) ($_POST['to_url'] ?? ''));
+        $from = Input::post()->str('from_url');
+        $to = Input::post()->str('to_url');
         try {
             foreach ([$from, $to] as $url) {
                 if ($url !== '') {
@@ -176,7 +178,7 @@ final class MigrationController
     {
         Auth::requireSuperAdmin();
 
-        $name = (string) ($_GET['file'] ?? '');
+        $name = Input::query()->raw('file');
         $sum = str_ends_with($name, '.sha256');
         $path = SiteMigration::resolve(SiteMigration::outgoingDir(), $sum ? substr($name, 0, -7) : $name);
         if ($path !== null && $sum) {
@@ -207,8 +209,8 @@ final class MigrationController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $dir = ($_POST['where'] ?? '') === 'incoming' ? SiteMigration::incomingDir() : SiteMigration::outgoingDir();
-        $path = SiteMigration::resolve($dir, (string) ($_POST['archive'] ?? ''));
+        $dir = Input::post()->raw('where') === 'incoming' ? SiteMigration::incomingDir() : SiteMigration::outgoingDir();
+        $path = SiteMigration::resolve($dir, Input::post()->raw('archive'));
         if ($path === null) {
             $this->fail('Архив не найден.');
         }
@@ -270,7 +272,6 @@ final class MigrationController
 
     private function back(): never
     {
-        header('Location: /admin/migration');
-        exit;
+        Redirect::to('/admin/migration');
     }
 }

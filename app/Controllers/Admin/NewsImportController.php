@@ -8,6 +8,7 @@ use App\Core\Auth;
 use App\Core\Backup;
 use App\Core\Cache;
 use App\Core\Csrf;
+use App\Core\Input;
 use App\Core\LegacyWxrImporter;
 use App\Core\View;
 
@@ -42,11 +43,11 @@ final class NewsImportController
         Csrf::verifyRequest();
         self::cleanupExpired();
 
-        $index = max(0, (int) ($_POST['index'] ?? 0));
-        $total = max(1, (int) ($_POST['total'] ?? 1));
-        $fileSize = max(0, (int) ($_POST['file_size'] ?? 0));
-        $originalName = trim((string) ($_POST['file_name'] ?? ''));
-        $token = strtolower(trim((string) ($_POST['token'] ?? '')));
+        $index = max(0, Input::post()->int('index'));
+        $total = Input::post()->int('total', 1, 1);
+        $fileSize = max(0, Input::post()->int('file_size'));
+        $originalName = Input::post()->str('file_name');
+        $token = strtolower(Input::post()->str('token'));
 
         if ($total > self::MAX_CHUNKS || $index >= $total) {
             $this->json(['ok' => false, 'error' => 'Некорректная последовательность частей файла.'], 422);
@@ -148,7 +149,7 @@ final class NewsImportController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $token = strtolower(trim((string) ($_POST['token'] ?? '')));
+        $token = strtolower(Input::post()->str('token'));
         $state = self::state($token);
         $path = self::xmlPath($token);
         if ($state === null || !is_file($path)) {
@@ -243,7 +244,7 @@ final class NewsImportController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $token = strtolower(trim((string) ($_POST['token'] ?? '')));
+        $token = strtolower(Input::post()->str('token'));
         $state = self::state($token);
         if ($state === null || empty($state['inspected'])) {
             $this->json(['ok' => false, 'error' => 'Сначала загрузите и проверьте XML.'], 409);
@@ -269,7 +270,7 @@ final class NewsImportController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $token = strtolower(trim((string) ($_POST['token'] ?? '')));
+        $token = strtolower(Input::post()->str('token'));
         $state = self::state($token);
         $path = self::xmlPath($token);
         if ($state === null || empty($state['inspected']) || !is_file($path)) {
@@ -284,7 +285,7 @@ final class NewsImportController
             $this->json(['ok' => false, 'error' => 'XML изменился после проверки. Загрузите его снова.'], 409);
         }
 
-        $status = (string) ($_POST['status'] ?? 'draft') === 'published' ? 'published' : 'draft';
+        $status = Input::post()->raw('status', 'draft') === 'published' ? 'published' : 'draft';
         $first = empty($state['started_at']);
         if ($first) {
             $_SESSION[self::SESSION_KEY][$token]['started_at'] = time();
@@ -350,7 +351,7 @@ final class NewsImportController
     {
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
-        $token = strtolower(trim((string) ($_POST['token'] ?? '')));
+        $token = strtolower(Input::post()->str('token'));
         if (self::validToken($token)) {
             self::forgetToken($token);
         }

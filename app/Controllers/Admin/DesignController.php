@@ -9,7 +9,9 @@ use App\Core\Cache;
 use App\Core\Csrf;
 use App\Core\DesignSettings;
 use App\Core\Flash;
+use App\Core\Input;
 use App\Core\LocalGoogleFonts;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\Setting;
 
@@ -41,7 +43,7 @@ final class DesignController
     {
         Auth::requireSuperAdmin();
 
-        $preview = $_GET;
+        $preview = Input::query()->all();
         if (array_key_exists('font_body_choice', $preview)) {
             $preview = array_merge(
                 $preview,
@@ -220,14 +222,13 @@ final class DesignController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $slug = DesignSettings::saveUserPreset((string) ($_POST['name'] ?? ''));
+        $slug = DesignSettings::saveUserPreset(Input::post()->raw('name'));
         if ($slug === null) {
             Flash::error('Не удалось сохранить: укажите название (до 40 символов); максимум 10 конфигураций.');
         } else {
             Flash::success('Конфигурация сохранена. Теперь её можно применить в один клик.');
         }
-        header('Location: /admin/design');
-        exit;
+        Redirect::to('/admin/design');
     }
 
     /** Удалить собственную конфигурацию. */
@@ -236,13 +237,12 @@ final class DesignController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        if (DesignSettings::deleteUserPreset((string) ($_POST['slug'] ?? ''))) {
+        if (DesignSettings::deleteUserPreset(Input::post()->raw('slug'))) {
             Flash::success('Конфигурация удалена.');
         } else {
             Flash::error('Конфигурация не найдена.');
         }
-        header('Location: /admin/design');
-        exit;
+        Redirect::to('/admin/design');
     }
 
     public function update(): void
@@ -251,20 +251,19 @@ final class DesignController
         Csrf::verifyRequest();
 
         $selectedFonts = [];
-        $bodyChoice = (string) ($_POST['font_body_choice'] ?? '');
+        $bodyChoice = Input::post()->raw('font_body_choice');
         if (str_starts_with($bodyChoice, 'google:')) {
             $selectedFonts[] = substr($bodyChoice, 7);
         }
-        $selectedFonts[] = (string) ($_POST['font_google_heading'] ?? '');
-        $selectedFonts[] = (string) ($_POST['font_script'] ?? '');
+        $selectedFonts[] = Input::post()->raw('font_google_heading');
+        $selectedFonts[] = Input::post()->raw('font_script');
         $fontInstall = LocalGoogleFonts::installSelected($selectedFonts);
         if (!$fontInstall['ok']) {
             Flash::error($fontInstall['error'] . ' Настройки не изменены.');
-            header('Location: /admin/design');
-            exit;
+            Redirect::to('/admin/design');
         }
 
-        $warnings = DesignSettings::save($_POST);
+        $warnings = DesignSettings::save(Input::post()->all());
         // Ручная правка снимает метку пресета (значения могли разойтись).
         Setting::set('design_preset', '');
         Cache::forgetPrefix('page:');
@@ -272,8 +271,7 @@ final class DesignController
         foreach ($warnings as $warning) {
             Flash::error($warning);
         }
-        header('Location: /admin/design');
-        exit;
+        Redirect::to('/admin/design');
     }
 
     public function applyPreset(): void
@@ -281,13 +279,12 @@ final class DesignController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $preset = (string) ($_POST['preset'] ?? '');
+        $preset = Input::post()->raw('preset');
         // Встроенные наборы отключены: применять можно только сохранённые
         // конфигурации. Проверка защищает и от устаревшей открытой вкладки.
         if (!str_starts_with($preset, 'user:')) {
             Flash::error('Готовые конфигурации отключены — применять можно только сохранённые вами наборы.');
-            header('Location: /admin/design');
-            exit;
+            Redirect::to('/admin/design');
         }
 
         $presetSlug = substr($preset, 5);
@@ -301,8 +298,7 @@ final class DesignController
             ]);
             if (!$fontInstall['ok']) {
                 Flash::error($fontInstall['error'] . ' Конфигурация не применена.');
-                header('Location: /admin/design');
-                exit;
+                Redirect::to('/admin/design');
             }
         }
 
@@ -320,7 +316,6 @@ final class DesignController
         } else {
             Flash::error('Неизвестная конфигурация.');
         }
-        header('Location: /admin/design');
-        exit;
+        Redirect::to('/admin/design');
     }
 }

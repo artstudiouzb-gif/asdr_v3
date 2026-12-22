@@ -9,6 +9,7 @@ use App\Core\Csrf;
 use App\Core\Flash;
 use App\Core\ImageField;
 use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\Language;
 use App\Models\MenuItem;
@@ -38,7 +39,7 @@ final class MenuController
         [$data, $error] = $this->collectInput();
         if ($error !== null) {
             Flash::error($error);
-            $this->redirectToMenu((string) ($_POST['lang'] ?? ''));
+            $this->redirectToMenu(Input::post()->raw('lang'));
         }
 
         $parentError = MenuItem::validateParent($data['parent_id'], null, $data['lang']);
@@ -91,8 +92,8 @@ final class MenuController
         Csrf::verifyRequest();
         header('Content-Type: application/json');
 
-        $ids = $_POST['id'] ?? [];
-        $parents = $_POST['parent_id'] ?? [];
+        $ids = Input::post()->all()['id'] ?? [];
+        $parents = Input::post()->all()['parent_id'] ?? [];
         if (!is_array($ids)) {
             echo json_encode(['ok' => false, 'error' => 'bad_request']);
             return;
@@ -126,8 +127,8 @@ final class MenuController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $sourceLang = trim((string) ($_POST['source_lang'] ?? ''));
-        $targetLang = trim((string) ($_POST['target_lang'] ?? ''));
+        $sourceLang = Input::post()->str('source_lang');
+        $targetLang = Input::post()->str('target_lang');
         try {
             $result = MenuItem::synchronizeLanguage($sourceLang, $targetLang);
             $message = sprintf(
@@ -173,7 +174,7 @@ final class MenuController
 
         $id = (int) $params['id'];
         $item = MenuItem::findById($id);
-        $direction = ($_POST['direction'] ?? '') === 'up' ? 'up' : 'down';
+        $direction = Input::post()->raw('direction') === 'up' ? 'up' : 'down';
         MenuItem::move($id, $direction);
         $this->redirectToMenu((string) ($item['lang'] ?? ''), $id);
     }
@@ -184,19 +185,19 @@ final class MenuController
      */
     private function collectInput(?array $existing = null): array
     {
-        $title = trim((string) ($_POST['title'] ?? ''));
+        $title = Input::post()->str('title');
         // Меню теперь всегда привязано к конкретному языку (без «Все языки»):
         // пустой/неактивный — на язык по умолчанию.
-        $lang = (string) ($_POST['lang'] ?? '');
+        $lang = Input::post()->raw('lang');
         if ($lang === '' || !Language::isActive($lang)) {
             $lang = Language::defaultCode();
         }
-        $isDivider = !empty($_POST['is_divider']);
-        $iconSvg = (string) ($_POST['icon_svg'] ?? '');
-        $urlType = in_array($_POST['url_type'] ?? '', ['page', 'news_index', 'custom'], true) ? $_POST['url_type'] : 'custom';
+        $isDivider = Input::post()->bool('is_divider');
+        $iconSvg = Input::post()->raw('icon_svg');
+        $urlType = Input::post()->oneOf('url_type', ['page', 'news_index', 'custom'], 'custom');
         $urlValue = match ($urlType) {
-            'page' => trim((string) ($_POST['page_slug'] ?? $_POST['url_value'] ?? '')),
-            'custom' => trim((string) ($_POST['custom_url'] ?? $_POST['url_value'] ?? '')),
+            'page' => Input::post()->str('page_slug', Input::post()->str('url_value')),
+            'custom' => Input::post()->str('custom_url', Input::post()->str('url_value')),
             default => '',
         };
 
@@ -213,7 +214,7 @@ final class MenuController
                 'url_type' => 'custom',
                 'url_value' => null,
                 'parent_id' => null,
-                'is_active' => !empty($_POST['is_active']),
+                'is_active' => Input::post()->bool('is_active'),
             ], null];
         }
 
@@ -254,11 +255,11 @@ final class MenuController
             }
         }
 
-        $parentRaw = trim((string) ($_POST['parent_id'] ?? ''));
+        $parentRaw = Input::post()->str('parent_id');
         $parentId = ($parentRaw === '' || $parentRaw === '0') ? null : (int) $parentRaw;
-        $badgeText = trim((string) ($_POST['badge_text'] ?? ''));
-        $badgeColor = trim((string) ($_POST['badge_color'] ?? 'red'));
-        $badgePos = trim((string) ($_POST['badge_pos'] ?? 'right'));
+        $badgeText = Input::post()->str('badge_text');
+        $badgeColor = Input::post()->str('badge_color', 'red');
+        $badgePos = Input::post()->str('badge_pos', 'right');
 
         return [[
             'title' => $title,
@@ -267,7 +268,7 @@ final class MenuController
             'icon_image' => $iconImage,
             'icon_image_light' => $iconImageLight,
             'icon_size' => MenuItem::cleanIconSize(Input::post()->int('icon_size')),
-            'hide_title' => !empty($_POST['hide_title']),
+            'hide_title' => Input::post()->bool('hide_title'),
             'badge_text' => $badgeText !== '' ? $badgeText : null,
             'badge_color' => $badgeColor,
             'badge_pos' => $badgePos,
@@ -276,8 +277,8 @@ final class MenuController
             'url_value' => $urlValue !== '' ? $urlValue : null,
             'parent_id' => $parentId,
             // Раскладка подменю: 0 — обычная выпадашка, 2..4 — мега-меню.
-            'mega_columns' => \App\Models\MenuItem::megaColumns($_POST['mega_columns'] ?? 0, $parentId),
-            'is_active' => !empty($_POST['is_active']),
+            'mega_columns' => \App\Models\MenuItem::megaColumns(Input::post()->raw('mega_columns', '0'), $parentId),
+            'is_active' => Input::post()->bool('is_active'),
         ], null];
     }
 
@@ -288,7 +289,6 @@ final class MenuController
         if ($selectedId !== null && $selectedId > 0) {
             $query['selected'] = $selectedId;
         }
-        header('Location: /admin/menu?' . http_build_query($query));
-        exit;
+        Redirect::to('/admin/menu?' . http_build_query($query));
     }
 }

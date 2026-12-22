@@ -8,8 +8,10 @@ use App\Core\ContentLanguageNotice;
 use App\Core\AppUrl;
 use App\Core\Config;
 use App\Core\Fragment;
+use App\Core\Input;
 use App\Core\Locale;
 use App\Core\OpenGraphHelper;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\News;
 use App\Models\NewsImage;
@@ -20,12 +22,12 @@ final class NewsController
     public function index(): void
     {
         $lang = Locale::current();
-        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $page = Input::query()->int('page', 1, 1);
 
         // Рубрикатор по категориям. В адресе — slug, а не идентификатор:
         // ссылка остаётся читаемой и переживает пересоздание категории.
         $categories = News::publishedCategories($lang);
-        $categorySlug = trim((string) ($_GET['category'] ?? ''));
+        $categorySlug = Input::query()->str('category');
         $categoryId = 0;
         foreach ($categories as $category) {
             if ((string) $category['slug'] === $categorySlug) {
@@ -214,8 +216,7 @@ final class NewsController
 
         $canonicalSlug = (string) ($news['slug'] ?? '');
         if (($news['lang'] ?? '') === $lang && $canonicalSlug !== '' && $requestedSlug !== $canonicalSlug) {
-            header('Location: ' . Locale::url('news/' . $canonicalSlug, $lang), true, 301);
-            exit;
+            Redirect::to(Locale::url('news/' . $canonicalSlug, $lang), 301);
         }
 
         $available = News::availableLangs((int) $news['id']);

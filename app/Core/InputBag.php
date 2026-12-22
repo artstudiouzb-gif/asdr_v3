@@ -50,16 +50,57 @@ final class InputBag
     }
 
     /**
+     * Строка как прислана, с пробелами по краям: пароль, HTML, многострочный
+     * текст с отступами. Для всего остального — `str()`.
+     */
+    public function raw(string $key, string $default = ''): string
+    {
+        $value = $this->data[$key] ?? null;
+
+        return is_string($value) || is_int($value) || is_float($value) ? (string) $value : $default;
+    }
+
+    /**
+     * Присланный массив без разбора (репитеры формы): их строки приводит тот,
+     * кто знает устройство. Не массив — пустой массив.
+     *
+     * @return array<array-key, mixed>
+     */
+    public function array(string $key): array
+    {
+        $value = $this->data[$key] ?? [];
+
+        return is_array($value) ? $value : [];
+    }
+
+    /** Вложенная группа полей (`telegram[token]`) с теми же правилами приведения. */
+    public function group(string $key): self
+    {
+        return new self($this->array($key));
+    }
+
+    /**
+     * Все присланные поля — для нормализаторов, которые сами знают свой набор.
+     *
+     * @return array<array-key, mixed>
+     */
+    public function all(): array
+    {
+        return $this->data;
+    }
+
+    /**
      * Целое в границах. Не число вовсе («abc», массив) — умолчание, а не ноль:
      * ноль бывает законным значением, и путать его с мусором нельзя. Выход за
-     * границы прижимается к ближайшей — это число, просто лишнее.
+     * границы прижимается к ближайшей — это число, просто лишнее. Дробная часть
+     * отбрасывается («12.5» → 12).
      */
     public function int(string $key, int $default = 0, ?int $min = null, ?int $max = null): int
     {
         $raw = $this->data[$key] ?? null;
         if (is_int($raw)) {
             $value = $raw;
-        } elseif (is_string($raw) && preg_match('/^\s*[+-]?\d+\s*$/', $raw) === 1) {
+        } elseif (is_string($raw) && preg_match('/^\s*[+-]?\d+(?:\.\d+)?\s*$/', $raw) === 1) {
             $value = (int) $raw;
         } else {
             return $default;

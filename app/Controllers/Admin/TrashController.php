@@ -8,6 +8,7 @@ use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Flash;
 use App\Core\RbacGuard;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\News;
 use App\Models\Page;
@@ -59,8 +60,7 @@ final class TrashController
         };
 
         Flash::success('Элемент восстановлен из корзины.');
-        header('Location: /admin/trash');
-        exit;
+        Redirect::to('/admin/trash');
     }
 
     /** @param array<string, string> $params */
@@ -95,8 +95,7 @@ final class TrashController
         \App\Core\MediaCleaner::purgeUnreferenced($media);
 
         Flash::success('Элемент удалён навсегда.');
-        header('Location: /admin/trash');
-        exit;
+        Redirect::to('/admin/trash');
     }
 
     public function emptyAll(): void
@@ -108,8 +107,7 @@ final class TrashController
         $this->purgeAll();
 
         Flash::success('Корзина успешно очищена.');
-        header('Location: /admin/trash');
-        exit;
+        Redirect::to('/admin/trash');
     }
 
     /**

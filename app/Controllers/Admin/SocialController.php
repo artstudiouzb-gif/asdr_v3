@@ -83,8 +83,7 @@ final class SocialController
             Flash::success("Отправлено: {$res['sent']}, с ошибкой: {$res['failed']} (см. журнал).");
         }
 
-        header('Location: /admin/social#social-queue');
-        exit;
+        Redirect::to('/admin/social#social-queue');
     }
 
     public function update(): void
@@ -97,14 +96,15 @@ final class SocialController
         // Сначала проверяем всю форму и только потом записываем: ошибка в одной
         // сети не должна наполовину сохранить остальные.
         foreach (self::formNetworks() as $net) {
-            $enabled = !empty($_POST[$net]['enabled']);
+            $sent = Input::post()->group($net);
+            $enabled = $sent->bool('enabled');
             $current = SocialSettings::configFor($net);
             $candidate = [];
             $writeToken = false;
             foreach (SocialSettings::FIELDS[$net] as $field) {
-                $value = trim((string) ($_POST[$net][$field] ?? ''));
+                $value = $sent->str($field);
                 if ($field === 'token') {
-                    if (!empty($_POST[$net]['clear_token'])) {
+                    if ($sent->bool('clear_token')) {
                         $value = '';
                         $writeToken = true;
                     } elseif ($value !== '') {
@@ -127,8 +127,7 @@ final class SocialController
         }
         if ($errors !== []) {
             Flash::error(implode(' ', $errors));
-            header('Location: /admin/social#social-settings');
-            exit;
+            Redirect::to('/admin/social#social-settings');
         }
 
         // Telegram сознательно исключён: его настройки в своём разделе.
@@ -143,8 +142,7 @@ final class SocialController
         }
 
         Flash::success('Настройки соцсетей сохранены.');
-        header('Location: /admin/social#social-settings');
-        exit;
+        Redirect::to('/admin/social#social-settings');
     }
 
     /** Настройки ленты Instagram на сайте (блок и виджет «Лента Instagram»). */
@@ -206,14 +204,13 @@ final class SocialController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $id = (int) ($_POST['id'] ?? 0);
+        $id = Input::post()->int('id');
         if ($id > 0 && SocialPost::retryFailed($id)) {
             Flash::success('Публикация возвращена в очередь.');
         } else {
             Flash::error('Не удалось вернуть публикацию в очередь: запись не найдена или уже обрабатывается.');
         }
-        header('Location: /admin/social#social-queue');
-        exit;
+        Redirect::to('/admin/social#social-queue');
     }
 
     /** @return list<string> сети, которыми управляет форма этого раздела */

@@ -12,6 +12,7 @@ use App\Core\Input;
 use App\Core\Database;
 use App\Core\Flash;
 use App\Core\ImageField;
+use App\Core\Redirect;
 use App\Core\Slug;
 use App\Core\View;
 use App\Models\Language;
@@ -24,7 +25,7 @@ final class ProjectController
     {
         Auth::requireLogin();
         $filters = AdminListQuery::normalize(
-            $_GET,
+            Input::query()->all(),
             ['manual', 'newest', 'oldest', 'title_asc', 'title_desc'],
             'manual'
         );
@@ -52,8 +53,7 @@ final class ProjectController
             return;
         }
         Flash::success('Проект дублирован как черновик.');
-        header('Location: /admin/projects/' . $newId . '/edit');
-        exit;
+        Redirect::to('/admin/projects/' . $newId . '/edit');
     }
 
     public function create(): void
@@ -82,8 +82,7 @@ final class ProjectController
         });
 
         Flash::success('Проект создан.');
-        header('Location: /admin/projects/' . $id . '/edit?draft_saved=project%3Anew');
-        exit;
+        Redirect::to('/admin/projects/' . $id . '/edit?draft_saved=project%3Anew');
     }
 
     /** @param array<string, string> $params */
@@ -110,23 +109,20 @@ final class ProjectController
         Auth::requireLogin();
         Csrf::verifyRequest();
         $id = (int) $params['id'];
-        $targetLang = trim((string) ($_POST['target_lang'] ?? ''));
+        $targetLang = Input::post()->str('target_lang');
         if ($targetLang === '' || !Language::isActive($targetLang)) {
             Flash::error('Указан некорректный язык перевода.');
-            header('Location: /admin/projects/' . $id . '/edit');
-            exit;
+            Redirect::to('/admin/projects/' . $id . '/edit');
         }
 
         try {
             $newId = \App\Core\TranslationGroupHelper::createTranslation('projects', $id, $targetLang);
             Flash::success("Создан отдельный пост перевода проекта на язык «{$targetLang}».");
-            header('Location: /admin/projects/' . $newId . '/edit');
-            exit;
         } catch (\Throwable $e) {
             Flash::error('Не удалось создать перевод: ' . $e->getMessage());
-            header('Location: /admin/projects/' . $id . '/edit');
-            exit;
+            Redirect::to('/admin/projects/' . $id . '/edit');
         }
+        Redirect::to('/admin/projects/' . $newId . '/edit');
     }
 
     /** @param array<string, string> $params */
@@ -143,7 +139,7 @@ final class ProjectController
             return;
         }
 
-        if (!ContentRevision::isFresh('project', $id, (string) ($_POST['expected_updated_at'] ?? ''))) {
+        if (!ContentRevision::isFresh('project', $id, Input::post()->raw('expected_updated_at'))) {
             View::render('admin/projects/form', [
                 'project' => $project,
                 'error' => 'Проект уже был изменён в другой вкладке или другим пользователем. Текущие данные перезагружены; восстановите локальный черновик и проверьте изменения.',
@@ -161,7 +157,7 @@ final class ProjectController
             return;
         }
 
-        $expectedVersion = (int) ($_POST['expected_lock_version'] ?? 0);
+        $expectedVersion = Input::post()->int('expected_lock_version');
         try {
             Database::transaction(static function (\PDO $_pdo) use ($id, $data, $expectedVersion): void {
                 ContentRevision::capture('project', $id, Auth::id());
@@ -176,14 +172,13 @@ final class ProjectController
             return;
         }
 
-        $activeLang = (string) ($_POST['active_lang_tab'] ?? $_GET['lang'] ?? Language::defaultCode());
+        $activeLang = Input::post()->raw('active_lang_tab', Input::query()->raw('lang', Language::defaultCode()));
         if (!Language::isActive($activeLang)) {
             $activeLang = Language::defaultCode();
         }
         $langParam = '&lang=' . urlencode($activeLang);
         Flash::success('Проект обновлён.');
-        header('Location: /admin/projects/' . $id . '/edit?draft_saved=project%3A' . $id . $langParam);
-        exit;
+        Redirect::to('/admin/projects/' . $id . '/edit?draft_saved=project%3A' . $id . $langParam);
     }
 
     /** @param array<string, string> $params */
@@ -194,8 +189,7 @@ final class ProjectController
 
         Project::delete((int) $params['id']);
         Flash::success('Проект удалён.');
-        header('Location: ' . AdminListQuery::returnPath('/admin/projects', $_POST['return_query'] ?? ''));
-        exit;
+        Redirect::to(AdminListQuery::returnPath('/admin/projects', Input::post()->raw('return_query')));
     }
 
     /**
@@ -203,13 +197,13 @@ final class ProjectController
      */
     private function collectInput(?int $id, ?array $existing = null): array
     {
-        $title = trim((string) ($_POST['title'] ?? ''));
-        $slugInput = trim((string) ($_POST['slug'] ?? ''));
+        $title = Input::post()->str('title');
+        $slugInput = Input::post()->str('slug');
         // Анонс для карточки: короткий текст без разметки. Тело проекта живёт
         // в блоках, поэтому HTML здесь только мешал бы вёрстке списков.
-        $description = self::excerptInput((string) ($_POST['description'] ?? ''));
-        $status = (isset($_POST['publish_action']) || ($_POST['status'] ?? 'draft') === 'published') ? 'published' : 'draft';
-        $sortOrder = (int) ($_POST['sort_order'] ?? 0);
+        $description = self::excerptInput(Input::post()->raw('description'));
+        $status = (Input::post()->has('publish_action') || Input::post()->raw('status', 'draft') === 'published') ? 'published' : 'draft';
+        $sortOrder = Input::post()->int('sort_order');
 
         if ($title === '') {
             return [['title' => $title, 'slug' => $slugInput, 'description' => $description, 'status' => $status], 'Укажите название проекта.'];
@@ -226,12 +220,12 @@ final class ProjectController
             'description' => $description !== '' ? $description : null,
             'cover_image' => $coverImage,
             'status' => $status,
-            'is_featured' => !empty($_POST['is_featured']),
-            'transparent_header' => !empty($_POST['transparent_header']),
+            'is_featured' => Input::post()->bool('is_featured'),
+            'transparent_header' => Input::post()->bool('transparent_header'),
             'hide_title' => Input::post()->bool('hide_title'),
             'hide_crumbs' => Input::post()->bool('hide_crumbs'),
             'sort_order' => $sortOrder,
-            'lang' => (string) ($_POST['lang'] ?? $_GET['lang'] ?? Language::defaultCode()),
+            'lang' => Input::post()->raw('lang', Input::query()->raw('lang', Language::defaultCode())),
         ];
 
         return [$data, null];
