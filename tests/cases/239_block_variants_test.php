@@ -551,8 +551,13 @@ test('Карточки с фото: вариант «текст под фото�
 
     // Источник «Проекты» больше не навязывает подпись поверх фото: вариант
     // с текстом под снимком контроллер обязан сохранить.
-    $controller = (string) file_get_contents(__DIR__ . '/../../app/Controllers/Admin/BlockController.php');
-    assert_contains("in_array(\$collected['variant'] ?? '', ['image', 'image_below'], true)", $controller);
+    $variant = static fn (string $sent): string => (string) \App\Core\BlockData\BlockFormData::collect(
+        'cards_grid',
+        new \App\Core\InputBag(['source' => 'projects', 'variant' => $sent]),
+        'ru'
+    )['variant'];
+    assert_same('image_below', $variant('image_below'));
+    assert_same('image', $variant('icon'), 'проекты собираются с обложками');
 });
 
 test('Карточки: число колонок действует у всех вариантов — и в сетке, и в слайдере', function () {

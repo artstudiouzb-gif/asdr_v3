@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Controllers\Admin\BlockController;
 use App\Core\BlockRenderer;
 use App\Core\Media;
 
@@ -15,10 +14,7 @@ function collect_media_gallery_data(array $post): array
     $previousPost = $_POST;
     try {
         $_POST = $post;
-        $method = new ReflectionMethod(BlockController::class, 'collectData');
-
-        /** @var array<string,mixed> $data */
-        $data = $method->invoke(new BlockController(), 'media_gallery', 'ru');
+        $data = \App\Core\BlockData\BlockFormData::collect('media_gallery', \App\Core\Input::post(), 'ru');
 
         return $data;
     } finally {

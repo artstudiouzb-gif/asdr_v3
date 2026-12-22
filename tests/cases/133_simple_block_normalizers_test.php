@@ -131,15 +131,18 @@ test('Subscribe normalizer: сохраняет простой текстовый
     ], $data);
 });
 
-test('Контроллер делегирует простые блоки отдельным нормализаторам', function () {
-    $controller = (string) file_get_contents(APP_ROOT . '/app/Controllers/Admin/BlockController.php');
+test('Сбор данных формы: каждый тип отдаёт весь свой набор настроек, чужие поля отброшены', function () {
+    foreach (\App\Core\BlockTypeRegistry::types() as $type) {
+        $data = \App\Core\BlockData\BlockFormData::collect($type, new \App\Core\InputBag(['лишнее' => 'x']), 'ru');
+        assert_true($data !== [], $type . ' сохраняется');
+        assert_not_contains('лишнее', implode(',', array_keys($data)), $type);
+        // Настройка, которой нет в собранных данных, терялась бы при первом же сохранении.
+        $lost = array_diff(array_keys(\App\Core\BlockData\BlockFieldSchema::defaults($type)), array_keys($data));
+        assert_same([], array_values($lost), $type . ': настройка объявлена, но не сохраняется');
+    }
+    assert_same([], \App\Core\BlockData\BlockFormData::collect('нет-такого', new \App\Core\InputBag(['title' => 'x']), 'ru'));
 
-    // У CTA собственного нормализатора больше нет: все его поля описаны
-    // схемой, и класс-переходник только прятал бы этот факт.
-    assert_contains("BlockFieldSchema::normalize('cta', Input::post()->all(), \$locale)", $controller);
-    assert_not_contains('CtaBlockNormalizer', $controller);
-    // У подписки нормализатор остался: там есть зависимость одного поля от
-    // другого — вариант «на фоне» без картинки равен полосе.
-    assert_contains('SubscribeBlockNormalizer::normalize(Input::post()->all(), $locale)', $controller);
-    assert_not_contains('BannerBlockNormalizer', $controller);
+    // Вариант «на фоне» без картинки равен полосе: зависимость одного поля от другого.
+    $subscribe = \App\Core\BlockData\BlockFormData::collect('subscribe', new \App\Core\InputBag(['variant' => 'banner']), 'ru');
+    assert_same(\App\Core\BlockData\SubscribeBlockNormalizer::normalize(['variant' => 'banner'], 'ru'), $subscribe);
 });

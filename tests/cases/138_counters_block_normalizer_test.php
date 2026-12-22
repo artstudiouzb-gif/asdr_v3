@@ -180,11 +180,10 @@ test('Шаблон показателей: отсчёт только у чист
     assert_contains('.counter__icon-img', $theme);
 });
 
-test('Контроллер делегирует счётчики CountersBlockNormalizer', function (): void {
-    $controller = (string) file_get_contents(APP_ROOT . '/app/Controllers/Admin/BlockController.php');
+test('Показатели собираются с числом как набрано', function (): void {
+    $data = \App\Core\BlockData\BlockFormData::collect('counters', new \App\Core\InputBag(['items' => [['value' => '24/7', 'label' => 'приём']]]), 'ru');
 
-    assert_contains('CountersBlockNormalizer::normalize(Input::post()->all(), $locale)', $controller);
-    assert_not_contains('// Число хранится как целое', $controller);
+    assert_same('24/7', $data['items'][0]['value'], 'значение — строка, а не целое');
 });
 
 test('Форма счётчиков показывает настройки иконки, выравнивания и поле своей иконки', function (): void {

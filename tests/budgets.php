@@ -1166,7 +1166,7 @@ function quality_budgets(): array
                 . 'Проверяется поведение: render_view() для вьюх и шаблонов, вызов '
                 . 'метода, запись в тестовой базе. Обход всех шаблонов на запрещённый '
                 . 'приём (glob) сюда не считается — это правило, а не подглядывание',
-            'ceiling' => static fn (): int => 624,
+            'ceiling' => static fn (): int => 617,
             'measure' => static function (): array {
                 return quality_regex_in_files(
                     glob(APP_ROOT . '/tests/cases/*.php') ?: [],
