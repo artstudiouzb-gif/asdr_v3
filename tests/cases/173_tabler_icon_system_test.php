@@ -124,6 +124,42 @@ test('Каталог иконок в панели открывается со с
     $catalog = json_decode((string) file_get_contents(APP_ROOT . '/public' . \App\Core\Icon::CATALOG_PATH), true);
     $own = array_values(array_filter($catalog['icons'], static fn (string $name): bool => str_starts_with($name, 'agency-')));
     assert_same($own, array_slice($catalog['icons'], 0, count($own)), 'свои иконки первые');
-    $labelled = array_keys(\App\Core\Icon::ownLabels());
+    $labelled = array_keys(\App\Core\OwnIcons::labels());
     assert_same([], array_values(array_diff($own, $labelled)), 'у каждой своей иконки есть русская подпись');
+});
+
+test('Иконки содержимого: своим набором на выводе, настройка возвращает стандартные', function (): void {
+    $saved = \App\Models\Setting::get('design_own_icons', '');
+    \App\Models\Setting::set('design_own_icons', 'on');
+    try {
+        $name = static fn (string $icon, int $size): string => \App\Core\OwnIcons::nameFor($icon, $size);
+        assert_same('agency-mini-region', $name('map-2', 26), 'в плитке — простой рисунок');
+        assert_same('agency-region', $name('map-2', 64), 'крупно — подробный');
+        assert_same('agency-mini-region', $name('agency-region', 26), 'выбранный подробный в плитке упрощается');
+        assert_same('agency-mini-time', $name('clock', 64), 'нет подробного — остаётся простой');
+        assert_same('accessible', $name('accessible', 26), 'без своего рисунка — прежняя иконка');
+        assert_same('', $name('нет-такой', 26));
+
+        // Каждое соответствие ведёт на существующий рисунок и взято у настоящей иконки.
+        $map = (new ReflectionClassConstant(\App\Core\OwnIcons::class, 'SAME_MEANING'))->getValue();
+        $seen = [];
+        foreach ($map as $key => $names) {
+            assert_true(isset(\App\Core\OwnIcons::LABELS[$key]), $key . ' подписан');
+            assert_true(\App\Core\Icon::isAvailable('agency-mini-' . $key), 'рисунок ' . $key . ' есть');
+            foreach ($names as $tabler) {
+                assert_true(\App\Core\Icon::isAvailable($tabler), $tabler . ' есть в Tabler');
+                assert_true(!isset($seen[$tabler]), $tabler . ' назван один раз');
+                $seen[$tabler] = true;
+            }
+        }
+
+        $block = ['id' => 7301, 'type' => 'counters', 'custom_css' => '', 'data' => json_encode([
+            'items' => [['value' => '14', 'label' => 'регионов', 'icon_svg' => 'map-2']],
+        ])];
+        assert_contains('#tabler-agency-mini-region', (string) \App\Core\BlockRenderer::render($block)['html']);
+        \App\Models\Setting::set('design_own_icons', 'off');
+        assert_contains('#tabler-map-2', (string) \App\Core\BlockRenderer::render($block)['html'], 'стандартные возвращаются');
+    } finally {
+        \App\Models\Setting::set('design_own_icons', $saved);
+    }
 });

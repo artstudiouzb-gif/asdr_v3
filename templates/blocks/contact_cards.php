@@ -110,7 +110,7 @@ $templateCss = '#block-' . (int) $blockId . ' .contact-icons{--contact-icon-size
                         <?php if ($iconImage !== ''): ?>
                             <span class="feature-card__icon contact-card__icon" aria-hidden="true"><img class="contact-card__icon-img" src="<?= htmlspecialchars($iconImage, ENT_QUOTES) ?>" alt="" width="<?= $iconSize ?>" height="<?= $iconSize ?>"></span>
                         <?php elseif ($iconSvg !== null && $iconSvg !== ''): ?>
-                            <span class="feature-card__icon contact-card__icon" aria-hidden="true"><?= \App\Core\Icon::render($iconSvg, $iconSize, 'contact-card__icon-svg', 1.8) ?></span>
+                            <span class="feature-card__icon contact-card__icon" aria-hidden="true"><?= \App\Core\OwnIcons::render($iconSvg, $iconSize, 'contact-card__icon-svg', 1.8) ?></span>
                         <?php else: ?>
                             <span class="feature-card__spacer"></span>
                         <?php endif; ?>

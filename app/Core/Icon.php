@@ -97,15 +97,6 @@ final class Icon
         'widgets' => 'layout-grid',
     ];
 
-    /** Подписи своих иконок в окне выбора: имя без приставки agency-[mini-]. */
-    private const OWN_LABELS = [
-        'document' => 'Документ', 'monitoring' => 'Мониторинг', 'industry' => 'Отрасль',
-        'region' => 'Регион', 'talent' => 'Кадры', 'partners' => 'Партнёры',
-        'coordination' => 'Координация', 'method' => 'Методика', 'research' => 'Исследование',
-        'idea' => 'Идея', 'global' => 'Мир', 'data' => 'Данные', 'solution' => 'Решение',
-        'geoportal' => 'Геопортал', 'dialogue' => 'Диалог',
-    ];
-
     /** @var array<string,true>|null */
     private static ?array $available = null;
 
@@ -203,26 +194,6 @@ final class Icon
         $filled = self::resolvedName($name) . '-filled';
 
         return self::render(self::isAvailable($filled) ? $filled : $name, $size, $class);
-    }
-
-    /**
-     * Свои иконки каталога с русскими подписями: в окне выбора они стоят
-     * отдельной группой, и искать их можно по-русски.
-     *
-     * @return array<string,string>
-     */
-    public static function ownLabels(): array
-    {
-        $labels = [];
-        foreach (self::OWN_LABELS as $key => $label) {
-            foreach (['agency-' => '', 'agency-mini-' => ' (простая)'] as $prefix => $suffix) {
-                if (self::isAvailable($prefix . $key)) {
-                    $labels[$prefix . $key] = $label . $suffix;
-                }
-            }
-        }
-
-        return $labels;
     }
 
     /**
