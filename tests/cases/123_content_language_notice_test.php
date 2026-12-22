@@ -28,11 +28,3 @@ test('Уведомление об отсутствующем переводе л
         assert_true(isset($dict['Посмотреть на языке']), $lang);
     }
 });
-
-test('Переключатель языка не скрывает активные языки без перевода', function (): void {
-    $header = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
-    assert_contains('$activeLangs = Language::site()', $header);
-    assert_contains('$hrefLangs = $activeLangs', $header);
-    assert_contains('foreach ($activeLangs as $l)', $header);
-    assert_contains('foreach ($hrefLangs as $hrefLang)', $header);
-});

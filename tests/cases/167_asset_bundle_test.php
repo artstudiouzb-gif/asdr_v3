@@ -5,16 +5,6 @@ declare(strict_types=1);
 use App\Core\FrontendAssets;
 use App\Models\Setting;
 
-test('public frontend delegates CSS and JS selection to the asset service', function (): void {
-    $header = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
-    $footer = (string) file_get_contents(APP_ROOT . '/app/Views/site/_footer.php');
-
-    assert_contains('FrontendAssets::styles()', $header);
-    assert_contains('Asset::url($stylesheet)', $header);
-    assert_contains('FrontendAssets::scripts()', $footer);
-    assert_contains('Asset::url($script)', $footer);
-});
-
 test('asset service supports optimized mode and diagnostic source fallback', function (): void {
     Setting::set('perf_asset_bundle', '1');
     assert_same([

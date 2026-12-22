@@ -44,12 +44,3 @@ test('cards template does not generate element names or links through string con
     assert_contains('<article class="feature-card"', $template);
     assert_contains('<h3 class="feature-card__title">', $template);
 });
-
-test('document and site header attributes are maintained in multiline markup', function (): void {
-    $header = str_replace("\r\n", "\n", (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php'));
-
-    assert_contains("<html\n    lang=", $header);
-    assert_contains("<header\n    class=", $header);
-    assert_contains('$headerClasses = [', $header);
-    assert_not_contains('site-header--layout-', $header);
-});

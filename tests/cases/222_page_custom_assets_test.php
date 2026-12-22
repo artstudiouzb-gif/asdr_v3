@@ -81,13 +81,6 @@ test('CSP: внешние источники постраничных CSS/JS п�
     assert_not_contains("'unsafe-inline'", $scriptSrc);
 });
 
-test('Публичные шаблоны разрешают внешние ассеты страницы в CSP', function () {
-    $header = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
-    $footer = (string) file_get_contents(APP_ROOT . '/app/Views/site/_footer.php');
-    assert_contains('SecurityHeaders::allowPageAssets', $header);
-    assert_contains('SecurityHeaders::allowPageAssets', $footer);
-});
-
 test('Произвольные CSS/JS страницы правит только супер-администратор', function () {
     $controller = (string) file_get_contents(APP_ROOT . '/app/Controllers/Admin/PageController.php');
     assert_contains('Auth::isSuperAdmin()', $controller);

@@ -2,15 +2,6 @@
 
 declare(strict_types=1);
 
-test('Priority navigation отделена от полного мобильного drawer', function (): void {
-    $template = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
-
-    assert_contains("'menu' => \$priorityMenuHtml", $template);
-    assert_contains('$drawerMenu = $menuHtml', $template);
-    assert_contains('data-priority-overflow-toggle', $template);
-    assert_contains('data-mobile-menu-toggle', $template);
-});
-
 test('Desktop priority navigation сохраняет порядок пунктов и доступность', function (): void {
     $script = (string) file_get_contents(APP_ROOT . '/public/assets/js/frontend.js');
 

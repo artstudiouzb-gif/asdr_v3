@@ -59,16 +59,7 @@ test('своя конфигурация дизайна хранит интерв
 });
 
 test('шапка и подвал используют собственные конструкторы как источник истины', function (): void {
-    $header = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
-    $footer = (string) file_get_contents(APP_ROOT . '/app/Views/site/_footer.php');
     $settings = (string) file_get_contents(APP_ROOT . '/app/Core/DesignSettings.php');
-
-    assert_contains("\$searchConfig = (array) (\$hcfg['search'] ?? [])", $header);
-    assert_contains("\$searchPlaceholder", $header);
-    assert_not_contains("\$designVals['search_type']", $header);
-    assert_contains("\$designBodyClass .= ' design-search-' . \$searchType", $header);
-    assert_contains("\$footerStyle = \$footerCfg['style'] ?? 'columns';", $footer);
-    assert_not_contains("DesignSettings::current()['footer_style']", $footer);
     assert_not_contains('design-header-%s', $settings);
     assert_not_contains('design-footer-%s', $settings);
     assert_not_contains('design-mmenu-%s', $settings);

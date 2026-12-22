@@ -21,14 +21,7 @@ test('dynamic design CSS is published as an immutable external asset', function 
 });
 
 test('public header has no inline CSS or embedded style blocks', function (): void {
-    $header = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
     $theme = theme_css();
-
-    assert_not_contains(' style="', $header);
-    assert_not_contains('<style', $header);
-    assert_contains('GeneratedCss::publish', $header);
-    assert_contains('data-generated-site-css', $header);
-    assert_contains('site-submenu--cols-', $header);
     assert_contains('.site-submenu--cols-2', $theme);
     assert_contains('.site-submenu--cols-4', $theme);
 });

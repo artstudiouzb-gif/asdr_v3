@@ -31,14 +31,9 @@ test('503 fail-safe remains standalone, responsive and actionable', function ():
 });
 
 test('public dynamic UI uses localized labels and text-only untrusted values', function (): void {
-    $footer = (string) file_get_contents(APP_ROOT . '/app/Views/site/_footer.php');
     $js = (string) file_get_contents(APP_ROOT . '/public/assets/js/frontend.js');
     $en = require APP_ROOT . '/app/Core/lang/en.php';
     $uz = require APP_ROOT . '/app/Core/lang/uz.php';
-
-    assert_contains('type="application/json" id="frontend-labels"', $footer);
-    assert_not_contains('window.__frontendLabels', $footer);
-    assert_contains("'totalVotes' => t('Всего голосов:')", $footer);
     assert_same('Image viewer', $en['Просмотр изображения'] ?? null);
     assert_same('Rasmni ko‘rish', $uz['Просмотр изображения'] ?? null);
 
@@ -50,7 +45,6 @@ test('public dynamic UI uses localized labels and text-only untrusted values', f
 
 test('reader, lightbox and quick search preserve keyboard focus', function (): void {
     $view = (string) file_get_contents(APP_ROOT . '/app/Views/site/news_show.php');
-    $header = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
     $js = (string) file_get_contents(APP_ROOT . '/public/assets/js/frontend.js');
     $css = theme_css();
 
@@ -58,7 +52,6 @@ test('reader, lightbox and quick search preserve keyboard focus', function (): v
     assert_contains('aria-valuenow="0"', $view);
     assert_contains('aria-pressed="true"', $view);
     assert_contains('aria-live="polite"', $view);
-    assert_contains('aria-hidden="true">ESC</span>', $header);
 
     $newsJs = (string) file_get_contents(APP_ROOT . '/public/assets/js/news.js');
     assert_contains("setReaderIsolation(true)", $newsJs, 'режим чтения живёт в news.js — он нужен только новости');

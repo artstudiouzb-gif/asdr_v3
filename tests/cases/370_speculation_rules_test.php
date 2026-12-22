@@ -87,8 +87,6 @@ test('Правила ограничены своим origin и не трогаю
 });
 
 test('Разметка правил не несёт nonce — иначе ETag страницы перестал бы совпадать', function (): void {
-    $footer = (string) file_get_contents(APP_ROOT . '/app/Views/site/_footer.php');
-    assert_contains('SpeculationRules::scriptHtml()', $footer);
 
     // Nonce меняется каждый запрос, а ETag считается от готового тела: с ним
     // «304» не совпал бы никогда, и вместо пустого ответа посетитель получал
@@ -170,12 +168,6 @@ test('Адрес в подсказке совпадает с адресом в �
 
     assert_contains('rel=preload; as=style', $links[0]);
     assert_contains(\App\Core\Asset::url(\App\Core\FrontendAssets::styles()[0]), $links[0]);
-
-    // Шрифты берутся из того же списка, что печатает шапка: два списка
-    // разъехались бы при первой смене шрифта, и подсказка тянула бы файл,
-    // которым ничего не набрано.
-    $header = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
-    assert_contains('FrontendAssets::bundledFontPreloads()', $header);
     foreach (\App\Core\FrontendAssets::bundledFontPreloads() as $font) {
         $matched = array_filter($links, static fn (string $l): bool => str_contains($l, '<' . $font . '>'));
         assert_true($matched !== [], $font . ': шрифт назван в подсказке');

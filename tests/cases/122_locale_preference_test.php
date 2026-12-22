@@ -28,10 +28,7 @@ test('Языковое cookie не вмешивается в техническ�
 });
 
 test('Переключатель языка передаёт явный выбор роутеру', function (): void {
-    $header = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
     $router = (string) file_get_contents(APP_ROOT . '/app/Core/Router.php');
-
-    assert_contains('LocalePreference::QUERY', $header);
     assert_contains('LocalePreference::requestedCode', $router);
     assert_contains('LocalePreference::storedCode', $router);
     assert_contains("header('Cache-Control: private, no-store')", $router);

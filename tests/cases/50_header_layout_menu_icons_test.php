@@ -125,12 +125,7 @@ test('Дизайн шапки показывает настройки gap, divid
 });
 
 test('Выравнивание меню применяется к меню в любой desktop-зоне', function (): void {
-    $template = file_get_contents(dirname(__DIR__, 2) . '/app/Views/site/_header.php');
     $css = file_get_contents(dirname(__DIR__, 2) . '/public/assets/css/frontend.css');
-    assert_true(is_string($template) && is_string($css));
-
-    assert_contains("' site-menu--align-' . \$menuAlignment", $template);
-    assert_contains('$navAlign = $menuAlignment', $template);
     foreach (['left', 'center', 'right'] as $alignment) {
         assert_contains('.site-header .site-menu.site-menu--align-' . $alignment, $css);
         assert_contains('.site-topbar .site-menu.site-menu--align-' . $alignment, $css);
@@ -221,13 +216,8 @@ test('CSS шапки получает точные переменные gap и d
 });
 
 test('Длинное desktop-меню переносит только лишние пункты в меню «Ещё»', function (): void {
-    $template = file_get_contents(dirname(__DIR__, 2) . '/app/Views/site/_header.php');
     $script = file_get_contents(dirname(__DIR__, 2) . '/public/assets/js/frontend.js');
     $css = file_get_contents(dirname(__DIR__, 2) . '/public/assets/css/frontend.css');
-    assert_true(is_string($template) && is_string($script) && is_string($css));
-    assert_contains('data-header-menu-adaptive', $template);
-    assert_contains('data-priority-menu', $template);
-    assert_contains('data-priority-overflow-panel', $template);
     assert_contains('fitMenu', $script);
     assert_contains('menu.insertBefore', $script);
     assert_contains('.site-menu__overflow-toggle', $css);

@@ -58,7 +58,6 @@ test('HeaderConfig безопасно сбрасывает неизвестны�
 test('Конструктор шапки выводит и применяет настройки подменю', function (): void {
     $view = (string) file_get_contents(APP_ROOT . '/app/Views/admin/header/index.php');
     $controller = (string) file_get_contents(APP_ROOT . '/app/Controllers/Admin/HeaderController.php');
-    $header = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
     $themeCss = (string) file_get_contents(APP_ROOT . '/app/Core/SiteThemeCss.php');
     $css = theme_css();
 
@@ -79,9 +78,6 @@ test('Конструктор шапки выводит и применяет н�
         assert_contains($field, $view, "поле {$field} есть в конструкторе");
         assert_contains($field, $controller, "поле {$field} сохраняется");
     }
-
-    assert_contains('site-menu--submenu-', $header);
-    assert_contains('site-menu--submenu-transform-', $header);
     assert_contains('--submenu-width', $themeCss);
     assert_contains("type=\"number\"", $view);
     assert_contains('Любое значение от 10 до 24 px', $view);

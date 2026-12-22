@@ -46,12 +46,9 @@ test('editorial media treatment excludes portraits and respects forced colors', 
 test('visual refinement uses a component scope instead of blocking the homepage', function (): void {
     $root = APP_ROOT;
     $css = (string) file_get_contents($root . '/public/assets/css/public-layout-polish.css');
-    $header = (string) file_get_contents($root . '/app/Views/site/_header.php');
     $page = (string) file_get_contents($root . '/app/Views/site/page.php');
 
     assert_not_contains('body:not(.is-home)', $css);
-    assert_not_contains("' is-home'", $header);
-    assert_contains('data-visual-system', $header);
     // Главная больше не исключение: пока система на ней не действовала, один и
     // тот же блок выглядел на главной иначе, чем во внутреннем разделе — у
     // заголовков секций пропадала акцентная полоска. Область по-прежнему

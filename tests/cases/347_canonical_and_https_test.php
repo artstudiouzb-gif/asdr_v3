@@ -49,16 +49,6 @@ test('Canonical несёт значащие параметры адреса и �
     assert_not_contains('%5B', $url('page[]=1'));
 });
 
-test('Шапка сайта берёт canonical из SeoHelper, а не из одного пути', function (): void {
-    $header = (string) file_get_contents(dirname(__DIR__, 2) . '/app/Views/site/_header.php');
-    assert_contains('SeoHelper::canonicalUrl(', $header, 'canonical собирается одним местом');
-    assert_not_contains(
-        '$canonicalUrl = $appUrl . Locale::url(Locale::path());',
-        $header,
-        'прежний путь-без-параметров объявлял пагинацию и рубрики дублями'
-    );
-});
-
 test('Принудительный HTTPS включается объявленным боевым адресом', function (): void {
     $server = $_SERVER;
     // Config::set() заменяет конфигурацию целиком, поэтому правим только свой

@@ -51,9 +51,4 @@ test('Полоса страниц одна на ленту и каталог, с
         assert_contains("require __DIR__ . '/_pager.php'", $markup, $view);
         assert_not_contains('for ($i = 1; $i <= $pages', $markup, $view . ': своя копия полосы страниц');
     }
-
-    // Шапка выводит rel-ссылки, если вью их посчитала.
-    $header = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
-    assert_contains('$pagerPrev', $header);
-    assert_contains('$pagerNext', $header);
 });

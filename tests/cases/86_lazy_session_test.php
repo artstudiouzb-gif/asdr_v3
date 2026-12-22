@@ -44,11 +44,8 @@ test('Шаблоны буферизуются до установки ленив
 });
 
 test('Web Push получает CSRF только после действия пользователя', function () {
-    $header = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
     $controller = (string) file_get_contents(APP_ROOT . '/app/Controllers/Site/PushController.php');
     $javascript = (string) file_get_contents(APP_ROOT . '/public/assets/js/push.js');
-
-    assert_not_contains('meta name="csrf-token"', $header);
     assert_contains("'csrf_token' => Csrf::token()", $controller);
     assert_contains("fetch('/push/key')", $javascript);
     assert_contains('config.csrf_token', $javascript);

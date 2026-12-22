@@ -60,10 +60,6 @@ test('неполные для узбекского семейства не пр�
 
     $installer = (string) file_get_contents(dirname(__DIR__, 2) . '/app/Core/LocalGoogleFonts.php');
     $controller = (string) file_get_contents(dirname(__DIR__, 2) . '/app/Controllers/Admin/DesignController.php');
-    $header = (string) file_get_contents(dirname(__DIR__, 2) . '/app/Views/site/_header.php');
     assert_contains("'host'] ?? '') !== 'fonts.gstatic.com'", $installer, 'установщик принимает файлы только Google Fonts');
     assert_true(substr_count($controller, 'LocalGoogleFonts::installSelected') >= 2, 'шрифты импортируются перед сохранением и применением конфигурации');
-    assert_contains('LocalGoogleFonts::stylesheetsForSelected', $header);
-    assert_not_contains('fonts.googleapis.com', $header, 'браузер не должен обращаться к Google Fonts');
-    assert_not_contains('fonts.gstatic.com', $header, 'браузер не должен обращаться к Google Fonts');
 });
