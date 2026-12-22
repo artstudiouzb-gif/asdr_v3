@@ -6333,8 +6333,7 @@ body .site-header--transparent:not(.is-scrolled) .site-menu__overflow-panel > .s
         radial-gradient(circle at 100% 0, rgba(38, 180, 185, .28), transparent 42%),
         var(--gov-navy);
     box-shadow: var(--card-shadow);
-}/* Текст статьи: спокойный вертикальный ритм. Мера строки (760px на всю
-   колонку статьи, а не на один текст) — в blocks/news-detail.css. */
+}/* Текст статьи: спокойный вертикальный ритм, ширина — по колонке с фото. */
 
 .newsdetail:not(.newsdetail--premium) .newsdetail-article__content {
     font-size: var(--step-1);

@@ -1001,12 +1001,6 @@ button.newsdetail-gallery__thumb:hover {
     border-color: var(--gov-teal);
     color: var(--gov-teal-text);
 }
-/* Мера строки статьи: 108 знаков → около 80. Ограничен каждый кусок колонки
-   (текст, хронология, хештеги, «Поделиться»), а не один текст: иначе текст
-   обрывался бы раньше соседей и читался недоделкой. */
-@media (min-width: 1001px) {
-    .newsdetail:not(.newsdetail--premium) .newsdetail-article > * { max-width: 760px; }
-}
 .newsdetail-share--article-bottom {
     display: flex;
     align-items: center;
