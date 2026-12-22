@@ -8,6 +8,8 @@ use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Flash;
 use App\Core\Heartbeat;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\Updater;
 use App\Core\UpdateState;
 use App\Core\View;
@@ -74,7 +76,7 @@ final class UpdateController
             $this->back();
         }
 
-        $code = trim((string) ($_POST['confirm'] ?? ''));
+        $code = Input::post()->str('confirm');
         if (!hash_equals(self::CONFIRM_CODE, $code)) {
             Flash::error('Обновление не запущено: введите ' . self::CONFIRM_CODE . ' для подтверждения.');
             $this->back();
@@ -146,7 +148,6 @@ final class UpdateController
 
     private function back(): never
     {
-        header('Location: /admin/update');
-        exit;
+        Redirect::to('/admin/update');
     }
 }

@@ -15,7 +15,7 @@ test('Скрытый вход загружается до gateway и управ�
     assert_true($enforcePos !== false, 'Gateway применяется к HTTP-запросам');
     assert_true($loadPos < $enforcePos, 'Runtime-конфигурация загружается до проверки маршрута');
     assert_contains("'/admin/security/admin-entry'", $bootstrap, 'POST настроек обслуживается до общего Router');
-    assert_contains('AdminEntrySettingsController())->update()', $bootstrap, 'Запрос передаётся защищённому контроллеру');
+    assert_contains('AdminEntrySettingsController(), \'update\']', $bootstrap, 'Запрос передаётся защищённому контроллеру');
 
     assert_contains('AdminEntryConfig::state()', $controller, 'Контроллер передаёт состояние во view');
     assert_contains('id="admin-entry"', $view, 'В Центре безопасности есть отдельная секция');

@@ -9,6 +9,8 @@ use App\Core\Auth;
 use App\Core\Cache;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\Goal;
 use App\Models\GoalTranslation;
@@ -23,7 +25,7 @@ final class GoalController
     public function index(): void
     {
         Auth::requireLogin();
-        $filters = AdminListQuery::normalize($_GET, ['newest'], 'newest');
+        $filters = AdminListQuery::normalize(Input::query()->all(), ['newest'], 'newest');
         $search = (string) $filters['q'];
 
         View::render('admin/goals/index', [
@@ -60,13 +62,12 @@ final class GoalController
             return;
         }
 
-        $id = Goal::create($name, $this->description(), !empty($_POST['is_active']));
+        $id = Goal::create($name, $this->description(), Input::post()->bool('is_active'));
         Goal::replaceImages($id, $this->images());
         $this->saveTranslations($id);
         Cache::flush();
         Flash::success('Цель добавлена.');
-        header('Location: /admin/goals/' . $id . '/edit');
-        exit;
+        Redirect::to('/admin/goals/' . $id . '/edit');
     }
 
     public function edit(string $id): void
@@ -110,13 +111,12 @@ final class GoalController
             return;
         }
 
-        Goal::update((int) $id, $name, $this->description(), !empty($_POST['is_active']));
+        Goal::update((int) $id, $name, $this->description(), Input::post()->bool('is_active'));
         Goal::replaceImages((int) $id, $this->images());
         $this->saveTranslations((int) $id);
         Cache::flush();
         Flash::success('Цель сохранена.');
-        header('Location: /admin/goals/' . (int) $id . '/edit');
-        exit;
+        Redirect::to('/admin/goals/' . (int) $id . '/edit');
     }
 
     public function destroy(string $id): void
@@ -127,19 +127,18 @@ final class GoalController
         Goal::delete((int) $id);
         Cache::flush();
         Flash::success('Цель удалена.');
-        header('Location: /admin/goals');
-        exit;
+        Redirect::to('/admin/goals');
     }
 
     private function name(): string
     {
-        return mb_substr(trim((string) ($_POST['name'] ?? '')), 0, 255);
+        return Input::post()->str('name', '', 255);
     }
 
     /** Описание — простой текст: цель показывается в узкой колонке виджета. */
     private function description(): string
     {
-        return mb_substr(trim(strip_tags((string) ($_POST['description'] ?? ''))), 0, 2000);
+        return mb_substr(trim(strip_tags(Input::post()->raw('description'))), 0, 2000);
     }
 
     /**
@@ -150,7 +149,7 @@ final class GoalController
     private function saveTranslations(int $goalId): void
     {
         $defaultCode = Language::defaultCode();
-        $input = (array) ($_POST['translations'] ?? []);
+        $input = Input::post()->array('translations');
         foreach (Language::active() as $lang) {
             $code = (string) $lang['code'];
             if ($code === $defaultCode) {
@@ -177,7 +176,7 @@ final class GoalController
     private function images(): array
     {
         $images = [];
-        foreach ((array) ($_POST['slides'] ?? []) as $row) {
+        foreach (Input::post()->array('slides') as $row) {
             if (!is_array($row)) {
                 continue;
             }

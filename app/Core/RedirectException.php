@@ -23,6 +23,11 @@ final class RedirectException extends \Exception
         parent::__construct('Redirect to ' . $url);
     }
 
+    public function send(): void
+    {
+        header($this->headerLine(), true, $this->status);
+    }
+
     /** Строка заголовка: перевод строки в адресе означал бы подстановку своих заголовков. */
     public function headerLine(): string
     {

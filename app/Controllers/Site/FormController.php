@@ -6,9 +6,11 @@ namespace App\Controllers\Site;
 
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
 use App\Core\Mailer;
 use App\Core\NotificationCenter;
 use App\Core\RateLimiter;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\FormDef;
 use App\Models\FormSubmission;
@@ -34,7 +36,7 @@ final class FormController
 
         $successMessage = $form['success_message'] ?: t('Спасибо! Ваша заявка отправлена.');
 
-        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+        if (!Csrf::verify(Input::post()->raw('csrf_token'))) {
             $this->fail(t('Сессия устарела, обновите страницу и попробуйте снова.'), [], 419);
         }
 
@@ -51,12 +53,12 @@ final class FormController
         }
 
         // Капча (одноразовый код из сессии; выключается в «Настройках»).
-        if (\App\Core\Captcha::isEnabled() && !\App\Core\Captcha::verify($_POST['_captcha'] ?? null)) {
+        if (\App\Core\Captcha::isEnabled() && !\App\Core\Captcha::verify(Input::post()->raw('_captcha'))) {
             $this->fail(t('Неверный код с картинки. Попробуйте ещё раз.'), ['_captcha' => t('Код не совпал или устарел.')]);
         }
 
         // Согласие на обработку персональных данных (если включено глобально).
-        if (\App\Models\Setting::get('form_consent_enabled', '0') === '1' && empty($_POST['_consent'])) {
+        if (\App\Models\Setting::get('form_consent_enabled', '0') === '1' && !Input::post()->bool('_consent')) {
             $this->fail(t('Подтвердите согласие на обработку персональных данных.'), ['_consent' => t('Требуется согласие.')]);
         }
 
@@ -97,8 +99,8 @@ final class FormController
                 continue;
             }
 
-            if (is_array($_POST[$name] ?? null)) {
-                $values = array_map('trim', $_POST[$name]);
+            if (Input::post()->array($name) !== []) {
+                $values = Input::post()->strings($name);
                 $values = array_filter($values, static fn($v) => $v !== '');
                 if (!empty($field['required']) && empty($values)) {
                     $errors[$name] = tf('Поле «%s» обязательно.', (string) $field['label']);
@@ -106,7 +108,7 @@ final class FormController
                 }
                 $data[$name] = implode(', ', $values);
             } else {
-                $value = trim((string) ($_POST[$name] ?? ''));
+                $value = Input::post()->str($name);
                 if (!empty($field['required']) && $value === '') {
                     $errors[$name] = tf('Поле «%s» обязательно.', (string) $field['label']);
                     continue;
@@ -198,7 +200,7 @@ final class FormController
         if (!is_array($cond) || empty($cond['field'])) {
             return true;
         }
-        $trigger = trim((string) ($_POST[(string) $cond['field']] ?? ''));
+        $trigger = Input::post()->str((string) $cond['field']);
 
         return $trigger === (string) ($cond['value'] ?? '');
     }
@@ -259,8 +261,7 @@ final class FormController
 
     private function redirectBack(): never
     {
-        header('Location: ' . self::safeReferer());
-        exit;
+        Redirect::to(self::safeReferer());
     }
 
     private static function safeReferer(): string

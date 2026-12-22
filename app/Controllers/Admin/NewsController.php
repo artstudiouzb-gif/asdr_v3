@@ -14,9 +14,11 @@ use App\Core\Csrf;
 use App\Core\Database;
 use App\Core\Flash;
 use App\Core\ImageField;
+use App\Core\Input;
 use App\Core\Locale;
 use App\Core\NewsLead;
 use App\Core\RateLimiter;
+use App\Core\Redirect;
 use App\Core\Slug;
 use App\Core\TextProcessor;
 use App\Core\TranslationGroupHelper;
@@ -32,7 +34,7 @@ final class NewsController
     {
         Auth::requireLogin();
         $filters = AdminListQuery::normalize(
-            $_GET,
+            Input::query()->all(),
             ['newest', 'oldest', 'title_asc', 'title_desc', 'published_desc'],
             'newest',
             true
@@ -40,7 +42,7 @@ final class NewsController
         // Категория — фильтр только этого списка, поэтому её не нормализует
         // общий AdminListQuery: остальным спискам такой ключ не нужен.
         // Значения: '' — не фильтровать, 'none' — без категории, иначе id.
-        $category = trim((string) ($_GET['category'] ?? ''));
+        $category = Input::query()->str('category');
         $filters['category'] = $category === 'none' ? 'none' : ((int) $category > 0 ? (string) (int) $category : '');
 
         $total = News::adminCount($filters);
@@ -78,8 +80,7 @@ final class NewsController
             return;
         }
         Flash::success('Новость дублирована как черновик.');
-        header('Location: /admin/news/' . $newId . '/edit');
-        exit;
+        Redirect::to('/admin/news/' . $newId . '/edit');
     }
 
     public function create(): void
@@ -120,12 +121,12 @@ final class NewsController
 
         // Публикация в соцсети выполняется ТОЛЬКО при явном подтверждении админом (флажок publish_to_social).
         if ($data['status'] === 'published') {
-            if (!empty($_POST['publish_to_social'])) {
+            if (Input::post()->bool('publish_to_social')) {
                 \App\Core\SocialSettings::enqueueForNews(
                     $id,
                     null,
                     false,
-                    \App\Core\SocialSettings::normalizeScheduleTime((string) ($_POST['schedule_at'] ?? ''))
+                    \App\Core\SocialSettings::normalizeScheduleTime(Input::post()->raw('schedule_at'))
                 );
             }
             if (\App\Core\WebPush::isEnabled()) {
@@ -135,8 +136,7 @@ final class NewsController
         }
 
         Flash::success('Новость создана.');
-        header('Location: /admin/news/' . $id . '/edit?draft_saved=news%3Anew');
-        exit;
+        Redirect::to('/admin/news/' . $id . '/edit?draft_saved=news%3Anew');
     }
 
     /** @param array<string, string> $params */
@@ -150,7 +150,7 @@ final class NewsController
             return;
         }
 
-        $activeLang = (string) ($_GET['lang'] ?? Language::defaultCode());
+        $activeLang = Input::query()->raw('lang', Language::defaultCode());
         if (!Language::isActive($activeLang)) {
             $activeLang = Language::defaultCode();
         }
@@ -179,23 +179,20 @@ final class NewsController
         Auth::requireLogin();
         Csrf::verifyRequest();
         $id = (int) $params['id'];
-        $targetLang = trim((string) ($_POST['target_lang'] ?? ''));
+        $targetLang = Input::post()->str('target_lang');
         if ($targetLang === '' || !Language::isActive($targetLang)) {
             Flash::error('Указан некорректный язык перевода.');
-            header('Location: /admin/news/' . $id . '/edit');
-            exit;
+            Redirect::to('/admin/news/' . $id . '/edit');
         }
 
         try {
             $newId = \App\Core\TranslationGroupHelper::createTranslation('news', $id, $targetLang);
             Flash::success("Создан отдельный пост перевода новости на язык «{$targetLang}».");
-            header('Location: /admin/news/' . $newId . '/edit');
-            exit;
         } catch (\Throwable $e) {
             Flash::error('Не удалось создать перевод: ' . $e->getMessage());
-            header('Location: /admin/news/' . $id . '/edit');
-            exit;
+            Redirect::to('/admin/news/' . $id . '/edit');
         }
+        Redirect::to('/admin/news/' . $newId . '/edit');
     }
 
     /**
@@ -213,7 +210,7 @@ final class NewsController
             return;
         }
 
-        $lang = (string) ($_GET['lang'] ?? Language::defaultCode());
+        $lang = Input::query()->raw('lang', Language::defaultCode());
         if (!Language::isActive($lang)) {
             $lang = Language::defaultCode();
         }
@@ -243,13 +240,13 @@ final class NewsController
             return;
         }
 
-        $activeLang = (string) ($_POST['active_lang_tab'] ?? $_GET['lang'] ?? Language::defaultCode());
+        $activeLang = Input::post()->raw('active_lang_tab', Input::query()->raw('lang', Language::defaultCode()));
         if (!Language::isActive($activeLang)) {
             $activeLang = Language::defaultCode();
         }
 
-        $expectedLockVersion = (int) ($_POST['expected_lock_version'] ?? 0);
-        if (!ContentRevision::isFresh('news', $id, (string) ($_POST['expected_updated_at'] ?? ''), $expectedLockVersion)) {
+        $expectedLockVersion = Input::post()->int('expected_lock_version');
+        if (!ContentRevision::isFresh('news', $id, Input::post()->raw('expected_updated_at'), $expectedLockVersion)) {
             View::render('admin/news/form', [
                 'news' => $news,
                 'translations' => NewsTranslation::forNews($id),
@@ -274,7 +271,7 @@ final class NewsController
 
         $wasPublished = ($news['status'] ?? '') === 'published';
         $extras = $this->collectExtras();
-        $expectedVersion = (int) ($_POST['expected_lock_version'] ?? 0);
+        $expectedVersion = Input::post()->int('expected_lock_version');
         try {
             $purgeAfterCommit = Database::transaction(function (\PDO $_pdo) use ($id, $data, $extras, $expectedVersion): array {
                 ContentRevision::capture('news', $id, Auth::id());
@@ -306,12 +303,12 @@ final class NewsController
 
         // Публикация в соцсети выполняется ТОЛЬКО при явном подтверждении админом (флажок publish_to_social).
         if ($data['status'] === 'published') {
-            if (!empty($_POST['publish_to_social'])) {
+            if (Input::post()->bool('publish_to_social')) {
                 \App\Core\SocialSettings::enqueueForNews(
                     $id,
                     null,
                     false,
-                    \App\Core\SocialSettings::normalizeScheduleTime((string) ($_POST['schedule_at'] ?? ''))
+                    \App\Core\SocialSettings::normalizeScheduleTime(Input::post()->raw('schedule_at'))
                 );
             }
             if (!$wasPublished) {
@@ -324,8 +321,7 @@ final class NewsController
 
         $langParam = $activeLang !== '' ? '&lang=' . urlencode($activeLang) : '';
         Flash::success('Новость обновлена.');
-        header('Location: /admin/news/' . $id . '/edit?draft_saved=news%3A' . $id . $langParam);
-        exit;
+        Redirect::to('/admin/news/' . $id . '/edit?draft_saved=news%3A' . $id . $langParam);
     }
 
     /** Отправляет событие news.published в исходящие вебхуки (задача 136). */
@@ -401,13 +397,13 @@ final class NewsController
         }
 
         // Кнопка конкретной сети передаёт network; пусто — во все готовые.
-        $only = trim((string) ($_POST['network'] ?? ''));
+        $only = Input::post()->str('network');
         $only = in_array($only, \App\Core\SocialPublisher::NETWORKS, true) ? $only : null;
 
         // Отложенная отправка: задача ложится в очередь, но воркер возьмёт её
         // не раньше указанного времени. Пустое поле и прошедшее время — как
         // раньше, при ближайшем запуске.
-        $scheduledAt = \App\Core\SocialSettings::normalizeScheduleTime((string) ($_POST['schedule_at'] ?? ''));
+        $scheduledAt = \App\Core\SocialSettings::normalizeScheduleTime(Input::post()->raw('schedule_at'));
 
         // Кнопка публикации в админке — осознанное действие человека, поэтому
         // публикуем и повторно. Автопубликация при сохранении новости (выше по
@@ -449,15 +445,13 @@ final class NewsController
             }
         }
         // Из списка возвращаемся в список (с теми же фильтрами), из формы — в форму.
-        if (($_POST['from'] ?? '') === 'list') {
-            $query = trim((string) ($_POST['return_query'] ?? ''));
-            header('Location: /admin/news' . ($query !== '' ? '?' . $query : ''));
-            exit;
+        if (Input::post()->raw('from') === 'list') {
+            $query = Input::post()->str('return_query');
+            Redirect::to('/admin/news' . ($query !== '' ? '?' . $query : ''));
         }
-        $activeLang = (string) ($_POST['active_lang_tab'] ?? $_GET['lang'] ?? '');
+        $activeLang = Input::post()->raw('active_lang_tab', Input::query()->raw('lang', ''));
         $langParam = $activeLang !== '' ? '?lang=' . urlencode($activeLang) : '';
-        header('Location: /admin/news/' . (int) $news['id'] . '/edit' . $langParam);
-        exit;
+        Redirect::to('/admin/news/' . (int) $news['id'] . '/edit' . $langParam);
     }
 
     private function parseDocs(array $rawDocs): array
@@ -537,12 +531,12 @@ final class NewsController
     private function saveTranslations(int $newsId): void
     {
         $defaultCode = Language::defaultCode();
-        $activeLang = (string) ($_POST['active_lang_tab'] ?? $_GET['lang'] ?? '');
-        $input = (array) ($_POST['translations'] ?? []);
+        $activeLang = Input::post()->raw('active_lang_tab', Input::query()->raw('lang', ''));
+        $input = Input::post()->array('translations');
 
         // Если форма отправлена с отдельной языковой страницы альтернативного языка
         if ($activeLang !== '' && $activeLang !== $defaultCode) {
-            $t = $_POST;
+            $t = Input::post()->all();
             $lead = NewsLead::fromInput(
                 (string) ($t['lead_html'] ?? ''),
                 (string) ($t['excerpt'] ?? ''),
@@ -631,8 +625,7 @@ final class NewsController
 
         News::delete((int) $params['id']);
         Flash::success('Новость удалена.');
-        header('Location: ' . AdminListQuery::returnPath('/admin/news', $_POST['return_query'] ?? ''));
-        exit;
+        Redirect::to(AdminListQuery::returnPath('/admin/news', Input::post()->raw('return_query')));
     }
 
     /**
@@ -642,47 +635,47 @@ final class NewsController
     private function collectExtras(): array
     {
         return [
-            'badge' => trim((string) ($_POST['badge'] ?? '')),
+            'badge' => Input::post()->str('badge'),
             // Галочка «Цвет темы» у поля цвета важнее самого поля: браузер
             // всегда присылает какое-то значение из <input type="color">.
-            'badge_color' => empty($_POST['badge_color_off']) ? (string) ($_POST['badge_color'] ?? '') : '',
-            'key_points' => trim((string) ($_POST['key_points'] ?? '')),
-            'event_meta' => trim((string) ($_POST['event_meta'] ?? '')),
-            'docs' => $this->parseDocs((array) ($_POST['docs'] ?? [])),
-            'source_note' => trim((string) ($_POST['source_note'] ?? '')),
-        ] + \App\Core\NewsCard::fromInput($_POST);
+            'badge_color' => !Input::post()->bool('badge_color_off') ? Input::post()->raw('badge_color') : '',
+            'key_points' => Input::post()->str('key_points'),
+            'event_meta' => Input::post()->str('event_meta'),
+            'docs' => $this->parseDocs(Input::post()->array('docs')),
+            'source_note' => Input::post()->str('source_note'),
+        ] + \App\Core\NewsCard::fromInput(Input::post()->all());
     }
 
     private function collectInput(?int $id, ?array $existing = null): array
     {
-        $title = trim((string) ($_POST['title'] ?? ''));
-        $slugInput = trim((string) ($_POST['slug'] ?? ''));
-        $lang = (string) ($_POST['lang'] ?? $_GET['lang'] ?? Language::defaultCode());
+        $title = Input::post()->str('title');
+        $slugInput = Input::post()->str('slug');
+        $lang = Input::post()->raw('lang', Input::query()->raw('lang', Language::defaultCode()));
         if (!Language::isActive($lang)) {
             $lang = Language::defaultCode();
         }
         $lead = NewsLead::fromInput(
-            (string) ($_POST['lead_html'] ?? ''),
-            (string) ($_POST['excerpt'] ?? ''),
+            Input::post()->raw('lead_html'),
+            Input::post()->raw('excerpt'),
             $lang
         );
         $excerpt = $lead['text'];
         $leadHtml = $lead['html'];
         // WYSIWYG-контент прогоняем через типограф/санитайзер (задача 75).
-        $content = \App\Core\HtmlSanitizer::sanitizeArticle(TextProcessor::process((string) ($_POST['content'] ?? ''), $lang));
-        $metaTitle = trim((string) ($_POST['meta_title'] ?? ''));
-        $metaDescription = trim((string) ($_POST['meta_description'] ?? ''));
-        $status = (isset($_POST['publish_action']) || ($_POST['status'] ?? 'draft') === 'published') ? 'published' : 'draft';
-        $publishedAtInput = trim((string) ($_POST['published_at'] ?? ''));
+        $content = \App\Core\HtmlSanitizer::sanitizeArticle(TextProcessor::process(Input::post()->raw('content'), $lang));
+        $metaTitle = Input::post()->str('meta_title');
+        $metaDescription = Input::post()->str('meta_description');
+        $status = (Input::post()->has('publish_action') || Input::post()->raw('status', 'draft') === 'published') ? 'published' : 'draft';
+        $publishedAtInput = Input::post()->str('published_at');
 
-        $videoUrl = trim((string) ($_POST['video_url'] ?? ''));
-        $audioUrl = trim((string) ($_POST['audio_url'] ?? ''));
-        $audioTitle = trim((string) ($_POST['audio_title'] ?? ''));
-        $hashtags = trim((string) ($_POST['hashtags'] ?? ''));
-        $layoutType = in_array($_POST['layout_type'] ?? 'standard', News::LAYOUTS, true) ? (string) $_POST['layout_type'] : 'standard';
-        $sidebarLayout = in_array($_POST['sidebar_layout'] ?? 'right_sidebar', ['no_sidebar', 'left_sidebar', 'right_sidebar'], true) ? (string) $_POST['sidebar_layout'] : 'right_sidebar';
-        $focalX = self::clampPercent($_POST['focal_x'] ?? null);
-        $focalY = self::clampPercent($_POST['focal_y'] ?? null);
+        $videoUrl = Input::post()->str('video_url');
+        $audioUrl = Input::post()->str('audio_url');
+        $audioTitle = Input::post()->str('audio_title');
+        $hashtags = Input::post()->str('hashtags');
+        $layoutType = Input::post()->oneOf('layout_type', News::LAYOUTS, 'standard');
+        $sidebarLayout = Input::post()->oneOf('sidebar_layout', ['no_sidebar', 'left_sidebar', 'right_sidebar'], 'right_sidebar');
+        $focalX = self::clampPercent(Input::post()->raw('focal_x'));
+        $focalY = self::clampPercent(Input::post()->raw('focal_y'));
 
         if ($title === '') {
             return [['title' => $title, 'slug' => $slugInput, 'excerpt' => $excerpt, 'lead_html' => $leadHtml, 'content' => $content, 'status' => $status, 'sidebar_layout' => $sidebarLayout], 'Укажите заголовок новости.'];
@@ -731,7 +724,7 @@ final class NewsController
 
         $image = ImageField::resolve('image_file', 'image_url', $existing['image'] ?? null, Auth::id());
 
-        $timelineRaw = trim((string) ($_POST['timeline_raw'] ?? ''));
+        $timelineRaw = Input::post()->str('timeline_raw');
         $timelineEvents = [];
         if ($timelineRaw !== '') {
             foreach (explode("\n", $timelineRaw) as $line) {
@@ -763,7 +756,7 @@ final class NewsController
             'sidebar_layout' => $sidebarLayout,
             'focal_x' => $focalX,
             'focal_y' => $focalY,
-            'category_id' => (int) ($_POST['category_id'] ?? 0),
+            'category_id' => Input::post()->int('category_id'),
             'meta_title' => $metaTitle !== '' ? $metaTitle : null,
             'meta_description' => $metaDescription !== '' ? $metaDescription : null,
             'status' => $status,
@@ -793,7 +786,7 @@ final class NewsController
     {
         $purgeAfterCommit = [];
         // 1. Правки/удаления существующих.
-        foreach ((array) ($_POST['gallery'] ?? []) as $imgId => $meta) {
+        foreach (Input::post()->array('gallery') as $imgId => $meta) {
             $imgId = (int) $imgId;
             if ($imgId <= 0) {
                 continue;
@@ -824,7 +817,7 @@ final class NewsController
             static fn (array $image): string => trim((string) ($image['path'] ?? '')),
             $existing
         ), true);
-        foreach ((array) ($_POST['gallery_library'] ?? []) as $libraryPath) {
+        foreach (Input::post()->array('gallery_library') as $libraryPath) {
             $libraryPath = trim((string) $libraryPath);
             if ($libraryPath === ''
                 || str_starts_with($libraryPath, '//')
@@ -866,8 +859,8 @@ final class NewsController
 
     private function handlePollAndTimeline(int $newsId): void
     {
-        $pollQuestion = trim((string) ($_POST['poll_question'] ?? ''));
-        $pollOptionsRaw = trim((string) ($_POST['poll_options'] ?? ''));
+        $pollQuestion = Input::post()->str('poll_question');
+        $pollOptionsRaw = Input::post()->str('poll_options');
         $pollOptions = array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/u', $pollOptionsRaw) ?: []), static fn ($v) => $v !== ''));
         \App\Models\NewsPoll::saveForNews($newsId, $pollQuestion, $pollOptions);
     }
@@ -886,9 +879,9 @@ final class NewsController
             return;
         }
 
-        $content = trim((string) ($_POST['content'] ?? ''));
-        $title = trim((string) ($_POST['title'] ?? ''));
-        $target = trim((string) ($_POST['target'] ?? 'summary'));
+        $content = Input::post()->str('content');
+        $title = Input::post()->str('title');
+        $target = Input::post()->str('target', 'summary');
         if (!in_array($target, ['summary', 'meta_title', 'meta_description'], true)) {
             $target = 'summary';
         }

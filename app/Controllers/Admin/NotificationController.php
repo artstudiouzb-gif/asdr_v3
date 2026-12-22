@@ -7,6 +7,8 @@ namespace App\Controllers\Admin;
 use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\Notification;
 use App\Models\NotificationDelivery;
@@ -146,7 +148,7 @@ final class NotificationController
     {
         $this->authorizePost();
         try {
-            NotificationPreference::save((int) Auth::id(), $_POST);
+            NotificationPreference::save((int) Auth::id(), Input::post()->all());
             Flash::success('Настройки уведомлений сохранены.');
         } catch (\Throwable $e) {
             Flash::error($e->getMessage());
@@ -170,7 +172,6 @@ final class NotificationController
             exit;
         }
 
-        header('Location: /admin/notifications');
-        exit;
+        Redirect::to('/admin/notifications');
     }
 }

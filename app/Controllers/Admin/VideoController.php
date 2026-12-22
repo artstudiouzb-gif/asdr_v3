@@ -8,6 +8,8 @@ use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Flash;
 use App\Core\ImageField;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Core\YoutubeImport;
 use App\Models\Language;
@@ -41,14 +43,13 @@ final class VideoController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        YoutubeImport::saveSettings($_POST);
+        YoutubeImport::saveSettings(Input::post()->all());
         if (!YoutubeImport::isConfigured()) {
             Flash::error('Не удалось разобрать адрес канала. Укажите ссылку вида https://www.youtube.com/@канал или id канала UC….');
         } else {
             Flash::success('Настройки импорта с YouTube сохранены.');
         }
-        header('Location: /admin/videos#youtube-import');
-        exit;
+        Redirect::to('/admin/videos#youtube-import');
     }
 
     /**
@@ -61,12 +62,11 @@ final class VideoController
         Auth::requireLogin();
         Csrf::verifyRequest();
 
-        $ids = (array) ($_POST['ids'] ?? []);
-        $action = (string) ($_POST['bulk_action'] ?? '');
+        $ids = Input::post()->array('ids');
+        $action = Input::post()->raw('bulk_action');
         if ($ids === []) {
             Flash::error('Не выбрано ни одного видео.');
-            header('Location: /admin/videos');
-            exit;
+            Redirect::to('/admin/videos');
         }
 
         $done = match ($action) {
@@ -80,8 +80,7 @@ final class VideoController
 
         if ($done === null) {
             Flash::error('Неизвестное действие.');
-            header('Location: /admin/videos');
-            exit;
+            Redirect::to('/admin/videos');
         }
 
         Flash::success(match ($action) {
@@ -91,8 +90,7 @@ final class VideoController
             'unfeature' => 'Снято с главной: ' . $done . '.',
             default => 'Удалено видео: ' . $done . '.',
         });
-        header('Location: /admin/videos');
-        exit;
+        Redirect::to('/admin/videos');
     }
 
     /** Ручной запуск импорта («Загрузить сейчас»). */
@@ -107,8 +105,7 @@ final class VideoController
         } else {
             Flash::success('Импорт с YouTube: ' . $result['summary'] . '.');
         }
-        header('Location: /admin/videos#youtube-import');
-        exit;
+        Redirect::to('/admin/videos#youtube-import');
     }
 
     public function store(): void
@@ -116,15 +113,13 @@ final class VideoController
         Auth::requireLogin();
         Csrf::verifyRequest();
 
-        $id = Video::create((string) ($_POST['title'] ?? ''));
+        $id = Video::create(Input::post()->raw('title'));
         if ($id === null) {
             Flash::error('Укажите название видео.');
-            header('Location: /admin/videos');
-            exit;
+            Redirect::to('/admin/videos');
         }
         Flash::success('Видео создано — добавьте обложку и ссылку.');
-        header('Location: /admin/videos/' . $id . '/edit');
-        exit;
+        Redirect::to('/admin/videos/' . $id . '/edit');
     }
 
     /** @param array<string, string> $params */
@@ -162,19 +157,18 @@ final class VideoController
 
         Video::update(
             $id,
-            (string) ($_POST['title'] ?? ''),
-            (string) ($_POST['description'] ?? ''),
+            Input::post()->raw('title'),
+            Input::post()->raw('description'),
             (string) ($cover ?? ''),
-            (string) ($_POST['video_url'] ?? ''),
-            (string) ($_POST['duration'] ?? ''),
-            !empty($_POST['is_published']),
-            !empty($_POST['is_featured']),
-            (int) ($_POST['sort_order'] ?? 0)
+            Input::post()->raw('video_url'),
+            Input::post()->raw('duration'),
+            Input::post()->bool('is_published'),
+            Input::post()->bool('is_featured'),
+            Input::post()->int('sort_order')
         );
         $this->saveTranslations($id);
         Flash::success('Видео сохранено.');
-        header('Location: /admin/videos/' . $id . '/edit');
-        exit;
+        Redirect::to('/admin/videos/' . $id . '/edit');
     }
 
     /**
@@ -184,7 +178,7 @@ final class VideoController
     private function saveTranslations(int $videoId): void
     {
         $defaultCode = Language::defaultCode();
-        $input = (array) ($_POST['translations'] ?? []);
+        $input = Input::post()->array('translations');
         foreach (Language::active() as $lang) {
             $code = (string) $lang['code'];
             if ($code === $defaultCode) {
@@ -206,7 +200,6 @@ final class VideoController
 
         Video::delete((int) $params['id']);
         Flash::success('Видео удалено.');
-        header('Location: /admin/videos');
-        exit;
+        Redirect::to('/admin/videos');
     }
 }

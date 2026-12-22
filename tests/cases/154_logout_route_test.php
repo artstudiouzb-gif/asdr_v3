@@ -23,7 +23,7 @@ test('Выход разрешён только POST-запросом и защи
     );
     assert_contains('Csrf::verifyRequest();', $controller, 'выход защищён CSRF');
     assert_contains('Auth::logout();', $controller, 'сессия очищается');
-    assert_contains("header('Location: /admin/login');", $controller, 'после выхода есть редирект');
+    assert_contains("Redirect::to('/admin/login');", $controller, 'после выхода есть редирект');
     assert_contains('method="post" action="/admin/logout"', $toolbar, 'публичный тулбар использует POST');
     assert_contains('name="csrf_token"', $toolbar, 'публичный тулбар передаёт CSRF-токен');
 });

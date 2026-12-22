@@ -136,10 +136,10 @@ test('Контроллер делегирует простые блоки отд
 
     // У CTA собственного нормализатора больше нет: все его поля описаны
     // схемой, и класс-переходник только прятал бы этот факт.
-    assert_contains("BlockFieldSchema::normalize('cta', \$_POST, \$locale)", $controller);
+    assert_contains("BlockFieldSchema::normalize('cta', Input::post()->all(), \$locale)", $controller);
     assert_not_contains('CtaBlockNormalizer', $controller);
     // У подписки нормализатор остался: там есть зависимость одного поля от
     // другого — вариант «на фоне» без картинки равен полосе.
-    assert_contains('SubscribeBlockNormalizer::normalize($_POST, $locale)', $controller);
+    assert_contains('SubscribeBlockNormalizer::normalize(Input::post()->all(), $locale)', $controller);
     assert_not_contains('BannerBlockNormalizer', $controller);
 });

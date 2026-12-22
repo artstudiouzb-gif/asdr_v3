@@ -176,7 +176,7 @@ test('Block presentation normalizer: обнаруживает перевёрну
 test('Контроллер делегирует общие настройки BlockPresentationNormalizer', function (): void {
     $controller = (string) file_get_contents(APP_ROOT . '/app/Controllers/Admin/BlockController.php');
 
-    assert_contains('array_merge($data, BlockPresentationNormalizer::normalize($_POST))', $controller);
+    assert_contains('array_merge($data, BlockPresentationNormalizer::normalize(Input::post()->all()))', $controller);
     assert_contains('BlockPresentationNormalizer::hasInvalidVisibilityWindow($data)', $controller);
     assert_not_contains('$allowedReveal =', $controller);
     assert_not_contains('$padOptions =', $controller);

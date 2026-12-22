@@ -7,6 +7,8 @@ namespace App\Controllers\Admin;
 use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\Language;
 use App\Models\NewsCategory;
@@ -41,18 +43,16 @@ final class NewsCategoryController
         Csrf::verifyRequest();
 
         $id = NewsCategory::create(
-            (string) ($_POST['name'] ?? ''),
-            (string) ($_POST['slug'] ?? '')
+            Input::post()->raw('name'),
+            Input::post()->raw('slug')
         );
         if ($id === null) {
             Flash::error('Укажите название категории.');
-            header('Location: /admin/news-categories');
-            exit;
+            Redirect::to('/admin/news-categories');
         }
 
         Flash::success('Категория создана — добавьте переводы названия.');
-        header('Location: /admin/news-categories/' . $id . '/edit');
-        exit;
+        Redirect::to('/admin/news-categories/' . $id . '/edit');
     }
 
     /** @param array<string, string> $params */
@@ -89,26 +89,24 @@ final class NewsCategoryController
             return;
         }
 
-        $name = trim((string) ($_POST['name'] ?? ''));
+        $name = Input::post()->str('name');
         if ($name === '') {
             Flash::error('Название категории не может быть пустым.');
-            header('Location: /admin/news-categories/' . $id . '/edit');
-            exit;
+            Redirect::to('/admin/news-categories/' . $id . '/edit');
         }
 
         NewsCategory::update(
             $id,
             $name,
-            (string) ($_POST['slug'] ?? ''),
-            !empty($_POST['is_active']),
-            (int) ($_POST['sort_order'] ?? 0),
-            (string) ($_POST['icon'] ?? '')
+            Input::post()->raw('slug'),
+            Input::post()->bool('is_active'),
+            Input::post()->int('sort_order'),
+            Input::post()->raw('icon')
         );
         $this->saveTranslations($id);
 
         Flash::success('Категория сохранена.');
-        header('Location: /admin/news-categories/' . $id . '/edit');
-        exit;
+        Redirect::to('/admin/news-categories/' . $id . '/edit');
     }
 
     /** @param array<string, string> $params */
@@ -123,15 +121,14 @@ final class NewsCategoryController
         // Новости не удаляются вместе с категорией: внешний ключ обнуляет
         // category_id, запись остаётся в ленте без рубрики.
         Flash::success('Категория удалена. Новости остались — у них снята категория.');
-        header('Location: /admin/news-categories');
-        exit;
+        Redirect::to('/admin/news-categories');
     }
 
     /** Переводы названия для всех НЕ-основных активных языков. */
     private function saveTranslations(int $categoryId): void
     {
         $defaultCode = Language::defaultCode();
-        $input = (array) ($_POST['translations'] ?? []);
+        $input = Input::post()->array('translations');
         foreach (Language::active() as $language) {
             $code = (string) $language['code'];
             if ($code === $defaultCode) {

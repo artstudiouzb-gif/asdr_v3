@@ -9,6 +9,8 @@ use App\Core\AdminListQuery;
 use App\Core\Cache;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\Goal;
 use App\Models\News;
@@ -204,9 +206,9 @@ final class BulkController
         }
         $actions = self::actions($type);
 
-        $ids = array_values(array_filter(array_map('intval', (array) ($_POST['ids'] ?? []))));
-        $action = (string) ($_POST['bulk_action'] ?? '');
-        $returnPath = AdminListQuery::returnPath('/admin/' . $type, $_POST['return_query'] ?? '');
+        $ids = array_values(array_filter(array_map('intval', Input::post()->array('ids'))));
+        $action = Input::post()->raw('bulk_action');
+        $returnPath = AdminListQuery::returnPath('/admin/' . $type, Input::post()->raw('return_query'));
 
         if ($ids === []) {
             Flash::error('Не выбрано ни одной записи.');
@@ -234,7 +236,6 @@ final class BulkController
 
     private function back(string $returnPath): never
     {
-        header('Location: ' . $returnPath);
-        exit;
+        Redirect::to($returnPath);
     }
 }

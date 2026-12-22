@@ -9,6 +9,8 @@ use App\Core\Cache;
 use App\Core\Csrf;
 use App\Core\Flash;
 use App\Core\FrontendAssets;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\SettingsValidator;
 use App\Core\View;
 use App\Models\Setting;
@@ -45,7 +47,7 @@ final class PerformanceController
         // поэтому обычная ссылка с параметром, а не форма: менять ей нечего.
         $mediaHealth = null;
         $mediaMissing = null;
-        if (($_GET['media_check'] ?? '') === '1') {
+        if (Input::query()->raw('media_check') === '1') {
             $mediaHealth = \App\Core\MediaHealth::scan();
             // Обход каталога видит только то, что лежит. Запись без файла он
             // поймать не может, а это самый тихий отказ: страница показывает
@@ -110,7 +112,7 @@ final class PerformanceController
         Csrf::verifyRequest();
 
         $cacheTtl = SettingsValidator::boundedInt(
-            (string) ($_POST['perf_cache_ttl'] ?? ''),
+            Input::post()->raw('perf_cache_ttl'),
             0,
             31536000,
             0
@@ -118,33 +120,33 @@ final class PerformanceController
         // Браузер перепроверяет копию на каждом переходе (PublicResponseCache::
         // cacheControl), поэтому срок не нужен — только «хранить или нет».
         // Число остаётся в настройке ради совместимости: 0 — не хранить.
-        $publicTtl = !empty($_POST['perf_public_cache_ttl']) ? 60 : 0;
+        $publicTtl = Input::post()->bool('perf_public_cache_ttl') ? 60 : 0;
         $sharedTtl = SettingsValidator::boundedInt(
-            (string) ($_POST['perf_shared_cache_ttl'] ?? ''),
+            Input::post()->raw('perf_shared_cache_ttl'),
             0,
             86400,
             300
         );
         $quality = SettingsValidator::boundedInt(
-            (string) ($_POST['perf_webp_quality'] ?? ''),
+            Input::post()->raw('perf_webp_quality'),
             40,
             95,
             \App\Core\Uploader::WEBP_QUALITY_DEFAULT
         );
         $imgMaxW = SettingsValidator::boundedInt(
-            (string) ($_POST['perf_image_max_width'] ?? ''),
+            Input::post()->raw('perf_image_max_width'),
             1200,
             4000,
             2560
         );
-        $cdn = SettingsValidator::publicBaseUrl((string) ($_POST['perf_cdn_url'] ?? ''));
-        $zone = strtolower(trim((string) ($_POST['cf_zone_id'] ?? '')));
+        $cdn = SettingsValidator::publicBaseUrl(Input::post()->raw('perf_cdn_url'));
+        $zone = strtolower(Input::post()->str('cf_zone_id'));
         // Невидимый пробел из буфера обмена ломает заголовок авторизации, а
         // отказ приходит от Cloudflare как «Invalid request headers» — чинить
         // такое вслепую нечем, поэтому чистим на входе.
-        $cfToken = \App\Core\Cloudflare::normalizeToken((string) ($_POST['cf_api_token'] ?? ''));
-        $cfEnabled = !empty($_POST['cf_enabled']);
-        $clearCfToken = !empty($_POST['clear_cf_api_token']);
+        $cfToken = \App\Core\Cloudflare::normalizeToken(Input::post()->raw('cf_api_token'));
+        $cfEnabled = Input::post()->bool('cf_enabled');
+        $clearCfToken = Input::post()->bool('clear_cf_api_token');
         $effectiveCfToken = $clearCfToken
             ? ''
             : ($cfToken !== '' ? $cfToken : \App\Core\Cloudflare::normalizeToken((string) Setting::get('cf_api_token', '')));
@@ -187,30 +189,29 @@ final class PerformanceController
         }
         if ($errors !== []) {
             Flash::error(implode(' ', $errors));
-            header('Location: /admin/performance');
-            exit;
+            Redirect::to('/admin/performance');
         }
 
-        Setting::set('perf_page_cache', !empty($_POST['perf_page_cache']) ? '1' : '0');
-        Setting::set('perf_asset_bundle', !empty($_POST['perf_asset_bundle']) ? '1' : '0');
+        Setting::set('perf_page_cache', Input::post()->bool('perf_page_cache') ? '1' : '0');
+        Setting::set('perf_asset_bundle', Input::post()->bool('perf_asset_bundle') ? '1' : '0');
         Setting::set('perf_cache_ttl', (string) $cacheTtl);
         Setting::set('perf_public_cache_ttl', (string) $publicTtl);
         Setting::set('perf_shared_cache_ttl', (string) $sharedTtl);
-        Setting::set('perf_pretty_html', !empty($_POST['perf_pretty_html']) ? '1' : '0');
+        Setting::set('perf_pretty_html', Input::post()->bool('perf_pretty_html') ? '1' : '0');
         // Упреждающая загрузка: значение вне набора — подделанная форма, и
         // берётся умолчание, а не ближайшее допустимое.
-        $speculation = (string) ($_POST['perf_speculation'] ?? '');
+        $speculation = Input::post()->raw('perf_speculation');
         Setting::set(
             \App\Core\SpeculationRules::SETTING,
             in_array($speculation, \App\Core\SpeculationRules::MODES, true) ? $speculation : 'prefetch'
         );
-        Setting::set(\App\Core\EarlyHints::SETTING, !empty($_POST['perf_early_hints']) ? '1' : '0');
-        Setting::set('perf_lazy_load', !empty($_POST['perf_lazy_load']) ? '1' : '0');
-        Setting::set('perf_vitals_enabled', !empty($_POST['perf_vitals_enabled']) ? '1' : '0');
+        Setting::set(\App\Core\EarlyHints::SETTING, Input::post()->bool('perf_early_hints') ? '1' : '0');
+        Setting::set('perf_lazy_load', Input::post()->bool('perf_lazy_load') ? '1' : '0');
+        Setting::set('perf_vitals_enabled', Input::post()->bool('perf_vitals_enabled') ? '1' : '0');
         // Доля посетителей, с которых собираем метрики: 1–100 %.
-        $vitalsSample = max(1, min(100, (int) ($_POST['perf_vitals_sample'] ?? 100)));
+        $vitalsSample = max(1, min(100, Input::post()->int('perf_vitals_sample', 100)));
         Setting::set('perf_vitals_sample', (string) round($vitalsSample / 100, 2));
-        Setting::set(\App\Core\Uploader::COMPRESS_SETTING, !empty($_POST['perf_image_compress']) ? '1' : '0');
+        Setting::set(\App\Core\Uploader::COMPRESS_SETTING, Input::post()->bool('perf_image_compress') ? '1' : '0');
         Setting::set('perf_webp_quality', (string) $quality);
         Setting::set('perf_image_max_width', (string) $imgMaxW);
         Setting::set('perf_cdn_url', (string) $cdn);
@@ -226,8 +227,7 @@ final class PerformanceController
 
         Cache::forgetPrefix('page:');
         Flash::success('Настройки производительности сохранены.');
-        header('Location: /admin/performance');
-        exit;
+        Redirect::to('/admin/performance');
     }
 
     public function cloudflareVerify(): void
@@ -237,8 +237,7 @@ final class PerformanceController
 
         $r = \App\Core\Cloudflare::verify();
         $r['ok'] ? Flash::success($r['message']) : Flash::error($r['message']);
-        header('Location: /admin/performance');
-        exit;
+        Redirect::to('/admin/performance');
     }
 
     public function cloudflarePurge(): void
@@ -255,8 +254,7 @@ final class PerformanceController
             Flash::error('Не удалось очистить кэш Cloudflare'
                 . ($reason !== '' ? ' — ' . $reason : ' — проверьте токен и Zone ID (подробности в логах).'));
         }
-        header('Location: /admin/performance');
-        exit;
+        Redirect::to('/admin/performance');
     }
 
     /**
@@ -273,8 +271,8 @@ final class PerformanceController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $offset = max(0, (int) ($_POST['offset'] ?? 0));
-        $dryRun = (string) ($_POST['dry'] ?? '') === '1';
+        $offset = max(0, Input::post()->int('offset'));
+        $dryRun = Input::post()->raw('dry') === '1';
         $directory = (string) \App\Core\Config::get('paths.public_uploads', APP_ROOT . '/public/uploads/public');
 
         try {
@@ -317,8 +315,8 @@ final class PerformanceController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $offset = max(0, (int) ($_POST['offset'] ?? 0));
-        $dryRun = (string) ($_POST['dry'] ?? '') === '1';
+        $offset = max(0, Input::post()->int('offset'));
+        $dryRun = Input::post()->raw('dry') === '1';
 
         try {
             $result = \App\Core\Ai\AiAltText::run($dryRun, $offset, self::ALT_BATCH_SECONDS);
@@ -354,8 +352,8 @@ final class PerformanceController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $offset = max(0, (int) ($_POST['offset'] ?? 0));
-        $dryRun = (string) ($_POST['dry'] ?? '') === '1';
+        $offset = max(0, Input::post()->int('offset'));
+        $dryRun = Input::post()->raw('dry') === '1';
         $directory = (string) \App\Core\Config::get('paths.public_uploads', APP_ROOT . '/public/uploads/public');
 
         try {
@@ -404,8 +402,7 @@ final class PerformanceController
         } else {
             Flash::error('OPcache отключен на сервере или функция opcache_reset недоступна.');
         }
-        header('Location: /admin/performance');
-        exit;
+        Redirect::to('/admin/performance');
     }
 
     public function clearCache(): void
@@ -443,11 +440,10 @@ final class PerformanceController
         $cfOk === false ? Flash::error($message) : Flash::success($message);
 
         // Возврат на страницу, откуда нажали (только локальные /admin-пути).
-        $back = (string) ($_POST['redirect'] ?? '');
+        $back = Input::post()->raw('redirect');
         if ($back === '' || $back[0] !== '/' || str_starts_with($back, '//') || !str_starts_with($back, '/admin')) {
             $back = '/admin/performance';
         }
-        header('Location: ' . $back);
-        exit;
+        Redirect::to($back);
     }
 }

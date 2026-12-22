@@ -8,6 +8,8 @@ use App\Core\Auth;
 use App\Core\Cache;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\Language;
 use App\Models\Widget;
@@ -43,7 +45,7 @@ final class WidgetController
         [$data, $error] = $this->collectInput();
         if ($error !== null) {
             View::render('admin/widgets/form', [
-                'widget' => $_POST,
+                'widget' => Input::post()->all(),
                 'data' => $data['data'] ?? [],
                 'languages' => Language::active(),
                 'error' => $error,
@@ -54,8 +56,7 @@ final class WidgetController
         Widget::create($data);
         Cache::flush();
         Flash::success('Виджет добавлен.');
-        header('Location: /admin/widgets');
-        exit;
+        Redirect::to('/admin/widgets');
     }
 
     /** @param array<string, string> $params */
@@ -94,7 +95,7 @@ final class WidgetController
         [$data, $error] = $this->collectInput((string) $widget['type']);
         if ($error !== null) {
             View::render('admin/widgets/form', [
-                'widget' => array_merge($widget, $_POST),
+                'widget' => array_merge($widget, Input::post()->all()),
                 'data' => $data['data'] ?? [],
                 'languages' => Language::active(),
                 'error' => $error,
@@ -105,8 +106,7 @@ final class WidgetController
         Widget::update((int) $widget['id'], $data);
         Cache::flush();
         Flash::success('Виджет обновлён.');
-        header('Location: /admin/widgets');
-        exit;
+        Redirect::to('/admin/widgets');
     }
 
     /** @param array<string, string> $params */
@@ -118,8 +118,7 @@ final class WidgetController
         Widget::delete((int) $params['id']);
         Cache::flush();
         Flash::success('Виджет удалён.');
-        header('Location: /admin/widgets');
-        exit;
+        Redirect::to('/admin/widgets');
     }
 
     /** @param array<string, string> $params */
@@ -128,11 +127,10 @@ final class WidgetController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $direction = ($_POST['direction'] ?? '') === 'up' ? 'up' : 'down';
+        $direction = Input::post()->raw('direction') === 'up' ? 'up' : 'down';
         Widget::move((int) $params['id'], $direction);
         Cache::flush();
-        header('Location: /admin/widgets');
-        exit;
+        Redirect::to('/admin/widgets');
     }
 
     /**
@@ -140,17 +138,17 @@ final class WidgetController
      */
     private function collectInput(?string $fixedType = null): array
     {
-        $type = $fixedType ?? (string) ($_POST['type'] ?? '');
+        $type = $fixedType ?? Input::post()->raw('type');
         if (!in_array($type, Widget::TYPES, true)) {
             return [[], 'Неизвестный тип виджета.'];
         }
 
-        $sidebar = ($_POST['sidebar'] ?? 'left') === 'right' ? 'right' : 'left';
-        $lang = (string) ($_POST['lang'] ?? '');
+        $sidebar = Input::post()->raw('sidebar', 'left') === 'right' ? 'right' : 'left';
+        $lang = Input::post()->raw('lang');
         if ($lang !== '' && !Language::isActive($lang)) {
             $lang = '';
         }
-        $title = trim((string) ($_POST['title'] ?? ''));
+        $title = Input::post()->str('title');
 
         $data = $this->collectData($type);
 
@@ -160,7 +158,7 @@ final class WidgetController
             'title' => $title !== '' ? $title : null,
             'lang' => $lang,
             'data' => $data,
-            'is_active' => !empty($_POST['is_active']),
+            'is_active' => Input::post()->bool('is_active'),
         ], null];
     }
 
@@ -168,36 +166,34 @@ final class WidgetController
     {
         $data = match ($type) {
             'latest_news' => [
-                'count' => max(1, min(20, (int) ($_POST['count'] ?? 5))),
-                'show_thumb' => !empty($_POST['show_thumb']),
+                'count' => max(1, min(20, Input::post()->int('count', 5))),
+                'show_thumb' => Input::post()->bool('show_thumb'),
             ],
             'projects_list', 'team_list', 'instagram_feed' => [
-                'count' => max(1, min(20, (int) ($_POST['count'] ?? 5))),
+                'count' => max(1, min(20, Input::post()->int('count', 5))),
             ],
             'contacts' => [
-                'show_socials' => !empty($_POST['show_socials']),
+                'show_socials' => Input::post()->bool('show_socials'),
             ],
             'custom_html' => [
-                'html' => (string) ($_POST['html'] ?? ''),
+                'html' => Input::post()->raw('html'),
             ],
             'subscribe' => [
-                'text' => trim((string) ($_POST['text'] ?? '')),
+                'text' => Input::post()->str('text'),
             ],
             'photo_slider' => [
-                'source' => isset(\App\Core\WidgetRenderer::SLIDER_SOURCES[(string) ($_POST['source'] ?? '')])
-                    ? (string) $_POST['source']
-                    : 'manual',
+                'source' => Input::post()->oneOf('source', array_map('strval', array_keys(\App\Core\WidgetRenderer::SLIDER_SOURCES)), 'manual'),
                 'slides' => $this->collectSlides(),
-                'shuffle' => !empty($_POST['shuffle']),
-                'autoplay' => max(0, min(30, (int) ($_POST['autoplay'] ?? 0))),
-                'ratio' => \App\Core\SliderRatio::normalize($_POST['ratio'] ?? null),
+                'shuffle' => Input::post()->bool('shuffle'),
+                'autoplay' => max(0, min(30, Input::post()->int('autoplay'))),
+                'ratio' => \App\Core\SliderRatio::normalize(Input::post()->raw('ratio')),
             ],
             default => [],
         };
 
         // Языковые переводы заголовка виджета (по коду языка)
         $titles = [];
-        foreach ((array) ($_POST['titles'] ?? []) as $code => $val) {
+        foreach (Input::post()->array('titles') as $code => $val) {
             $code = preg_replace('/[^a-z_]/', '', strtolower((string) $code));
             $val = trim((string) $val);
             if ($code !== '' && $val !== '') {
@@ -210,9 +206,9 @@ final class WidgetController
 
         // Панель оформления (общая для всех типов); нормализация в рендерере.
         $data['_design'] = \App\Core\WidgetRenderer::normalizeDesign(['_design' => [
-            'style' => (string) ($_POST['design_style'] ?? 'default'),
-            'pad' => (string) ($_POST['design_pad'] ?? 'normal'),
-            'accent' => !empty($_POST['design_accent']),
+            'style' => Input::post()->raw('design_style', 'default'),
+            'pad' => Input::post()->raw('design_pad', 'normal'),
+            'accent' => Input::post()->bool('design_accent'),
         ]]);
 
         return $data;
@@ -229,7 +225,7 @@ final class WidgetController
     private function collectSlides(): array
     {
         $images = [];
-        foreach ((array) ($_POST['slides'] ?? []) as $row) {
+        foreach (Input::post()->array('slides') as $row) {
             if (!is_array($row)) {
                 continue;
             }

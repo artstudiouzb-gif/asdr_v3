@@ -57,7 +57,7 @@ test('Конструктор и его редиректы не пишут раз
 
     $blockController = (string) file_get_contents(APP_ROOT . '/app/Controllers/Admin/BlockController.php');
     assert_contains(
-        "header('Location: /admin/blocks/' . (int) \$block['id'] . '/edit?draft_saved=block%3A'",
+        "Redirect::to('/admin/blocks/' . (int) \$block['id'] . '/edit?draft_saved=block%3A'",
         $blockController,
         'после сохранения редактор должен остаться в форме текущего блока'
     );

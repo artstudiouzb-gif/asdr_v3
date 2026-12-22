@@ -77,7 +77,7 @@ test('Admin backup: восстановление защищено подтвер
     assert_true(is_string($restore));
     assert_true(is_string($workflow));
 
-    assert_contains("backup_action'] ?? '') === 'restore'", $controller);
+    assert_contains("backup_action') === 'restore'", $controller);
     assert_contains('BackupRestore::restoreUploaded', $controller);
     assert_contains("public const CONFIRM_CODE = 'RESTORE'", $restore);
     assert_contains('$safetyPath = Backup::create(false);', $restore);

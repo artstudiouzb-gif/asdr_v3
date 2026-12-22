@@ -8,6 +8,8 @@ use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Flash;
 use App\Core\Heartbeat;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\UrlGuard;
 use App\Core\View;
 use App\Core\WebhookDispatcher;
@@ -23,7 +25,7 @@ final class WebhookController
     {
         Auth::requireSuperAdmin();
         // Фильтр журнала доставок по статусу (группа 2.2): all|failed|pending|sent.
-        $status = (string) ($_GET['status'] ?? '');
+        $status = Input::query()->raw('status');
         $status = in_array($status, ['failed', 'pending', 'sent'], true) ? $status : '';
         View::render('admin/webhooks/index', [
             'items' => Webhook::all(),
@@ -49,8 +51,7 @@ final class WebhookController
             Flash::success('Получатель вебхука добавлен.');
             $anchor = '#webhook-endpoints';
         }
-        header('Location: /admin/webhooks' . $anchor);
-        exit;
+        Redirect::to('/admin/webhooks' . $anchor);
     }
 
     /** @param array<string, string> $params */
@@ -63,8 +64,7 @@ final class WebhookController
         $current = $id > 0 ? Webhook::findById($id) : null;
         if ($current === null) {
             Flash::error('Получатель вебхука не найден.');
-            header('Location: /admin/webhooks#webhook-endpoints');
-            exit;
+            Redirect::to('/admin/webhooks#webhook-endpoints');
         }
 
         [$event, $url, $secret, $active, $error] = $this->collect($current);
@@ -74,8 +74,7 @@ final class WebhookController
             Webhook::update($id, $event, $url, $secret, $active);
             Flash::success('Получатель вебхука обновлён.');
         }
-        header('Location: /admin/webhooks#webhook-endpoints');
-        exit;
+        Redirect::to('/admin/webhooks#webhook-endpoints');
     }
 
     /** @param array<string, string> $params */
@@ -86,8 +85,7 @@ final class WebhookController
 
         Webhook::delete((int) $params['id']);
         Flash::success('Получатель и его журнал доставок удалены.');
-        header('Location: /admin/webhooks#webhook-endpoints');
-        exit;
+        Redirect::to('/admin/webhooks#webhook-endpoints');
     }
 
     /**
@@ -111,8 +109,7 @@ final class WebhookController
                 Flash::error('Тест не доставлен. ' . $code . $result['error']);
             }
         }
-        header('Location: /admin/webhooks#webhook-endpoints');
-        exit;
+        Redirect::to('/admin/webhooks#webhook-endpoints');
     }
 
     /**
@@ -130,8 +127,7 @@ final class WebhookController
         } else {
             Flash::error('Доставка не найдена или уже находится в обработке.');
         }
-        header('Location: /admin/webhooks?status=pending#webhook-log');
-        exit;
+        Redirect::to('/admin/webhooks?status=pending#webhook-log');
     }
 
     /** Обработать небольшую пачку очереди без ожидания Cron. */
@@ -153,8 +149,7 @@ final class WebhookController
                 . '. Подробности — в журнале.'
             );
         }
-        header('Location: /admin/webhooks#webhook-log');
-        exit;
+        Redirect::to('/admin/webhooks#webhook-log');
     }
 
     /**
@@ -162,14 +157,14 @@ final class WebhookController
      */
     private function collect(?array $current = null): array
     {
-        $event = (string) ($_POST['event_type'] ?? '');
-        $url = trim((string) ($_POST['url'] ?? ''));
-        $secretInput = trim((string) ($_POST['secret'] ?? ''));
-        $clearSecret = !empty($_POST['clear_secret']);
+        $event = Input::post()->raw('event_type');
+        $url = Input::post()->str('url');
+        $secretInput = Input::post()->str('secret');
+        $clearSecret = Input::post()->bool('clear_secret');
         $secret = $clearSecret
             ? null
             : ($secretInput !== '' ? $secretInput : ($current['secret'] ?? null));
-        $active = !empty($_POST['is_active']);
+        $active = Input::post()->bool('is_active');
 
         if (!in_array($event, Webhook::EVENTS, true)) {
             return ['', '', null, false, 'Неизвестный тип события.'];

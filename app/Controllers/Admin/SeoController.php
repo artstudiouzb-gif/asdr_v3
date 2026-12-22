@@ -7,6 +7,7 @@ namespace App\Controllers\Admin;
 use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Redirect;
 use App\Core\Seo\SeoAudit;
 use App\Core\View;
 use App\Models\SeoAudit as SeoAuditLog;
@@ -46,7 +47,6 @@ final class SeoController
             Flash::success('Проверка завершена: ошибок нет, предупреждений — ' . $summary['warnings'] . '.');
         }
 
-        header('Location: /admin/seo');
-        exit;
+        Redirect::to('/admin/seo');
     }
 }

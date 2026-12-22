@@ -29,13 +29,13 @@ final class UserController
         Auth::requireSuperAdmin();
         Csrf::verifyRequest();
 
-        $username = trim((string) ($_POST['username'] ?? ''));
-        $email = trim((string) ($_POST['email'] ?? ''));
-        $password = (string) ($_POST['password'] ?? '');
-        $role = ($_POST['role'] ?? 'editor') === 'admin' ? 'admin' : 'editor';
-        $phoneRaw = trim((string) ($_POST['phone'] ?? ''));
+        $username = Input::post()->str('username');
+        $email = Input::post()->str('email');
+        $password = Input::post()->raw('password');
+        $role = Input::post()->raw('role', 'editor') === 'admin' ? 'admin' : 'editor';
+        $phoneRaw = Input::post()->str('phone');
         $phone = null;
-        $adminLangRaw = trim((string) ($_POST['admin_lang'] ?? ''));
+        $adminLangRaw = Input::post()->str('admin_lang');
         $activeCodes = \App\Models\Language::activeCodes();
         $adminLang = in_array($adminLangRaw, $activeCodes, true) ? $adminLangRaw : null;
 
@@ -88,8 +88,7 @@ final class UserController
         );
 
         Flash::success('Пользователь создан. Код входа будет приходить в Telegram, если указан телефон и настроен шлюз.');
-        header('Location: /admin/users');
-        exit;
+        Redirect::to('/admin/users');
     }
 
     /** @param array<string, string> $params */
@@ -103,13 +102,11 @@ final class UserController
         // Нельзя удалить самого себя и последнего пользователя.
         if ($id === Auth::id()) {
             Flash::error('Нельзя удалить собственную учётную запись.');
-            header('Location: /admin/users');
-            exit;
+            Redirect::to('/admin/users');
         }
         if (User::count() <= 1) {
             Flash::error('Нельзя удалить последнего пользователя.');
-            header('Location: /admin/users');
-            exit;
+            Redirect::to('/admin/users');
         }
 
         $removed = User::findById($id);
@@ -134,8 +131,7 @@ final class UserController
         );
 
         Flash::success('Пользователь удалён.');
-        header('Location: /admin/users');
-        exit;
+        Redirect::to('/admin/users');
     }
 
     /**

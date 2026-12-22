@@ -8,7 +8,9 @@ use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\DigestDispatcher;
 use App\Core\Flash;
+use App\Core\Input;
 use App\Core\Logger;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\Language;
 use App\Models\MailQueue;
@@ -21,11 +23,11 @@ final class SubscriberController
     {
         Auth::requireSuperAdmin();
         $filters = [
-            'q' => trim((string) ($_GET['q'] ?? '')),
-            'status' => trim((string) ($_GET['status'] ?? '')),
-            'lang' => trim((string) ($_GET['lang'] ?? '')),
+            'q' => Input::query()->str('q'),
+            'status' => Input::query()->str('status'),
+            'lang' => Input::query()->str('lang'),
         ];
-        $result = Subscriber::search($filters, max(1, (int) ($_GET['page'] ?? 1)));
+        $result = Subscriber::search($filters, Input::query()->int('page', 1, 1));
         View::render('admin/subscribers/index', [
             'items' => $result['items'],
             'total' => $result['total'],
@@ -65,8 +67,7 @@ final class SubscriberController
             Flash::error('Не удалось сформировать дайджест. Проверьте журнал ошибок.');
         }
 
-        header('Location: /admin/subscribers');
-        exit;
+        Redirect::to('/admin/subscribers');
     }
 
     /** @param array<string, string> $params */
@@ -77,7 +78,6 @@ final class SubscriberController
 
         Subscriber::delete((int) $params['id']);
         Flash::success('Подписчик удалён.');
-        header('Location: /admin/subscribers');
-        exit;
+        Redirect::to('/admin/subscribers');
     }
 }

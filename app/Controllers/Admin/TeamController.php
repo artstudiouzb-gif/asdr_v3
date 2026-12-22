@@ -8,6 +8,8 @@ use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Flash;
 use App\Core\ImageField;
+use App\Core\Input;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\Language;
 use App\Models\TeamMember;
@@ -53,8 +55,7 @@ final class TeamController
         $id = TeamMember::create($data);
         $this->saveTranslations($id, $translations);
         Flash::success('Сотрудник добавлен.');
-        header('Location: /admin/team');
-        exit;
+        Redirect::to('/admin/team');
     }
 
     /** @param array<string, string> $params */
@@ -108,8 +109,7 @@ final class TeamController
         TeamMember::update($id, $data);
         $this->saveTranslations($id, $translations);
         Flash::success('Данные сотрудника обновлены.');
-        header('Location: /admin/team');
-        exit;
+        Redirect::to('/admin/team');
     }
 
     /** @param array<string, string> $params */
@@ -120,8 +120,7 @@ final class TeamController
 
         TeamMember::delete((int) $params['id']);
         Flash::success('Сотрудник удалён.');
-        header('Location: /admin/team');
-        exit;
+        Redirect::to('/admin/team');
     }
 
     /**
@@ -129,14 +128,14 @@ final class TeamController
      */
     private function collectInput(?int $id, ?array $existing = null): array
     {
-        $name = trim((string) ($_POST['name'] ?? ''));
-        $position = trim((string) ($_POST['position'] ?? ''));
-        $department = trim((string) ($_POST['department'] ?? ''));
-        $unit = trim((string) ($_POST['unit'] ?? ''));
-        $email = trim((string) ($_POST['email'] ?? ''));
-        $phone = trim((string) ($_POST['phone'] ?? ''));
-        $status = ($_POST['status'] ?? 'published') === 'draft' ? 'draft' : 'published';
-        $sortOrder = (int) ($_POST['sort_order'] ?? 0);
+        $name = Input::post()->str('name');
+        $position = Input::post()->str('position');
+        $department = Input::post()->str('department');
+        $unit = Input::post()->str('unit');
+        $email = Input::post()->str('email');
+        $phone = Input::post()->str('phone');
+        $status = Input::post()->raw('status', 'published') === 'draft' ? 'draft' : 'published';
+        $sortOrder = Input::post()->int('sort_order');
 
         if ($name === '') {
             return [['name' => $name, 'position' => $position, 'department' => $department], 'Укажите имя сотрудника.'];
@@ -146,7 +145,7 @@ final class TeamController
 
         $socials = [];
         foreach (['facebook', 'instagram', 'telegram', 'linkedin', 'whatsapp'] as $network) {
-            $value = trim((string) ($_POST['social_' . $network] ?? ''));
+            $value = Input::post()->str('social_' . $network);
             if ($value !== '') {
                 $socials[$network] = $value;
             }
@@ -177,7 +176,7 @@ final class TeamController
     private function collectTranslations(): array
     {
         $defaultCode = Language::defaultCode();
-        $input = (array) ($_POST['translations'] ?? []);
+        $input = Input::post()->array('translations');
         $out = [];
         foreach (Language::active() as $lang) {
             $code = (string) $lang['code'];

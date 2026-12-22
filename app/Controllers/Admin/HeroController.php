@@ -11,7 +11,9 @@ use App\Core\Flash;
 use App\Core\Hero\HeroPresets;
 use App\Core\Hero\HeroSettings;
 use App\Core\Hero\HeroSlideData;
+use App\Core\Input;
 use App\Core\Locale;
+use App\Core\Redirect;
 use App\Core\View;
 use App\Models\Hero;
 use App\Models\HeroSlide;
@@ -43,16 +45,14 @@ final class HeroController
         Auth::requireLogin();
         Csrf::verifyRequest();
 
-        $id = Hero::create((string) ($_POST['name'] ?? ''));
+        $id = Hero::create(Input::post()->raw('name'));
         if ($id === null) {
             Flash::error('Укажите название обложки.');
-            header('Location: /admin/heroes');
-            exit;
+            Redirect::to('/admin/heroes');
         }
 
         Flash::success('Обложка создана — добавьте слайды.');
-        header('Location: /admin/heroes/' . $id . '/edit');
-        exit;
+        Redirect::to('/admin/heroes/' . $id . '/edit');
     }
 
     /** @param array<string, string> $params */
@@ -93,27 +93,25 @@ final class HeroController
             return;
         }
 
-        $name = trim((string) ($_POST['name'] ?? ''));
+        $name = Input::post()->str('name');
         if ($name === '') {
             Flash::error('Название обложки не может быть пустым.');
-            header('Location: /admin/heroes/' . $id . '/edit');
-            exit;
+            Redirect::to('/admin/heroes/' . $id . '/edit');
         }
 
         Hero::update(
             $id,
             $name,
-            (string) ($_POST['status'] ?? 'draft'),
-            (string) ($_POST['published_from'] ?? ''),
-            (string) ($_POST['published_to'] ?? ''),
-            (int) ($_POST['priority'] ?? 0),
-            HeroSettings::normalize($_POST),
+            Input::post()->raw('status', 'draft'),
+            Input::post()->raw('published_from'),
+            Input::post()->raw('published_to'),
+            Input::post()->int('priority'),
+            HeroSettings::normalize(Input::post()->all()),
             (string) ($hero['preset'] ?? '')
         );
 
         Flash::success('Обложка сохранена.');
-        header('Location: /admin/heroes/' . $id . '/edit');
-        exit;
+        Redirect::to('/admin/heroes/' . $id . '/edit');
     }
 
     /**
@@ -135,17 +133,15 @@ final class HeroController
             return;
         }
 
-        $preset = (string) ($_POST['preset'] ?? '');
+        $preset = Input::post()->raw('preset');
         if (!HeroPresets::has($preset)) {
             Flash::error('Неизвестный пресет.');
-            header('Location: /admin/heroes/' . $id . '/edit');
-            exit;
+            Redirect::to('/admin/heroes/' . $id . '/edit');
         }
 
         Hero::saveSettings($id, HeroPresets::apply($preset, Hero::settings($hero)), $preset);
         Flash::success('Пресет применён — настройки можно править дальше вручную.');
-        header('Location: /admin/heroes/' . $id . '/edit');
-        exit;
+        Redirect::to('/admin/heroes/' . $id . '/edit');
     }
 
     /** @param array<string, string> $params */
@@ -162,8 +158,7 @@ final class HeroController
         }
 
         Flash::success('Обложка скопирована. Копия сохранена черновиком.');
-        header('Location: /admin/heroes/' . $newId . '/edit');
-        exit;
+        Redirect::to('/admin/heroes/' . $newId . '/edit');
     }
 
     /** @param array<string, string> $params */
@@ -176,8 +171,7 @@ final class HeroController
         Hero::delete($id);
 
         Flash::success('Обложка удалена. Блоки, где она стояла, больше её не показывают.');
-        header('Location: /admin/heroes');
-        exit;
+        Redirect::to('/admin/heroes');
     }
 
     // --- Слайды ----------------------------------------------------------
@@ -198,12 +192,10 @@ final class HeroController
         $slideId = HeroSlide::create($heroId, HeroSlideData::defaults());
         if ($slideId === null) {
             Flash::error('Больше ' . HeroSlide::MAX_SLIDES . ' слайдов в одной обложке не бывает.');
-            header('Location: /admin/heroes/' . $heroId . '/edit');
-            exit;
+            Redirect::to('/admin/heroes/' . $heroId . '/edit');
         }
 
-        header('Location: /admin/heroes/' . $heroId . '/slides/' . $slideId . '/edit');
-        exit;
+        Redirect::to('/admin/heroes/' . $heroId . '/slides/' . $slideId . '/edit');
     }
 
     /** @param array<string, string> $params */
@@ -271,12 +263,11 @@ final class HeroController
         }
 
         $slideId = (int) $slide['id'];
-        HeroSlide::update($slideId, HeroSlideData::normalize($_POST, Locale::current()));
+        HeroSlide::update($slideId, HeroSlideData::normalize(Input::post()->all(), Locale::current()));
         $this->saveTranslations($slideId);
 
         Flash::success('Слайд сохранён.');
-        header('Location: /admin/heroes/' . (int) $hero['id'] . '/slides/' . $slideId . '/edit');
-        exit;
+        Redirect::to('/admin/heroes/' . (int) $hero['id'] . '/slides/' . $slideId . '/edit');
     }
 
     /** @param array<string, string> $params */
@@ -297,8 +288,7 @@ final class HeroController
         } else {
             Flash::success('Слайд скопирован.');
         }
-        header('Location: /admin/heroes/' . (int) $hero['id'] . '/edit');
-        exit;
+        Redirect::to('/admin/heroes/' . (int) $hero['id'] . '/edit');
     }
 
     /** @param array<string, string> $params */
@@ -315,8 +305,7 @@ final class HeroController
         }
 
         HeroSlide::toggle((int) $slide['id']);
-        header('Location: /admin/heroes/' . (int) $hero['id'] . '/edit');
-        exit;
+        Redirect::to('/admin/heroes/' . (int) $hero['id'] . '/edit');
     }
 
     /** @param array<string, string> $params */
@@ -334,8 +323,7 @@ final class HeroController
 
         HeroSlide::delete((int) $slide['id']);
         Flash::success('Слайд удалён.');
-        header('Location: /admin/heroes/' . (int) $hero['id'] . '/edit');
-        exit;
+        Redirect::to('/admin/heroes/' . (int) $hero['id'] . '/edit');
     }
 
     /**
@@ -355,7 +343,7 @@ final class HeroController
             exit;
         }
 
-        $order = array_values(array_map('intval', (array) ($_POST['order'] ?? [])));
+        $order = array_values(array_map('intval', Input::post()->array('order')));
         HeroSlide::reorder($heroId, $order);
         echo json_encode(['ok' => true]);
         exit;
@@ -386,7 +374,7 @@ final class HeroController
     private function saveTranslations(int $slideId): void
     {
         $defaultCode = Language::defaultCode();
-        $input = (array) ($_POST['translations'] ?? []);
+        $input = Input::post()->array('translations');
         foreach (Language::active() as $language) {
             $code = (string) $language['code'];
             if ($code === $defaultCode) {
