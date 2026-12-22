@@ -673,14 +673,11 @@ $shellBodyClass = trim(
 <?= \App\Core\SeoHelper::resourceHintsHtml() ?>
 <?= \App\Core\SeoHelper::faviconsHtml($appUrl) ?>
 <?php
-$pageTitleText = trim((string) ($metaTitle ?? ''));
-if ($pageTitleText === '') {
-    $fullTitle = $siteName;
-} elseif ($siteName !== '' && !str_contains(mb_strtolower($pageTitleText), mb_strtolower($siteName))) {
-    $fullTitle = $pageTitleText . ' — ' . $siteName;
-} else {
-    $fullTitle = $pageTitleText;
-}
+$fullTitle = \App\Core\SeoHelper::pageTitle(
+    (string) ($metaTitle ?? ''),
+    $siteName,
+    Setting::getLocalized('site_short_name', $currentLang)
+);
 ?>
 <title><?= htmlspecialchars($fullTitle, ENT_QUOTES) ?></title>
 <?= \App\Core\Icon::browserConfigHtml() ?>

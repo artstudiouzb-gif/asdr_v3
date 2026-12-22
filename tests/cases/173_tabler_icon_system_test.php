@@ -74,7 +74,15 @@ test('Свои иконки агентства доступны в пикере 
     $source = (string) file_get_contents(APP_ROOT . '/scripts/icons/agency.svg');
     preg_match_all('~<symbol id="tabler-(agency-[a-z-]+)"~', $source, $m);
     assert_true(count($m[1]) >= 15, 'набор не пуст');
-    assert_same(count($m[1]), substr_count($source, 'viewBox="2 2 44 44" fill="none" stroke="currentColor" stroke-width="2"'), 'поле и толщина линии у всех одни');
+    foreach (['/^agency-mini-/' => 'viewBox="2 2 44 44" fill="none" stroke="currentColor" stroke-width="2"', '/^agency-(?!mini-)/' => 'viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="3"'] as $kind => $frame) {
+        assert_same(count(preg_grep($kind, $m[1]) ?: []), substr_count($source, $frame), 'поле и толщина линии у набора одни: ' . $kind);
+    }
+    preg_match_all('~<mask id="([^"]+)"~', $source, $masks);
+    preg_match_all('~url\(#([^)]+)\)~', $source, $used);
+    assert_same($masks[1], array_values(array_unique($masks[1])), 'имена масок не повторяются');
+    sort($masks[1]);
+    sort($used[1]);
+    assert_same($masks[1], $used[1], 'каждая маска используется, и каждая ссылка ведёт на маску');
     $catalog = json_decode((string) file_get_contents(APP_ROOT . '/public' . Icon::CATALOG_PATH), true);
     assert_same($m[1], array_slice($catalog['icons'], 0, count($m[1])), 'в пикере свои иконки первые');
 

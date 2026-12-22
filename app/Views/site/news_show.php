@@ -20,7 +20,11 @@ $nextNews = $nextNews ?? null;
 $lang = Locale::current();
 
 $metaTitle = $news['meta_title'] ?: $news['title'];
-$metaDescription = $news['meta_description'] ?: ($news['excerpt'] ?? '');
+// Своё поле → анонс → первый абзац: без анонса новость уходила в поиск пустой.
+$metaDescription = \App\Core\SeoHelper::describe(
+    [$news['meta_description'] ?? '', $news['excerpt'] ?? ''],
+    (string) ($news['content'] ?? '')
+);
 $leadHtml = NewsLead::html($news['lead_html'] ?? null, $news['excerpt'] ?? null);
 $ogType = 'article';
 // Даты уходят в article:published_time / article:modified_time. Переменные
@@ -830,7 +834,8 @@ $hasSidebar = $sidebar !== null && trim((string) ($sidebar['html'] ?? '')) !== '
     </div>
     <div class="reader-mode-container">
         <article class="reader-mode-content">
-            <h1 class="reader-mode__headline"><?= htmlspecialchars((string) $news['title'], ENT_QUOTES) ?></h1>
+            <?php // Копия заголовка для режима чтения: вторым h1 на странице не бывает. ?>
+            <div class="reader-mode__headline" role="heading" aria-level="2"><?= htmlspecialchars((string) $news['title'], ENT_QUOTES) ?></div>
             <div class="reader-mode__submeta">
                 <?php if ($dateLong !== ''): ?><span><?= htmlspecialchars($dateLong, ENT_QUOTES) ?></span> • <?php endif; ?>
                 <span><?= $readMin ?> <?= htmlspecialchars(t('мин чтения'), ENT_QUOTES) ?></span>

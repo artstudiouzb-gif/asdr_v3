@@ -14,11 +14,11 @@
       "/assets/css/public-editorial-pages.css",
       "/assets/css/public-home.css"
     ],
-    "sourceSha256": "d56330167641f3b96f71fe544bd17d77968df55ea4c4c1fd35ad19a74e067b6b",
-    "sha256": "aa63a0c99a099d1ea437890e1a00f5da36b4deeeae6e4bd0649729fe780ec146",
-    "raw": 405774,
-    "gzip": 68559,
-    "brotli": 53234
+    "sourceSha256": "0ad105ff1a6afeecb65fe76345a4a4e5e34b4c174e789e8e4237c4970dd03a9a",
+    "sha256": "0d3997faeb73eb2cf815be4e5174eb50f6f1a30aac6c73443abd0d14568cab18",
+    "raw": 406000,
+    "gzip": 68595,
+    "brotli": 53243
   },
   "js": {
     "path": "/assets/js/public.min.js",
@@ -44,11 +44,11 @@
     },
     "/assets/css/blocks/cards-layouts.css": {
       "path": "/assets/css/blocks/cards-layouts.min.css",
-      "sourceSha256": "74a3c8ca08de747e67f0cea297cf0688cc0946e68e490c5e6f0b8b1884cd98dd",
-      "sha256": "2e7fe0860f88ba44def2e8d48a55145222b608482a46408b570ab6ff4ea200eb",
-      "raw": 10090,
-      "gzip": 2281,
-      "brotli": 1978
+      "sourceSha256": "a56a2f102a76ddf9d98876c7d5faf1befc640ad274d75fe8e4a1bb1f9ecd1043",
+      "sha256": "36bdf2473e526ccdb36cffe7a6bc85a34af338461cfab0a9078e7b4a7dea8ec7",
+      "raw": 10105,
+      "gzip": 2286,
+      "brotli": 1989
     },
     "/assets/css/blocks/catalog.css": {
       "path": "/assets/css/blocks/catalog.min.css",

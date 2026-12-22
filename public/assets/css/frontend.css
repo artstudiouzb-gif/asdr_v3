@@ -3130,9 +3130,13 @@ body.has-admin-bar.has-transparent-header .site-topbar {
 
 /* Свои иконки агентства (scripts/icons/agency.svg): линия и акцент. */
 /* Толщина линии — в пикселях, а не в долях рисунка: иначе у крупной иконки
-   линии грубые, у мелкой — волосяные, и рядом они кажутся из разных наборов. */
+   линии грубые, у мелкой — волосяные, и рядом они кажутся из разных наборов.
+   У детальных (--art) линия привязана к рисунку: зазоры посчитаны под неё. */
 .icon-line { stroke: var(--icon-line, currentColor); stroke-width: var(--icon-stroke, 2px); vector-effect: non-scaling-stroke; }
+.icon-line--art { stroke-width: var(--icon-art, 3); vector-effect: none; }
+.icon-line-fill { fill: var(--icon-line, currentColor); }
 .icon-accent { fill: var(--icon-accent, currentColor); }
+.icon-accent-line { stroke: var(--icon-accent, currentColor); }
 /* На подложке, которая при наведении заливается цветом, иконка одноцветная. */
 .feature-card__icon { --icon-line: var(--gov-title); --icon-accent: var(--gov-teal); }
 .block-cards:not(.block-cards--icons-no-bg) .feature-card:hover .feature-card__icon,
