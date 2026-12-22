@@ -7,6 +7,7 @@ use App\Core\CollageComposition;
 use App\Core\CollageEnsemble;
 use App\Core\CollageLayout;
 use App\Core\Icon;
+use App\Core\OwnIcons;
 use App\Core\Media;
 use App\Core\TitleMarkup;
 use App\Core\UrlGuard;
@@ -148,7 +149,7 @@ $renderItem = static function (int $index, array $item, string $extraClass = '')
             <?php endif; ?>
         <?php elseif ($type === 'stat'): ?>
             <?php if (!empty($item['icon_svg'])): ?>
-                <span class="collage__stat-icon" aria-hidden="true"><?= Icon::render((string) $item['icon_svg'], 32) ?></span>
+                <span class="collage__stat-icon" aria-hidden="true"><?= OwnIcons::render($item['icon_svg'], 32) ?></span>
             <?php endif; ?>
             <?php if (($item['prefix'] ?? '') !== ''): ?>
                 <span class="collage__stat-prefix"><?= htmlspecialchars((string) $item['prefix'], ENT_QUOTES) ?></span>

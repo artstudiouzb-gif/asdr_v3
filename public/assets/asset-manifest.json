@@ -14,11 +14,11 @@
       "/assets/css/public-editorial-pages.css",
       "/assets/css/public-home.css"
     ],
-    "sourceSha256": "90cbfd0c16395b4cfb1fb099382d319b443c19362700e5418645b9a90147a0aa",
-    "sha256": "bfd8a0e5d8545e47be258c887eb98a5eafdc5acc420bbedf2660cd51d7b1e490",
-    "raw": 405882,
-    "gzip": 68580,
-    "brotli": 53230
+    "sourceSha256": "71a6377304106345f668c633ca1a3565e0b272b92356379f4d5f88270395f1d0",
+    "sha256": "96081b8ffdf01f8f41e6831d34f0f091e9ca46d97a98e2f24948262c2b74b56d",
+    "raw": 405470,
+    "gzip": 68590,
+    "brotli": 53226
   },
   "js": {
     "path": "/assets/js/public.min.js",
@@ -44,11 +44,11 @@
     },
     "/assets/css/blocks/cards-layouts.css": {
       "path": "/assets/css/blocks/cards-layouts.min.css",
-      "sourceSha256": "a56a2f102a76ddf9d98876c7d5faf1befc640ad274d75fe8e4a1bb1f9ecd1043",
-      "sha256": "36bdf2473e526ccdb36cffe7a6bc85a34af338461cfab0a9078e7b4a7dea8ec7",
-      "raw": 10105,
-      "gzip": 2286,
-      "brotli": 1989
+      "sourceSha256": "babdaad4ef440f80bbd215b8978619a19919c597bb50a13350fb7ff08bea88ec",
+      "sha256": "c1ca9847ec3279fe3a52f35ea1d4598616c0c2b15db3a89999cd24bfbb094700",
+      "raw": 10632,
+      "gzip": 2386,
+      "brotli": 2068
     },
     "/assets/css/blocks/catalog.css": {
       "path": "/assets/css/blocks/catalog.min.css",
@@ -76,11 +76,11 @@
     },
     "/assets/css/blocks/counters.css": {
       "path": "/assets/css/blocks/counters.min.css",
-      "sourceSha256": "d2e69be5b2c7907ba6260d7016d36f8894d38cacf3cad729a901234f50a01c0d",
-      "sha256": "bc355a2802cbe263902d121d5bf165409b5e67e1df3f763d0f5196d32fa9c1be",
-      "raw": 30556,
-      "gzip": 5062,
-      "brotli": 4519
+      "sourceSha256": "c12fc00a0a88240565bf0633d1ba426ac1b5f7a920a8444354a53b21668ae75e",
+      "sha256": "9fa8f12067b79f613085232ebb044111b5a96ab525244e6098c4a4d403832d26",
+      "raw": 30733,
+      "gzip": 5094,
+      "brotli": 4554
     },
     "/assets/css/blocks/divider.css": {
       "path": "/assets/css/blocks/divider.min.css",

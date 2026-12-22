@@ -30,7 +30,7 @@ test('Карточки: четыре раскладки выводят кажд�
         assert_contains('<h3 class="cards-' . $variant . '__title">Экспертная сеть</h3>', $html, $variant);
         assert_contains('<p class="cards-' . $variant . '__text">Контроль исполнения</p>', $html, $variant);
         assert_contains('href="/goals"', $html, $variant);
-        assert_contains('tabler-target', $html, $variant);
+        assert_contains('tabler-agency-mini-target', $html, $variant);
         assert_not_contains('javascript:', $html, 'ссылка проверяется на выводе: ' . $variant);
         assert_contains('<div class="cards-' . $variant . '__item">', $html, 'пункт без ссылки — не ссылка: ' . $variant);
         assert_not_contains(' style="', $html, $variant);

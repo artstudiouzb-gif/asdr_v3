@@ -67,7 +67,7 @@ test('Counters: размер, фон, положение и выравниван
     assert_contains('block-counters--text-align-center', $rendered['html']);
 
     $css = theme_css();
-    assert_contains('width: var(--counter-icon-size, 28px);', $css);
+    assert_contains('var(--counter-icon-size, 28px)', $css);
     // Наведение — только у показателя-ссылки: у обычного подсветка иконки
     // обещала переход, которого нет.
     assert_contains('.block-counters--icons-no-bg .counter--link:hover .counter__icon', $css);

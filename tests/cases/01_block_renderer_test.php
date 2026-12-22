@@ -123,7 +123,7 @@ test('BlockRenderer: cards_grid применяет размер и отключ�
     assert_not_contains('.feature-card__icon svg{width:38px', $result['css']);
 
     $theme = theme_css();
-    assert_contains('var(--feature-card-icon-size, 22px) !important', $theme);
+    assert_contains('var(--feature-card-icon-size, 22px)) !important', $theme);
     assert_contains('.block-cards--icons-no-bg .feature-card:hover .feature-card__icon', $theme);
     assert_contains('.block-cards--icon-pos-right .feature-card--has-icon .feature-card__icon', $theme);
     assert_contains('.block-cards--text-align-center .feature-card__content', $theme);

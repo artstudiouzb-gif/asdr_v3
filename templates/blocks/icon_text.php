@@ -1,6 +1,6 @@
 <?php
 
-use App\Core\Icon;
+use App\Core\OwnIcons;
 
 /**
  * «Иконка и текст»: карточки с иконкой и парами «подпись → значение».
@@ -86,7 +86,7 @@ if ($labelGap > 0) {
                     <?php // Плитка печатается всегда: пункт без иконки прижимал текст к
                           // левому краю карточки, и в ряду появлялась ступенька 64px. ?>
                     <?php if ($icon !== ''): ?>
-                        <span class="icon-text__icon" aria-hidden="true"><?= Icon::render($icon, 26) ?></span>
+                        <span class="icon-text__icon" aria-hidden="true"><?= OwnIcons::render($icon, 26) ?></span>
                     <?php else: ?>
                         <span class="icon-text__icon icon-text__icon--empty" aria-hidden="true"></span>
                     <?php endif; ?>

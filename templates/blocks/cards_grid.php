@@ -1,6 +1,6 @@
 <?php
 
-use App\Core\Icon;
+use App\Core\OwnIcons;
 use App\Core\Media;
 use App\Core\MediaPosition;
 
@@ -124,7 +124,7 @@ if ($variant === 'icon' && $visualStyle === 'new') {
     $templateCss .= $scope . ' .block-cards--style-new .feature-card::before{display:none;}';
     $templateCss .= $scope . ' .block-cards--style-new .feature-card:hover{background:var(--card-bg,transparent);border-top-color:var(--gov-teal);box-shadow:none;transform:none;}';
     $templateCss .= $scope . ' .block-cards--style-new .feature-card__top{align-items:flex-start;margin-bottom:clamp(22px,2.3vw,34px);}';
-    $templateCss .= $scope . ' .block-cards--style-new .feature-card__icon{width:' . $iconSize . 'px;height:' . $iconSize . 'px;border:0;border-radius:0;background:transparent;color:var(--gov-teal);justify-content:flex-start;}';
+    $templateCss .= $scope . ' .block-cards--style-new .feature-card__icon{width:auto;height:auto;border:0;border-radius:0;background:transparent;color:var(--gov-teal);justify-content:flex-start;}';
     $templateCss .= $scope . ' .block-cards--style-new .feature-card__num{color:var(--gov-teal-text);font-size:var(--font-size-meta,var(--step--3));font-weight:700;letter-spacing:var(--meta-letter-spacing,.12em);}';
     $templateCss .= $scope . ' .block-cards--style-new .feature-card__title{color:var(--cards-text,var(--gov-title));font-size:var(--font-size-h3,var(--step-2));line-height:1.25;margin-bottom:10px;}';
     $templateCss .= $scope . ' .block-cards--style-new .feature-card__text{color:var(--cards-text,var(--gov-ink));max-width:34ch;}';
@@ -227,7 +227,7 @@ if ($variant === 'icon' && $visualStyle === 'new') {
             <div class="featband">
                 <?php foreach ($items as $item): ?>
                     <div class="featband__item">
-                        <?php if (!empty($item['icon_svg'])): ?><span class="featband__icon" aria-hidden="true"><?= Icon::render((string) $item['icon_svg'], 28) ?></span><?php endif; ?>
+                        <?php if (!empty($item['icon_svg'])): ?><span class="featband__icon" aria-hidden="true"><?= OwnIcons::render($item['icon_svg'], 28) ?></span><?php endif; ?>
                         <span class="featband__name"><?= htmlspecialchars((string) ($item['title'] ?? ''), ENT_QUOTES) ?></span>
                         <?php if (!empty($item['text'])): ?><span class="featband__text"><?= htmlspecialchars((string) $item['text'], ENT_QUOTES) ?></span><?php endif; ?>
                     </div>
@@ -254,7 +254,7 @@ if ($variant === 'icon' && $visualStyle === 'new') {
                     <?php else: ?>
                     <span class="cat-tile<?= $index === 0 ? ' is-active' : '' ?>"<?= $explicitSlider ? ' data-carousel-item' : '' ?>>
                     <?php endif; ?>
-                        <?php if (!empty($item['icon_svg'])): ?><span class="cat-tile__icon" aria-hidden="true"><?= Icon::render($item['icon_svg'], 28) ?></span><?php endif; ?>
+                        <?php if (!empty($item['icon_svg'])): ?><span class="cat-tile__icon" aria-hidden="true"><?= OwnIcons::render($item['icon_svg'], 28) ?></span><?php endif; ?>
                         <span class="cat-tile__label"><?= htmlspecialchars((string) ($item['title'] ?? ''), ENT_QUOTES) ?></span>
                     <?php if ($url !== ''): ?></a><?php else: ?></span><?php endif; ?>
                 <?php endforeach; ?>
@@ -312,7 +312,7 @@ if ($variant === 'icon' && $visualStyle === 'new') {
                               // карточка ниже, и в ряд их влезает больше. ?>
                         <div class="feature-card__top">
                             <?php if ($hasIcon): ?>
-                                <span class="feature-card__icon" aria-hidden="true"><?= Icon::render($item['icon_svg'], $iconSize) ?></span>
+                                <span class="feature-card__icon" aria-hidden="true"><?= OwnIcons::render($item['icon_svg'], $iconSize) ?></span>
                             <?php else: ?>
                                 <span class="feature-card__spacer"></span>
                             <?php endif; ?>
