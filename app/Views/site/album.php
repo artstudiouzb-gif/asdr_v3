@@ -7,7 +7,10 @@ use App\Core\Locale;
 /** @var string|null $newsUrl */
 
 $metaTitle = (string) $album['title'];
-$metaDescription = mb_substr(trim((string) ($album['description'] ?? '')), 0, 160);
+$metaDescription = \App\Core\SeoHelper::describe([
+    $album['description'] ?? '',
+    t('Фотоальбом') . ' «' . $metaTitle . '». ' . t('Фото:') . ' ' . count($images),
+]);
 require __DIR__ . '/_header.php';
 
 $crumbs = [

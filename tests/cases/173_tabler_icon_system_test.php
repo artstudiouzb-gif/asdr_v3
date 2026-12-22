@@ -69,3 +69,30 @@ test('UI-шаблоны не содержат собственную геоме�
     assert_not_contains('"icon_svg": "<svg', $demoUz);
     assert_contains('"icon_svg": "building"', $demoUz);
 });
+
+test('Свои иконки агентства доступны в пикере и выводятся с геометрией и акцентом', function (): void {
+    $source = (string) file_get_contents(APP_ROOT . '/scripts/icons/agency.svg');
+    preg_match_all('~<symbol id="tabler-(agency-[a-z-]+)"~', $source, $m);
+    assert_true(count($m[1]) >= 15, 'набор не пуст');
+    foreach (['/^agency-mini-/' => 'viewBox="2 2 44 44" fill="none" stroke="currentColor" stroke-width="2"', '/^agency-(?!mini-)/' => 'viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="3"'] as $kind => $frame) {
+        assert_same(count(preg_grep($kind, $m[1]) ?: []), substr_count($source, $frame), 'поле и толщина линии у набора одни: ' . $kind);
+    }
+    preg_match_all('~<mask id="([^"]+)"~', $source, $masks);
+    preg_match_all('~url\(#([^)]+)\)~', $source, $used);
+    assert_same($masks[1], array_values(array_unique($masks[1])), 'имена масок не повторяются');
+    sort($masks[1]);
+    sort($used[1]);
+    assert_same($masks[1], $used[1], 'каждая маска используется, и каждая ссылка ведёт на маску');
+    $catalog = json_decode((string) file_get_contents(APP_ROOT . '/public' . Icon::CATALOG_PATH), true);
+    assert_same($m[1], array_slice($catalog['icons'], 0, count($m[1])), 'в пикере свои иконки первые');
+
+    foreach ($m[1] as $name) {
+        assert_same($name, Icon::cleanName($name));
+        $page = Icon::injectSprite('<html><body>' . Icon::render($name, 44) . '</body></html>');
+        assert_contains('icon-agency', $page, $name);
+        assert_contains('<symbol id="tabler-' . $name . '"', $page, $name);
+        assert_contains('class="icon-accent"', $page, $name);
+    }
+    assert_not_contains('icon-agency', Icon::render('home', 44));
+    assert_contains('tabler-icons.json?v=', Icon::browserConfigHtml(), 'каталог не залипает в кэше браузера');
+});

@@ -26,6 +26,7 @@
 /scripts/admin-style-snapshot.mjs export-ignore
 /scripts/public-style-snapshot.mjs export-ignore
 /scripts/lib/ export-ignore
+/scripts/icons/ export-ignore
 
 # Локальные инструкции и отчёты разработки
 /.gitattributes export-ignore

@@ -172,7 +172,9 @@ final class Icon
         $strokeWidth = max(1.0, min(3.0, $strokeWidth));
         $stroke = rtrim(rtrim(number_format($strokeWidth, 2, '.', ''), '0'), '.');
         $class = trim($class);
-        $classes = trim('icon icon-tabler ' . $class);
+        // Свои двухцветные иконки: цвет линий и акцента задаёт место вывода
+        // (--icon-line, --icon-accent), без них иконка одноцветная.
+        $classes = trim('icon icon-tabler ' . (str_starts_with($resolved, 'agency-') ? 'icon-agency ' : '') . $class);
         // Ссылка на символ внутри документа: нужные <symbol> встраивает
         // Icon::injectSprite(), поэтому спрайт целиком страница не грузит.
         $href = '#tabler-' . $resolved;
@@ -189,9 +191,18 @@ final class Icon
     public static function browserConfigHtml(): string
     {
         return '<meta name="asdr-icon-sprite" content="'
-            . htmlspecialchars(self::SPRITE_PATH, ENT_QUOTES) . '">'
+            . htmlspecialchars(self::versioned(self::SPRITE_PATH), ENT_QUOTES) . '">'
             . '<meta name="asdr-icon-catalog" content="'
-            . htmlspecialchars(self::CATALOG_PATH, ENT_QUOTES) . '">';
+            . htmlspecialchars(self::versioned(self::CATALOG_PATH), ENT_QUOTES) . '">';
+    }
+
+    /**
+     * Отпечаток без префикса CDN: `<use>` с чужого домена браузер не рисует, а
+     * без отпечатка пикер сутки показывал бы прежний набор из кэша.
+     */
+    private static function versioned(string $path): string
+    {
+        return $path . '?v=' . (int) @filemtime(dirname(__DIR__, 2) . '/public' . $path);
     }
 
     /**

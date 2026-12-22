@@ -262,6 +262,12 @@ body.design-surface-interactive .block-counters--panel-auto,
     object-fit: contain;
 }
 .block-counters--icons-no-bg .counter__icon { background: transparent; }
+/* Свои иконки агентства двухцветные; на цветной плашке и при своём цвете
+   текста — одноцветные, иначе акцент пропал бы на фоне. */
+.counter__icon { --icon-line: var(--counters-fg); --icon-accent: var(--gov-teal); }
+.block-counters--custom-text .counter__icon,
+.counter--link:hover .counter__icon,
+.block-counters--bento .counter:is(:nth-child(1), :nth-child(2)) .counter__icon { --icon-line: currentColor; --icon-accent: currentColor; }
 /* На своей заливке редактора акцент темы у иконки теряется (на navy —
    тёмный знак на тёмном): иконка берёт цвет текста блока. */
 .block-counters--custom-text .counter__icon { color: var(--counters-fg); background: color-mix(in srgb, var(--counters-fg) 12%, transparent); }

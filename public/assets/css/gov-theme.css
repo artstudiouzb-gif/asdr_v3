@@ -1857,6 +1857,7 @@ body.reader-mode-active { overflow: hidden; }
     font-size: calc(1.125rem * var(--reader-scale, 1));
 }
 .reader-mode__headline {
+    font-family: var(--font-heading, var(--font-family));
     font-size: calc(clamp(var(--step-5), 3.5vw, var(--step-8)) * var(--reader-scale, 1)); font-weight: 800; line-height: 1.25;
     margin: 0 0 16px; letter-spacing: -0.02em;
 }

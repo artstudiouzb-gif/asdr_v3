@@ -9,7 +9,7 @@ use App\Models\Project;
 /** @var string $blockCss */
 $content = $content ?? '';
 $metaTitle = (string) $project['title'];
-$metaDescription = mb_substr(strip_tags((string) ($project['description'] ?? '')), 0, 200);
+$metaDescription = \App\Core\SeoHelper::describe([$project['description'] ?? ''], $content);
 $ogImage = trim((string) ($project['cover_image'] ?? ''));
 // Scoped CSS блоков проекта уходит в <head> тем же путём, что и у страницы.
 $extraHeadCss = $blockCss ?? '';
@@ -48,6 +48,10 @@ if (!empty($project['hide_crumbs']) && !$firstIsHero) {
 // Скрытый паспорт оставляет h1 визуально скрытым: без него у страницы
 // проекта не было бы главного заголовка ни для диктора, ни для поиска.
 $hideProjectHead = !$firstOwnsHeading && !empty($project['hide_title']);
+// Обложка ниже первого блока сама несёт h1: видимый паспорт его понижает,
+// скрытый — уступает ему.
+$content = PageHero::singleHeading($content, !$firstOwnsHeading && !$hideProjectHead);
+$contentHasHeading = str_contains($content, '<h1');
 echo $crumbsHtml;
 
 $cover = trim((string) ($project['cover_image'] ?? ''));
@@ -57,7 +61,8 @@ $others = array_values(array_filter(
 ));
 ?>
 <article class="projdetail<?= $firstIsHero ? ' projdetail--hero' : '' ?>">
-    <?php if ($hideProjectHead): ?>
+    <?php if ($hideProjectHead && $contentHasHeading): ?>
+    <?php elseif ($hideProjectHead): ?>
         <h1 class="visually-hidden"><?= htmlspecialchars((string) $project['title'], ENT_QUOTES) ?></h1>
     <?php elseif (!$firstOwnsHeading): ?>
         <div class="projdetail-head<?= $cover === '' ? ' projdetail-head--no-media' : '' ?>">

@@ -189,6 +189,60 @@ final class SeoHelper
     }
 
     /**
+     * Описание страницы: первое заполненное поле, а без него — текст записи.
+     *
+     * @param list<mixed> $fields значения по старшинству, разметка снимается
+     */
+    public static function describe(array $fields, string $html = '', int $limit = 200): string
+    {
+        foreach ($fields as $field) {
+            $text = is_scalar($field) ? self::plain((string) $field) : '';
+            if ($text !== '') {
+                return self::clip($text, $limit);
+            }
+        }
+
+        return self::autoDescription($html, $limit);
+    }
+
+    /** Разметка — пробелом: «форму<br>или» не должно склеиться в одно слово. */
+    private static function plain(string $html): string
+    {
+        $text = html_entity_decode((string) preg_replace('/<[^>]+>/', ' ', $html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim((string) preg_replace('/\s+/u', ' ', $text));
+    }
+
+    /** Заголовок длиннее этого поиск обрежет и без названия сайта. */
+    private const TITLE_ALONE = 60;
+
+    /**
+     * <title>: заголовок страницы и название сайта, короткое — если задано.
+     *
+     * Полное ведомственное название занимает под сотню знаков, и в выдаче от
+     * заголовка новости оставалась половина. К длинному заголовку название не
+     * дописывается вовсе: поиск берёт его из разметки WebSite.
+     */
+    public static function pageTitle(string $title, string $siteName, string $shortName = ''): string
+    {
+        $title = trim($title);
+        $suffix = trim($shortName) !== '' ? trim($shortName) : trim($siteName);
+        if ($title === '' || $suffix === '') {
+            return $title !== '' ? $title : $siteName;
+        }
+        // Одно название бывает записано по-разному: старая и новая латиница,
+        // разные апострофы. Дословное сравнение печатало его дважды.
+        $key = static fn (string $text): string => mb_strtolower(SearchQuery::apostrophes(UzLatin::toOld($text)));
+        foreach ([$siteName, $suffix] as $name) {
+            if (trim($name) !== '' && str_contains($key($title), $key(trim($name)))) {
+                return $title;
+            }
+        }
+
+        return mb_strlen($title) > self::TITLE_ALONE ? $title : $title . ' — ' . $suffix;
+    }
+
+    /**
      * Значащие параметры адреса, которые попадают в canonical.
      *
      * Порядок здесь — это и порядок в готовой ссылке: `?page=2&category=x` и

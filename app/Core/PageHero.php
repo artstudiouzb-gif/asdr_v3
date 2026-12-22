@@ -52,6 +52,29 @@ final class PageHero
     }
 
     /**
+     * Оставляет в содержимом один h1 — или ни одного, когда заголовок уже
+     * напечатала шапка. Лишние становятся h2: размер у них задают классы.
+     */
+    public static function singleHeading(string $content, bool $pageHasHeading): string
+    {
+        $seen = $pageHasHeading;
+
+        return (string) preg_replace_callback(
+            '#<h1\b([^>]*)>(.*?)</h1>#si',
+            static function (array $m) use (&$seen): string {
+                if (!$seen) {
+                    $seen = true;
+
+                    return $m[0];
+                }
+
+                return '<h2' . $m[1] . '>' . $m[2] . '</h2>';
+            },
+            $content
+        );
+    }
+
+    /**
      * Первый блок — «Колонки». Их собирают шапкой страницы (текст с фото,
      * заголовок на фоне секции), и тогда отдельная полоса крошек над ними
      * стоит чужой строкой — тот же случай, что у обложки.
