@@ -93,6 +93,9 @@ $eventMeta = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n
 $docs = json_decode((string) ($news['docs'] ?? '[]'), true);
 $docs = is_array($docs) ? $docs : [];
 $videoUrl = trim((string) ($news['video_url'] ?? ''));
+if ($videoUrl !== '' && !\App\Core\UrlGuard::isSafeLink($videoUrl)) {
+    $videoUrl = '';
+}
 $audioUrl = trim((string) ($news['audio_url'] ?? ''));
 if ($audioUrl !== ''
     && (str_starts_with($audioUrl, '//') || !\App\Core\UrlGuard::isSafeMedia($audioUrl))) {

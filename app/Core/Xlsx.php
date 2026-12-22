@@ -30,6 +30,12 @@ final class Xlsx
     /** Предел распакованного листа: XML разбирается целиком в памяти. */
     public const MAX_XML_BYTES = 40 * 1024 * 1024;
 
+    /** Колонок в листе Excel — ровно столько: дальше `XFD` адреса ячеек нет. */
+    private const MAX_COLUMNS = 16384;
+
+    /** Предел ячеек с добивкой пустыми: одна ссылка `XFD1` на ряд — это 16 тысяч. */
+    private const MAX_CELLS = 2_000_000;
+
     /** Excel не хранит в ячейке больше этого числа символов. */
     public const MAX_CELL_CHARS = 32767;
 
@@ -140,11 +146,17 @@ final class Xlsx
 
             $doc = self::parseXml(self::entry($zip, $sheetPath, true));
             $rows = [];
+            $total = 0;
             foreach (self::kids(self::kids($doc, 'sheetData')[0] ?? null, 'row') as $row) {
                 $cells = [];
                 foreach (self::kids($row, 'c') as $cell) {
                     $ref = self::attr($cell, 'r');
                     $index = $ref !== '' ? self::columnIndex($ref) : count($cells);
+                    // Номер колонки приходит из файла: «ZZZZZZ1» без предела
+                    // добивал бы ряд сотнями миллионов пустых ячеек.
+                    if ($index >= self::MAX_COLUMNS || $total + max($index, count($cells)) > self::MAX_CELLS) {
+                        throw new InvalidArgumentException('Таблица слишком велика.');
+                    }
                     $v = (string) (self::kids($cell, 'v')[0] ?? '');
                     $value = match (self::attr($cell, 't')) {
                         's' => $shared[(int) $v] ?? '',
@@ -157,6 +169,7 @@ final class Xlsx
                     $cells[$index] = $value;
                 }
                 $rows[] = array_values($cells);
+                $total += count($cells);
             }
 
             return $rows;
