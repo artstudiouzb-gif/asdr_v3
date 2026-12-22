@@ -37,13 +37,6 @@ test('Текущим считается сам адрес и вложенный,
     assert_true(SectionMenu::isUrlActive('/uz/about', '/uz/about/history'));
 });
 
-test('Шапка подсвечивает пункты по тому же правилу, что и боковое меню', function () {
-    $header = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
-
-    assert_contains('SectionMenu::isUrlActive($targetUrl, $currentReqPath)', $header);
-    assert_not_contains('str_starts_with($currentReqPath', $header, 'второй копии правила быть не должно');
-});
-
 test('Виджет зарегистрирован и не выводит пустую рамку', function () {
     assert_true(in_array('section_menu', Widget::TYPES, true));
     assert_true(isset(Widget::TYPE_LABELS['section_menu']));

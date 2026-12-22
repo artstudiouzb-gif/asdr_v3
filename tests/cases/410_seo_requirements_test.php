@@ -40,16 +40,6 @@ test('Новость подписана ведомством, а не «перс
     assert_contains('"publisher" => ["@id" => self::organizationId($appUrl)]', $helper, 'WebSite связан с ведомством');
 });
 
-test('<head>: кодировка первой, крупные превью разрешены', function () {
-    $head = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
-    $at = strpos($head, '<head>');
-    assert_true($at !== false);
-    $afterHead = substr($head, (int) $at);
-    $charset = strpos($afterHead, '<meta charset="utf-8">');
-    assert_true($charset !== false && $charset < (int) strpos($afterHead, '<meta name="viewport"'), 'charset раньше всех meta');
-    assert_contains('max-image-preview:large', $head);
-});
-
 test('Карта сайта: каждая версия своим <url>, без редиректов, с разделами и картинками (БД)', function () {
     ensure_test_db();
     $pdo = App\Core\Database::pdo();

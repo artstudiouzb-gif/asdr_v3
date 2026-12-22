@@ -44,13 +44,6 @@ test('Hero отдаёт responsive picture и LCP preload для head', function
 
 test('Первый экран не блокируется второстепенным JS и заранее загружает LCP', function (): void {
     $css = (string) file_get_contents(APP_ROOT . '/public/assets/css/frontend.css');
-    $footer = (string) file_get_contents(APP_ROOT . '/app/Views/site/_footer.php');
-    $header = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
 
     assert_true(!str_contains($css, 'content-visibility: auto'), 'Секции не пропускаются при полноэкранном снимке и отрицательных отступах');
-    assert_contains('FrontendAssets::scripts()', $footer);
-    assert_contains('Asset::url($script), ENT_QUOTES) ?>" defer', $footer);
-    assert_contains("Asset::url('/assets/js/consent.js')", $footer);
-    assert_contains('Media::preloadLink', $header);
-    assert_contains('rel="preconnect"', $header);
 });

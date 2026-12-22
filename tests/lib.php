@@ -207,6 +207,20 @@ function render_view(string $relativePath, array $vars = []): string
 }
 
 /**
+ * Шапка публичной страницы целиком: `<head>`, меню, переключатель языков.
+ * Нужна тестовая база (`ensure_test_db()`): настройки, языки и меню — оттуда.
+ *
+ * @param array<string, mixed> $vars
+ */
+function render_site_header(array $vars = []): string
+{
+    return render_view('app/Views/site/_header.php', $vars + [
+        'metaTitle' => 'Проверочная страница',
+        'metaDescription' => 'Описание проверочной страницы',
+    ]);
+}
+
+/**
  * Записи новостей в том виде, в каком их отдаёт модель списку, — для рендера
  * ленты и блоков без базы.
  *

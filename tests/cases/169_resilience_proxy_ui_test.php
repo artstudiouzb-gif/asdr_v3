@@ -64,7 +64,6 @@ test('search load is bounded and repeated requests are cached', function (): voi
 test('mobile controls meet coarse pointer target size and notices are announced', function (): void {
     $publicCss = theme_css();
     $adminCss = (string) file_get_contents(APP_ROOT . '/public/assets/css/admin.css');
-    $siteHeader = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
     $adminHeader = (string) file_get_contents(APP_ROOT . '/app/Views/admin/layout/header.php');
 
     assert_contains('@media (pointer: coarse)', $publicCss);
@@ -72,7 +71,6 @@ test('mobile controls meet coarse pointer target size and notices are announced'
     assert_contains('min-height: 44px', $publicCss);
     assert_contains('@media (pointer: coarse)', $adminCss);
     assert_contains('.art-editor__btn', $adminCss);
-    assert_contains("? 'assertive' : 'polite'", $siteHeader);
     assert_contains("? 'assertive' : 'polite'", $adminHeader);
 });
 

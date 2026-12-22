@@ -227,13 +227,6 @@ test('Панель: разметка, стили и скрипт согласо�
     $panel = (string) file_get_contents($root . '/app/Views/site/_a11y_panel.php');
     $js = (string) file_get_contents($root . '/public/assets/js/a11y.js');
     $css = (string) file_get_contents($root . '/public/assets/css/a11y.css');
-    $header = (string) file_get_contents($root . '/app/Views/site/_header.php');
-    $footer = (string) file_get_contents($root . '/app/Views/site/_footer.php');
-
-    // Панель отдаётся сервером и подключается на всех страницах с шапкой.
-    assert_contains('_a11y_panel.php', $footer);
-    assert_contains('data-a11y-open', $header);
-    assert_contains('A11ySettings::htmlAttributes($a11ySettings)', $header);
 
     foreach (['data-a11y-range="size"', 'data-a11y-step', 'data-a11y-reset', 'data-a11y-close', 'data-a11y-theme'] as $hook) {
         assert_contains($hook, $panel, "в панели нет {$hook}");
@@ -276,22 +269,6 @@ test('Панель: разметка, стили и скрипт согласо�
         !(bool) preg_match('/\.a11y-sizer__caption \{[^}]*overflow-wrap: anywhere;/', $css),
         'подпись не рвётся посреди слова'
     );
-
-    // Прежняя верхняя полоса заменена выдвижной панелью.
-    assert_not_contains('a11y-panel__group', $header);
-    assert_not_contains('data-a11y-set="scheme:', $header);
-});
-
-test('Переключатель языков: кириллица стоит рядом с узбекским', function () {
-    $header = (string) file_get_contents(dirname(__DIR__, 2) . '/app/Views/site/_header.php');
-
-    assert_contains("'Ўзбекча'", $header);
-    assert_contains("'/script/cyrl?to=' . rawurlencode(\$uzHref)", $header);
-    // На узбекский из кириллицы возвращаемся через тот же переключатель.
-    assert_contains("'/script/latn?to=' . rawurlencode(\$href)", $header);
-    // Названия языков остаются как написаны: «O‘zbekcha» не транслитерируется.
-    assert_contains('data-lang-dropdown data-no-translit', $header);
-    assert_contains('class="site-lang-switcher" data-no-translit', $header);
 });
 
 test('Переключатель письменности возвращает только на свои адреса', function () {

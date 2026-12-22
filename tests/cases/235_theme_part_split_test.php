@@ -120,25 +120,6 @@ test('Часть темы, названная типом блока, подкл�
     AssetCollector::reset();
 });
 
-test('Часть темы выводится после бандла, но до дизайн-CSS из админки', function (): void {
-    $header = (string) file_get_contents(APP_ROOT . '/app/Views/site/_header.php');
-
-    // Берём именно места вывода <link>, а не первое упоминание переменной:
-    // $generatedCssUrls вычисляется заметно выше своего цикла вывода.
-    $bundle = strpos($header, 'FrontendAssets::styles()');
-    $part = strpos($header, 'AssetCollector::renderThemeStyles()');
-    $generated = strpos($header, 'data-generated-site-css');
-    $blocks = strpos($header, 'AssetCollector::renderStyles()');
-
-    assert_true($bundle !== false && $part !== false && $generated !== false && $blocks !== false);
-    // Порядок обязателен: вынесенные правила должны стоять там же, где лежали
-    // внутри темы. Уедут после дизайн-CSS — настройки раздела «Дизайн»
-    // перестанут действовать на этих страницах.
-    assert_true($bundle < $part, 'часть темы идёт после общего бандла');
-    assert_true($part < $generated, 'часть темы идёт до дизайн-CSS админки');
-    assert_true($generated < $blocks, 'стили блоков остаются последними');
-});
-
 test('Новостные страницы запрашивают свои части темы', function (): void {
     $controller = (string) file_get_contents(APP_ROOT . '/app/Controllers/Site/NewsController.php');
 

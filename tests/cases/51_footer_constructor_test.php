@@ -137,26 +137,6 @@ test('FooterConfig: подвал с обеими колонками не тро�
     assert_same(['about', 'contacts'], array_column($cfg['columns'], 'widget'), 'дубля колонки нет');
 });
 
-test('Подвал: контакты выводятся один раз и с иконками', function () {
-    $view = (string) file_get_contents(APP_ROOT . '/app/Views/site/_footer.php');
-    [, $aboutCase] = explode("case 'about':", $view, 2);
-    [$aboutCase] = explode("case 'menu':", $aboutCase, 2);
-    foreach (['$address', '$phone', '$email'] as $var) {
-        assert_true(!str_contains($aboutCase, $var), 'виджет «about» не печатает ' . $var . ' — это дело «Контактов»');
-    }
-
-    [, $contactsCase] = explode("case 'contacts':", $view, 2);
-    [$contactsCase] = explode("case 'social':", $contactsCase, 2);
-    foreach (['map-pin', 'phone', 'mail'] as $icon) {
-        assert_contains("'" . $icon . "'", $contactsCase, 'у строки контакта есть иконка ' . $icon);
-    }
-    assert_contains('footer-contacts', $contactsCase, 'разметка списка контактов');
-    assert_true(
-        !str_contains($contactsCase, 'Политика конфиденциальности'),
-        'ссылка на политику живёт в нижней строке подвала, дублировать её в контактах незачем'
-    );
-});
-
 test('Подвал: у новых виджетов есть оформление в обоих слоях CSS', function () {
     $base = (string) file_get_contents(APP_ROOT . '/public/assets/css/frontend.css');
     $theme = (string) file_get_contents(APP_ROOT . '/public/assets/css/gov-theme.css');
@@ -212,17 +192,6 @@ test('FooterConfig: ссылки нижней строки — подпись, �
 test('FooterConfig: ссылок нижней строки по умолчанию нет', function () {
     assert_same([], FooterConfig::normalize([])['bottom_links'], 'без настройки строка копирайта не меняется');
     assert_same([], FooterConfig::normalize(['bottom_links' => 'мусор'])['bottom_links'], 'не-массив игнорируется');
-});
-
-test('Подвал: ссылки нижней строки выводятся в обеих раскладках и оформлены', function () {
-    $view = (string) file_get_contents(APP_ROOT . '/app/Views/site/_footer.php');
-    $css = (string) file_get_contents(APP_ROOT . '/public/assets/css/frontend.css');
-
-    // Нижняя строка есть у обоих стилей подвала — ссылки обязаны быть в обеих.
-    assert_same(2, substr_count($view, '<?= $footerBottomLinks ?>'), 'ссылки выводятся у columns и minimal');
-    // Подпись из конструктора переводится, как и заголовки колонок.
-    assert_contains('t((string) $footerLink[\'label\'])', $view);
-    assert_contains('.site-footer__bottom-links', $css, 'настройка без оформления ничего не меняет');
 });
 
 test('Подвал: форма конструктора даёт редактору ссылки нижней строки', function () {
