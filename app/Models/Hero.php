@@ -140,7 +140,7 @@ final class Hero
             ':s' => json_encode(HeroSettings::defaults(), JSON_UNESCAPED_UNICODE),
         ]);
         // id читаем до сброса кэша: bustPageCache() ходит в settings и обнуляет
-        // last insert id на холодном кэше (см. CLAUDE.md, «Грабли»).
+        // last insert id на холодном кэше (см. docs/notes/content.md).
         $id = (int) Database::pdo()->lastInsertId();
         self::bustCache();
 
