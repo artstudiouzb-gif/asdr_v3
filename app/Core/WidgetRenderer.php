@@ -81,8 +81,9 @@ final class WidgetRenderer
      * выполнит, и баннер молча ничего не делает.
      *
      * @return array{position:string, html:string}|null
+     * @param list<string> $skipTypes типы, которые страница уже показывает сама
      */
-    public static function sidebarFor(?string $layout, string $lang): ?array
+    public static function sidebarFor(?string $layout, string $lang, array $skipTypes = []): ?array
     {
         $position = match ($layout) {
             'left_sidebar' => 'left',
@@ -95,8 +96,21 @@ final class WidgetRenderer
 
         return [
             'position' => $position,
-            'html' => SecurityHeaders::injectTrustedScriptNonce(Widget::renderSidebar($position, $lang)),
+            'html' => SecurityHeaders::injectTrustedScriptNonce(Widget::renderSidebar($position, $lang, $skipTypes)),
         ];
+    }
+
+    /**
+     * Колонка страницы новости — одна на сайт и предпросмотр в админке.
+     * «Последние новости» пропускаются: внизу страницы уже стоят «Похожие»
+     * и соседние, и список сбоку повторял бы те же материалы.
+     *
+     * @param array<string, mixed> $news
+     * @return array{position:string, html:string}|null
+     */
+    public static function newsSidebar(array $news, string $lang): ?array
+    {
+        return self::sidebarFor((string) ($news['sidebar_layout'] ?? 'right_sidebar'), $lang, ['latest_news']);
     }
 
     /**

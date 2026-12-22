@@ -229,7 +229,19 @@ final class NewsController
         Locale::setAlternatePaths(\App\Core\TranslationGroupHelper::publishedPaths('news', (int) $news['id'], 'news/'));
         $adjacent = News::adjacent($news, $lang);
 
-        $sidebar = \App\Core\WidgetRenderer::sidebarFor($news['sidebar_layout'] ?? 'right_sidebar', $lang);
+        // Соседние новости показаны карточками внизу страницы, поэтому в
+        // «Похожих» их нет, а виджет «Последние новости» здесь не выводится:
+        // иначе одна и та же новость стояла на странице до трёх раз.
+        $adjacentIds = array_map(
+            static fn (?array $row): int => (int) ($row['id'] ?? 0),
+            [$adjacent['prev'], $adjacent['next']]
+        );
+        $related = array_slice(array_values(array_filter(
+            News::related((int) $news['id'], 6, $lang),
+            static fn (array $row): bool => !in_array((int) $row['id'], $adjacentIds, true)
+        )), 0, 4);
+
+        $sidebar = \App\Core\WidgetRenderer::newsSidebar($news, $lang);
         $gallery = NewsImage::forNews((int) $news['id']);
 
         // Все фото новости публикуем в Open Graph массивом: обложка первой,
@@ -264,7 +276,7 @@ final class NewsController
         View::render('site/news_show', [
             'news' => $news,
             'gallery' => $gallery,
-            'related' => News::related((int) $news['id'], 4, $lang),
+            'related' => $related,
             'prevNews' => $adjacent['prev'],
             'nextNews' => $adjacent['next'],
             'sidebar' => $sidebar,

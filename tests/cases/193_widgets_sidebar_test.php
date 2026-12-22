@@ -83,7 +83,7 @@ test('Новость: колонка виджетов берётся из нас
     // Сайт и предпросмотр в админке показывают одну и ту же колонку.
     foreach (['app/Controllers/Site/NewsController.php', 'app/Controllers/Admin/NewsController.php'] as $file) {
         $src = (string) file_get_contents(dirname(__DIR__, 2) . '/' . $file);
-        assert_contains("WidgetRenderer::sidebarFor(\$news['sidebar_layout'] ?? 'right_sidebar', \$lang)", $src, $file);
+        assert_contains('WidgetRenderer::newsSidebar($news, $lang)', $src, $file);
     }
 
     foreach (['app/Controllers/Site/PageController.php', 'app/Controllers/Admin/PageController.php'] as $file) {

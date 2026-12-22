@@ -37,11 +37,11 @@ async function mountNews(page) {
             </div>
             <div class="newsdetail-body">
                 <div class="newsdetail-article">
-                    <div class="newsdetail-share newsdetail-share--article-top">
-                        <button type="button" class="newsdetail-share__btn" data-copy-link="https://example.test/news" aria-label="Скопировать ссылку">Ссылка</button>
-                    </div>
                     <div class="news-audio-player"><span class="news-audio-player__icon">A</span><audio controls></audio></div>
                     <div class="newsdetail-article__content rich-content"><p>Текст новости</p><figure><img src="${pixel}" width="1200" height="675" alt="Фото в тексте"><figcaption>Подпись</figcaption></figure></div>
+                    <div class="newsdetail-share newsdetail-share--article-bottom">
+                        <button type="button" class="newsdetail-share__btn" data-copy-link="https://example.test/news" aria-label="Скопировать ссылку">Ссылка</button>
+                    </div>
                 </div>
                 <aside class="newsdetail-side newsdetail-side--right">
                     <section class="newsdetail-card">Карточка</section>

@@ -844,8 +844,10 @@ button.newsdetail-gallery__thumb:hover {
 .newsdetail:not(.newsdetail--premium) .newsdetail-gallery__caption .media-caption__credit {
     color: var(--gov-muted);
 }
+/* Кадр ниже прежних 16:9: при них первый абзац уходил за край экрана ноутбука.
+   Снимок целиком открывает лайтбокс; на телефоне кадр и так невысок — там 16:9. */
 .newsdetail:not(.newsdetail--premium) .newsdetail-gallery__main {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 21 / 9;
     border-radius: var(--radius);
     box-shadow: var(--card-shadow);
 }
@@ -1030,25 +1032,31 @@ button.newsdetail-gallery__thumb:hover {
     color: var(--gov-teal-text);
 }
 .newsdetail-share--inline .newsdetail-share__home { margin: 0 auto 0 0; }
-.newsdetail-share--article-top {
+/* Мера строки статьи: 108 знаков → около 80. Ограничен каждый кусок колонки
+   (текст, хронология, хештеги, «Поделиться»), а не один текст: иначе текст
+   обрывался бы раньше соседей и читался недоделкой. */
+@media (min-width: 1001px) {
+    .newsdetail:not(.newsdetail--premium) .newsdetail-article > * { max-width: 760px; }
+}
+.newsdetail-share--article-bottom {
     display: flex;
     align-items: center;
     gap: 14px;
-    margin: 0 0 clamp(28px, 3.5vw, 42px);
-    padding: 0 0 18px;
-    border-bottom: 1px solid color-mix(in srgb, var(--gov-border) 78%, transparent);
+    margin: clamp(24px, 3vw, 36px) 0 0;
+    padding: 18px 0 0;
+    border-top: 1px solid color-mix(in srgb, var(--gov-border) 78%, transparent);
 }
-.newsdetail-share--article-top .newsdetail-share__home {
+.newsdetail-share--article-bottom .newsdetail-share__home {
     margin: 0 auto 0 0;
 }
-.newsdetail-share--article-top .newsdetail-share__title {
+.newsdetail-share--article-bottom .newsdetail-share__title {
     margin: 0 2px 0 0;
     color: var(--gov-muted);
     font-family: var(--font-family, 'PT Sans', sans-serif);
     font-size: var(--step--3);
     font-weight: 700;
 }
-.newsdetail-share--article-top .newsdetail-share__btn {
+.newsdetail-share--article-bottom .newsdetail-share__btn {
     width: 40px;
     height: 40px;
 }
@@ -1121,7 +1129,7 @@ button.newsdetail-gallery__thumb:hover {
 
 
 @media (min-width: 1361px) {
-    .newsdetail:not(.newsdetail--premium) .newsdetail-share--article-top .newsdetail-share__home { display: none; }
+    .newsdetail:not(.newsdetail--premium) .newsdetail-share--article-bottom .newsdetail-share__home { display: none; }
 }
 
 
@@ -1177,7 +1185,7 @@ button.newsdetail-gallery__thumb:hover {
         line-height: 1.52;
     }
     .newsdetail:not(.newsdetail--premium) .newsdetail-gallery { gap: 6px; }
-    .newsdetail:not(.newsdetail--premium) .newsdetail-gallery__main { border-radius: var(--radius); }
+    .newsdetail:not(.newsdetail--premium) .newsdetail-gallery__main { aspect-ratio: 16 / 9; border-radius: var(--radius); }
     .newsdetail:not(.newsdetail--premium) .newsdetail-video { border-radius: var(--radius); }
     .newsdetail:not(.newsdetail--premium) .newsdetail-gallery__nav {
         width: 42px;
@@ -1192,17 +1200,17 @@ button.newsdetail-gallery__thumb:hover {
     .newsdetail:not(.newsdetail--premium) .newsdetail-card--summary .newsdetail-card__heading { margin-bottom: 12px; }
     .newsdetail-share--inline { align-items: flex-start; flex-direction: column; }
     .newsdetail-share--inline .newsdetail-share__home { margin: 0 0 4px; }
-    .newsdetail-share--article-top {
+    .newsdetail-share--article-bottom {
         flex-wrap: wrap;
         gap: 10px;
-        padding-bottom: 16px;
+        padding-top: 16px;
     }
-    .newsdetail-share--article-top .newsdetail-share__home {
+    .newsdetail-share--article-bottom .newsdetail-share__home {
         flex: 1 0 calc(100% - 4px);
         width: max-content;
         margin: 0 0 4px;
     }
-    .newsdetail-share--article-top .newsdetail-share__title { margin-right: auto; }
+    .newsdetail-share--article-bottom .newsdetail-share__title { margin-right: auto; }
     .newsdetail-related__grid { grid-template-columns: 1fr; }
 }
 

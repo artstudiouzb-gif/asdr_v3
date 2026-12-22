@@ -81,7 +81,7 @@ $backLabel = $ownerIsProject ? 'Назад к проекту' : 'Назад к �
             <?php // Поля «Текста» объявлены схемой; мимо неё — только то, что
                   // схема не выражает (BlockFieldSchema::EXTRA). Схема печатается
                   // кусками, чтобы эти поля стояли рядом со своими соседями. ?>
-            <?= \App\Core\BlockData\BlockFieldSchema::formHtml('text', $data, ['title', 'variant', 'content']) ?>
+            <?= \App\Core\BlockData\BlockFieldSchema::formHtml('text', $data, ['title', 'variant', 'title_position', 'content']) ?>
             <?php
             $textMediaType = (string) ($data['media_type'] ?? 'none');
             $textMediaType = in_array($textMediaType, ['none', 'image', 'video', 'youtube'], true) ? $textMediaType : 'none';

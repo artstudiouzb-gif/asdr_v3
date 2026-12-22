@@ -109,10 +109,14 @@ final class Widget
         return $ordered;
     }
 
-    public static function renderSidebar(string $sidebar, string $lang): string
+    /** @param list<string> $skipTypes типы, которые страница уже показывает сама */
+    public static function renderSidebar(string $sidebar, string $lang, array $skipTypes = []): string
     {
         $html = '';
         foreach (self::activeForSidebar($sidebar, $lang) as $widget) {
+            if (in_array((string) ($widget['type'] ?? ''), $skipTypes, true)) {
+                continue;
+            }
             $html .= WidgetRenderer::render($widget, $lang);
         }
 

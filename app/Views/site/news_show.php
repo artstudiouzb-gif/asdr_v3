@@ -414,7 +414,6 @@ $hasSidebar = $sidebar !== null && trim((string) ($sidebar['html'] ?? '')) !== '
 
     <div class="newsdetail-body newsdetail-body--no-left">
         <div class="newsdetail-article">
-            <?php $shareBlock(' newsdetail-share--article-top'); ?>
             <?php if ($audioUrl !== ''): ?>
                 <div class="news-audio-player" data-audio-player>
                     <div class="news-audio-player__icon" aria-hidden="true">
@@ -464,6 +463,9 @@ $hasSidebar = $sidebar !== null && trim((string) ($sidebar['html'] ?? '')) !== '
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
+            <?php // Делятся прочитанным, поэтому кнопки стоят после текста: перед
+                  // ним они отодвигали первый абзац за край экрана. ?>
+            <?php $shareBlock(' newsdetail-share--article-bottom'); ?>
         </div>
 
         <?php

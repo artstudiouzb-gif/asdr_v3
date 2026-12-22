@@ -125,7 +125,10 @@ test('News: frontend layout rendering with and without sidebar', function () {
     assert_contains('newsdetail-actionrail', $html, 'На широком экране доступна компактная панель действий');
     assert_contains('newsdetail__eyebrow', $html, 'Категория и метаданные собраны в единую строку над заголовком');
     assert_contains('newsdetail-share__home', $html, 'Возврат на главную остаётся доступен в адаптивном блоке действий');
-    assert_contains('newsdetail-share--article-top', $html, 'Публикация расположена сразу после галереи перед текстом');
+    assert_true(
+        strpos($html, 'newsdetail-share--article-bottom') > strpos($html, 'newsdetail-article__content'),
+        'Кнопки «Поделиться» стоят после текста'
+    );
     assert_contains('newsdetail-gallery__caption', $html, 'Подпись и автор фотографии сохраняются под большим кадром');
     assert_contains('newsdetail-gallery__main', $html, 'Одна главная обложка создаёт полноценную медиазону без дополнительных фото');
     assert_contains('Контакты', $html, 'Виджет правого сайдбара попал в разметку');

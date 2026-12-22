@@ -94,6 +94,7 @@ $currentType = $widget['type'] ?? 'latest_news';
             <div class="form-field form-field--checkbox<?= (!$isEdit || $currentType === 'latest_news') ? '' : ' is-hidden' ?>" data-wtype="latest_news">
                 <input type="checkbox" id="show_thumb" name="show_thumb" value="1" <?= !empty($data['show_thumb']) ? 'checked' : '' ?>>
                 <label for="show_thumb">Отображать миниатюры фотографий к новостям</label>
+                <span class="form-hint">На странице новости виджет не выводится: там внизу уже есть «Похожие новости».</span>
             </div>
         <?php endif; ?>
 
