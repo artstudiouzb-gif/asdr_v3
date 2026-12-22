@@ -2491,13 +2491,6 @@ body.mobile-menu-open .site-drawer__panel { transform: translateX(0); }
 .contact-cards {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--card-gap, 22px);
 }
-.contact-card__icon {
-    display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: var(--radius-sm); margin-bottom: 14px;
-    background: color-mix(in srgb, var(--gov-navy) 10%, transparent);
-    color: var(--gov-navy);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s, color 0.3s;
-}
-.contact-card__icon svg { width: 22px; height: 22px; }
 /* «Только иконки»: ряд ссылок без текста — соцсети и мессенджеры. Плитка не
    меньше 44px — это цель для касания, а не украшение. */
 .contact-icons { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -2514,11 +2507,6 @@ body.mobile-menu-open .site-drawer__panel { transform: translateX(0); }
 a.contact-icons__link:hover, a.contact-icons__link:focus-visible { background-color: var(--gov-teal); color: #fff; }
 .contact-icons__icon { display: inline-grid; place-items: center; }
 .contact-icons__icon svg, .contact-icons__img { width: var(--contact-icon-size, 22px); height: var(--contact-icon-size, 22px); display: block; object-fit: contain; }
-.contact-card:hover .contact-card__icon {
-    transform: scale(1.1);
-    background-color: var(--gov-teal);
-    color: #fff;
-}
 .contact-card__title { 
     font-family: var(--font-heading, inherit); font-weight: 700; font-size: var(--step-1); margin-bottom: 8px; 
     color: var(--gov-navy); 
@@ -3138,7 +3126,10 @@ body.has-admin-bar.has-transparent-header .site-topbar {
 .icon-accent { fill: var(--icon-accent, currentColor); }
 .icon-accent-line { stroke: var(--icon-accent, currentColor); }
 /* На подложке, которая при наведении заливается цветом, иконка одноцветная. */
-.feature-card__icon { --icon-line: var(--gov-title); --icon-accent: var(--gov-teal); }
+/* Рисунок двухтонный и подробнее значка Tabler: мельче 30px он сливается. */
+.icon-agency { --icon-own-min: 30px; }
+.feature-card__icon { --icon-line: var(--gov-title); --icon-accent: var(--gov-teal); --icon-stroke: 1.6px; }
+.contact-card:hover .contact-card__icon,
 .block-cards:not(.block-cards--icons-no-bg) .feature-card:hover .feature-card__icon,
 .block-cards--custom-text .feature-card__icon { --icon-line: currentColor; --icon-accent: currentColor; }
 /* Акцент здесь — «Цвет иконки» самой карточки. В плитке детали мельче 36px

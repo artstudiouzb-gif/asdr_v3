@@ -257,8 +257,8 @@ body.design-surface-interactive .block-counters--panel-auto,
 .counter__icon svg,
 .counter__icon img,
 .counter__icon-img {
-    width: var(--counter-icon-size, 28px);
-    height: var(--counter-icon-size, 28px);
+    width: max(var(--icon-own-min, 0px), var(--counter-icon-size, 28px));
+    height: max(var(--icon-own-min, 0px), var(--counter-icon-size, 28px));
     object-fit: contain;
 }
 .block-counters--icons-no-bg .counter__icon { background: transparent; }
@@ -318,6 +318,9 @@ body.design-surface-interactive .block-counters--panel-auto,
 .block-counters--text-align-right.block-counters--icon-pos-right .counter { justify-content: flex-start; }
 .block-counters--text-align-center .counter__body,
 .block-counters--text-align-right .counter__body { flex: 0 1 auto; }
+/* Иконка сверху — главная ось вертикальна, и «по центру» сдвигало показатель
+   по высоте: у короткой подписи иконка стояла ниже соседних. */
+.block-counters:is(.block-counters--icon-pos-top, .block-counters--icon-pos-center) .counter { justify-content: flex-start; }
 
 /* --- Ряд без дыры ---
    Если показатели не делятся на ряды поровну, хвост растягивается на всю

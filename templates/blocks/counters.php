@@ -3,7 +3,7 @@
 use App\Core\ChartData;
 use App\Core\CounterFormat;
 use App\Core\CounterGoal;
-use App\Core\Icon;
+use App\Core\OwnIcons;
 use App\Core\SectionHead;
 use App\Core\UrlGuard;
 
@@ -144,7 +144,7 @@ $blockClasses = 'block-counters'
                 <?php if ($iconImage !== ''): ?>
                     <span class="counter__icon" aria-hidden="true"><img class="counter__icon-img" src="<?= htmlspecialchars($iconImage, ENT_QUOTES) ?>" alt="" width="<?= $iconSize ?>" height="<?= $iconSize ?>"></span>
                 <?php elseif (!empty($item['icon_svg'])): ?>
-                    <span class="counter__icon" aria-hidden="true"><?= Icon::render((string) $item['icon_svg'], $iconSize) ?></span>
+                    <span class="counter__icon" aria-hidden="true"><?= OwnIcons::render($item['icon_svg'], $iconSize) ?></span>
                 <?php endif; ?>
                 <div class="counter__body">
                     <div class="counter__num">

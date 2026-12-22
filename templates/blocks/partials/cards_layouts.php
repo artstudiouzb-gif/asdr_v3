@@ -10,6 +10,7 @@
  */
 
 use App\Core\Icon;
+use App\Core\OwnIcons;
 
 $layoutClass = 'cards-' . $variant;
 if ($variant === 'lead') {
@@ -26,7 +27,9 @@ $positionClass = $variant === 'lead' && $data['layout_icon_position'] !== 'top'
     ? ' cards-lead--icon-' . $data['layout_icon_position']
     : '';
 $leadImage = $variant === 'lead' ? trim((string) $data['lead_image']) : '';
-$iconPx = ['lead' => 28, 'index' => 26, 'mark' => 150, 'panel' => 28][$variant];
+// Размер нужен и разметке: от него зависит, подробный рисунок или простой.
+$iconPx = (int) $data['layout_icon_size'] ?: ['lead' => 28, 'index' => 26, 'mark' => 150, 'panel' => 28][$variant];
+$leadIconPx = (int) $data['lead_icon_size'] ?: 64;
 $head = \App\Core\SectionHead::render([
     'title' => $title,
     'description' => $description,
@@ -50,7 +53,7 @@ $head = \App\Core\SectionHead::render([
                     ?>
                     <<?= $tag ?> class="<?= $layoutClass ?>__item"<?= $url !== '' ? ' href="' . htmlspecialchars($url, ENT_QUOTES) . '"' : '' ?>>
                         <?php if ($index === 0 && $leadImage !== ''): ?><span class="cards-lead__photo" aria-hidden="true"><?= \App\Core\Media::picture($leadImage, '', null, null, 'cards-lead__photo-img ' . $mediaClasses, true, '(max-width: 1100px) 100vw, 40vw') ?></span><?php endif; ?>
-                        <?php if ($icon !== ''): ?><span class="<?= $layoutClass ?>__icon" aria-hidden="true"><?= Icon::render($icon, $iconPx) ?></span><?php endif; ?>
+                        <?php if ($icon !== ''): ?><span class="<?= $layoutClass ?>__icon" aria-hidden="true"><?= OwnIcons::render($icon, $variant === 'lead' && $index === 0 ? $leadIconPx : $iconPx) ?></span><?php endif; ?>
                         <div class="<?= $layoutClass ?>__body">
                             <h3 class="<?= $variant === 'lead' && $index === 0 ? 'cards-lead__headline' : $layoutClass . '__title' ?>"><?= htmlspecialchars((string) ($item['title'] ?? ''), ENT_QUOTES) ?></h3>
                             <?php if (!empty($item['text'])): ?><p class="<?= $layoutClass ?>__text"><?= htmlspecialchars((string) $item['text'], ENT_QUOTES) ?></p><?php endif; ?>

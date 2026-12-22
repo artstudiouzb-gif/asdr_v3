@@ -1,7 +1,7 @@
     </main>
 </div>
 
-<div class="tabler-picker" data-icon-picker data-own-labels="<?= htmlspecialchars(json_encode(\App\Core\Icon::ownLabels(), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), ENT_QUOTES) ?>" hidden role="dialog" aria-modal="true" aria-labelledby="tabler-picker-title">
+<div class="tabler-picker" data-icon-picker data-own-labels="<?= htmlspecialchars(json_encode(\App\Core\OwnIcons::labels(), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), ENT_QUOTES) ?>" hidden role="dialog" aria-modal="true" aria-labelledby="tabler-picker-title">
     <div class="tabler-picker__dialog">
         <div class="tabler-picker__head">
             <div>
