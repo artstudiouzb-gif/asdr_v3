@@ -1,12 +1,12 @@
     </main>
 </div>
 
-<div class="tabler-picker" data-icon-picker hidden role="dialog" aria-modal="true" aria-labelledby="tabler-picker-title">
+<div class="tabler-picker" data-icon-picker data-own-labels="<?= htmlspecialchars(json_encode(\App\Core\Icon::ownLabels(), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), ENT_QUOTES) ?>" hidden role="dialog" aria-modal="true" aria-labelledby="tabler-picker-title">
     <div class="tabler-picker__dialog">
         <div class="tabler-picker__head">
             <div>
-                <strong id="tabler-picker-title">Tabler Icons</strong>
-                <span>Локальный каталог — без CDN</span>
+                <strong id="tabler-picker-title">Выбор иконки</strong>
+                <span>Сначала иконки агентства, ниже — общий набор Tabler</span>
             </div>
             <button type="button" class="btn btn--secondary" data-icon-picker-close aria-label="Закрыть">
                 <?= \App\Core\Icon::render('x', 18) ?>
@@ -14,7 +14,7 @@
         </div>
         <div class="tabler-picker__search">
             <?= \App\Core\Icon::render('search', 18) ?>
-            <input type="search" data-icon-picker-search placeholder="Поиск: home, user, chart…" autocomplete="off">
+            <input type="search" data-icon-picker-search placeholder="Поиск: документ, регион, home, chart…" autocomplete="off">
         </div>
         <div class="tabler-picker__results" data-icon-picker-results aria-live="polite">
             <div class="tabler-picker__status">Каталог загружается…</div>

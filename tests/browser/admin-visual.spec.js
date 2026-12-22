@@ -479,6 +479,18 @@ test.describe('@visual админка', () => {
         });
     }
 
+    test('окно выбора иконки открывается целиком, свои иконки первые', async () => {
+        await page.goto('/admin/content-types', { waitUntil: 'networkidle' });
+        // У поля уже есть иконка: её имя не должно сужать каталог.
+        await page.locator('[data-icon-input]:visible').first().fill('home');
+        await page.locator('[data-icon-picker-open]:visible').first().click();
+        const items = page.locator('.tabler-picker__item');
+        await expect(items.first()).toHaveAttribute('data-icon-picker-value', /^agency-/);
+        await page.locator('[data-icon-picker-search]').fill('геопортал');
+        await expect(items).toHaveCount(1);
+        await page.keyboard.press('Escape');
+    });
+
     test(MEDIA_MODAL.name, async ({}, testInfo) => {
         await page.goto(MEDIA_MODAL.url, { waitUntil: 'networkidle' });
         await freezeTransitions(page);

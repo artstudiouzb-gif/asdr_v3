@@ -6761,10 +6761,18 @@ body.auth-page {
 .tabler-picker__results {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+    grid-auto-rows: max-content;
     align-content: start;
     gap: 8px;
     padding: 16px 18px;
     overflow: auto;
+}
+.tabler-picker__group {
+    grid-column: 1 / -1;
+    margin: 4px 0 0;
+    color: var(--admin-muted, #64748b);
+    font-size: var(--admin-fs-sm);
+    font-weight: var(--admin-fw-semibold);
 }
 .tabler-picker__item {
     display: grid;
@@ -6792,6 +6800,8 @@ body.auth-page {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+.tabler-picker__item--own { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+.tabler-picker__item--own span { max-width: 100%; white-space: normal; }
 .tabler-picker__status {
     grid-column: 1 / -1;
     padding: 40px 16px;
