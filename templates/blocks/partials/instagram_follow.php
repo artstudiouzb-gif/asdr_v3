@@ -13,4 +13,4 @@ if ($igFollowText === '' || $igFollowUrl === '') {
     return;
 }
 ?>
-<a class="ig-feed__follow btn-fill" href="<?= htmlspecialchars($igFollowUrl, ENT_QUOTES) ?>" target="_blank" rel="noopener noreferrer"><?= \App\Core\Icon::render('brand-instagram', 20) ?><span><?= htmlspecialchars($igFollowText, ENT_QUOTES) ?></span><span class="visually-hidden"> — <?= htmlspecialchars(t('откроется в Instagram'), ENT_QUOTES) ?></span></a>
+<a class="ig-feed__follow btn-fill" href="<?= htmlspecialchars($igFollowUrl, ENT_QUOTES) ?>" target="_blank" rel="noopener noreferrer"><?= \App\Core\Icon::solid('brand-instagram', 20) ?><span><?= htmlspecialchars($igFollowText, ENT_QUOTES) ?></span><span class="visually-hidden"> — <?= htmlspecialchars(t('откроется в Instagram'), ENT_QUOTES) ?></span></a>

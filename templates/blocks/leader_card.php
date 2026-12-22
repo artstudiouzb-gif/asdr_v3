@@ -146,7 +146,7 @@ $renderPanel = static function (string $key) use ($facts, $bio, $duties, $esc): 
                 <?php foreach ($socials as $social): ?>
                     <li>
                         <a class="leader-card__social" href="<?= $esc($social['url']) ?>" target="_blank" rel="noopener noreferrer">
-                            <span aria-hidden="true"><?= Icon::render($social['icon'], 18) ?></span>
+                            <span aria-hidden="true"><?= Icon::solid($social['icon'], 18) ?></span>
                             <span class="visually-hidden"><?= $esc($social['label']) ?></span>
                         </a>
                     </li>

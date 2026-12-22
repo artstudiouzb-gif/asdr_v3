@@ -3484,10 +3484,7 @@ h6, .h6 { font-size: var(--font-size-h6, var(--step-0)); }
 .relnews-card--hero .news-category,
 .relnews-card--wide .news-category { border-color: color-mix(in srgb, var(--newshero-fg, #fff) 50%, transparent); }
 .relnews-card--hero:hover .relnews-card__title,
-.relnews-card--wide:hover .relnews-card__title { color: var(--newshero-fg, #fff); }/* Дата с иконкой: значок и число — одна строка, а не два соседних элемента. */
-
-.relnews-card__date { display: inline-flex; align-items: center; gap: 6px; }
-.relnews-card__date .ui-icon { flex: none; opacity: .75; }
+.relnews-card--wide:hover .relnews-card__title { color: var(--newshero-fg, #fff); }
 
 /* Крупная карточка ленты занимает две ячейки сетки и показывает анонс. Ровно
    две, а не всю строку: цикл ленты — «обложка + две компактные», ряд из

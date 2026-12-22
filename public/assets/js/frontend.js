@@ -2391,7 +2391,7 @@
         popover.hidden = true;
         popover.innerHTML =
             '<button type="button" class="quote-share-btn" data-action="tg">' +
-                asdrIcon('brand-telegram', 14) + ' Telegram' +
+                asdrIcon('brand-telegram-filled', 14) + ' Telegram' +
             '</button>' +
             '<button type="button" class="quote-share-btn" data-action="copy">' +
                 asdrIcon('copy', 14) + ' ' + label('copy', 'Копировать') +
