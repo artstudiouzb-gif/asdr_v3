@@ -44,11 +44,11 @@
     },
     "/assets/css/blocks/cards-layouts.css": {
       "path": "/assets/css/blocks/cards-layouts.min.css",
-      "sourceSha256": "fe167025e8548a9ef347a9a1cb3d4afc451f0b1e245f6475a003136ab23af027",
-      "sha256": "60de4a61976fc19307306153b7bc4f6165ad4898d6efdfb5e704ca1ac46006d3",
-      "raw": 9239,
-      "gzip": 2075,
-      "brotli": 1788
+      "sourceSha256": "9c0ddb1fa02b9ae5bd6735fcfbdcb4031323ba07d55913f646e4392bc20454fc",
+      "sha256": "17b9040a1060bae01b656e9268e293bcd1ba00f0bc69449f3492cd1b5f94cbc0",
+      "raw": 9947,
+      "gzip": 2244,
+      "brotli": 1947
     },
     "/assets/css/blocks/catalog.css": {
       "path": "/assets/css/blocks/catalog.min.css",

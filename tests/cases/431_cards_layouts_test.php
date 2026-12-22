@@ -26,7 +26,8 @@ test('Карточки: четыре раскладки выводят кажд�
         $r = cards_layout_render($variant, $items);
         $html = $r['html'];
         assert_contains('class="cards-' . $variant . '"', $html, $variant);
-        assert_contains('<h3 class="cards-' . $variant . '__title">Мониторинг целей</h3>', $html, $variant);
+        assert_contains('<h3 class="cards-' . $variant . ($variant === 'lead' ? '__headline' : '__title') . '">Мониторинг целей</h3>', $html, $variant);
+        assert_contains('<h3 class="cards-' . $variant . '__title">Экспертная сеть</h3>', $html, $variant);
         assert_contains('<p class="cards-' . $variant . '__text">Контроль исполнения</p>', $html, $variant);
         assert_contains('href="/goals"', $html, $variant);
         assert_contains('tabler-target', $html, $variant);
@@ -38,6 +39,30 @@ test('Карточки: четыре раскладки выводят кажд�
     assert_contains('cards-panel-box', cards_layout_render('panel', $items)['html'], 'шапка панели внутри тёмной подложки');
     assert_contains('cards-index__go', cards_layout_render('index', $items)['html'], 'у строки-ссылки есть стрелка');
     assert_contains('--cards-emblem:url(', cards_layout_render('lead', $items)['css'], 'эмблема — абсолютным адресом');
+});
+
+test('Карточки: общий размер H3 из «Дизайна» не уравнивает заголовок ведущей карточки', function (): void {
+    \App\Models\Setting::overrideInMemory('design_fs_h3', '24px');
+    $css = \App\Core\Design\Typography::typographyCss();
+    assert_same(1, preg_match('~:root body h3\\[class\\]:not\\(([^)]*)\\)~', $css, $m), 'правило H3 выведено');
+    foreach (['headline', 'title'] as $part) {
+        assert_contains('.cards-lead__' . $part, $m[1] ?? '', $part);
+    }
+});
+
+test('Ведущая карточка: своё фото на фоне выводится только у первой и только по настройке', function (): void {
+    $items = [['icon_svg' => 'target', 'title' => 'Первая'], ['icon_svg' => 'users', 'title' => 'Вторая']];
+    $html = static fn (array $data): string => BlockRenderer::render(['id' => 431, 'type' => 'cards_grid', 'custom_css' => null, 'data' => json_encode(
+        $data + ['items' => $items],
+        JSON_THROW_ON_ERROR
+    )])['html'];
+    $photo = '/uploads/public/lead.jpg';
+    assert_not_contains('cards-lead__photo', $html(['variant' => 'lead']));
+    $with = $html(['variant' => 'lead', 'lead_image' => $photo]);
+    assert_same(1, substr_count($with, 'class="cards-lead__photo"'));
+    assert_contains('lead.jpg', $with);
+    assert_true(strpos($with, 'cards-lead__photo') < strpos($with, 'Первая'));
+    assert_not_contains('lead.jpg', $html(['variant' => 'panel', 'lead_image' => $photo]));
 });
 
 test('Карточки: у раскладок есть рисунок и пояснение в форме, стили подключаются по типу', function (): void {
