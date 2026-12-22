@@ -24,6 +24,13 @@ test('SEO: описание берётся из поля, а без него —
     assert_same('Анонс из поля', SeoHelper::describe(['', '<p>Анонс<br>из&nbsp;поля</p>'], $body));
     assert_contains('Первый содержательный абзац', SeoHelper::describe(['', null], $body));
     assert_same('', SeoHelper::describe([''], ''));
+
+    // Перенесённые новости набраны в <div> или переносами строк, без абзацев.
+    $imported = '<h2>Подзаголовок, который длиннее сорока знаков и всё же не описание</h2><div>12.05</div>'
+        . '<div>Агентство провело встречу с экспертами <b>по вопросам</b> стратегического планирования.</div>';
+    $expected = 'Агентство провело встречу с экспертами по вопросам стратегического планирования.';
+    assert_same($expected, SeoHelper::describe([''], $imported));
+    assert_same($expected, SeoHelper::describe([''], "Коротко<br>\r\n" . strtr($expected, [' по ' => "\n по "])));
 });
 
 test('SEO: на странице один h1, лишние становятся h2', function (): void {

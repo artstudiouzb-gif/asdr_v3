@@ -156,6 +156,9 @@ final class SeoHelper
         return $urls;
     }
 
+    /** Строка короче — подпись или цифра, а не описание. */
+    private const DESCRIPTION_MIN = 40;
+
     /**
      * Описание страницы из её же текста — последний рубеж перед пустым
      * <meta name="description">.
@@ -168,21 +171,25 @@ final class SeoHelper
      */
     public static function autoDescription(string $html, int $limit = 200): string
     {
-        if ($html === '' || !str_contains($html, '<p')) {
-            return "";
-        }
-        if (preg_match_all('#<p\b[^>]*>(.*?)</p>#si', $html, $matches) < 1) {
-            return "";
-        }
-
-        foreach ($matches[1] as $paragraph) {
-            $text = html_entity_decode(strip_tags((string) $paragraph), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-            $text = trim((string) preg_replace('/\s+/u', ' ', $text));
-            if (mb_strlen($text) < 40) {
-                continue;
+        if (preg_match_all('#<p\b[^>]*>(.*?)</p>#si', $html, $matches) > 0) {
+            foreach ($matches[1] as $paragraph) {
+                $text = self::plain((string) $paragraph);
+                if (mb_strlen($text) >= self::DESCRIPTION_MIN) {
+                    return self::clip($text, $limit);
+                }
             }
+        }
 
-            return self::clip($text, $limit);
+        // Новости, перенесённые со старого сайта, набраны в <div> или одними
+        // переносами строк: абзацев в них нет, и описание оставалось пустым.
+        $body = (string) preg_replace('#<(h[1-6]|figcaption|script|style|svg|button|nav|form|table)\b.*?</\1>#si', "<br>", $html);
+        $body = str_replace(["\r", "\n"], ' ', $body);
+        $body = (string) preg_replace('#</?(?:div|p|section|article|ul|ol|li|blockquote|br)\b[^>]*>#i', "\n", $body);
+        foreach (explode("\n", $body) as $line) {
+            $text = self::plain($line);
+            if (mb_strlen($text) >= self::DESCRIPTION_MIN) {
+                return self::clip($text, $limit);
+            }
         }
 
         return "";
