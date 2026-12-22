@@ -345,11 +345,11 @@
         "/assets/js/admin-gallery-dropzone.js",
         "/assets/js/admin-media-loadmore.js"
       ],
-      "sourceSha256": "8945549b5aa2fe31f8719ea785a5b3b2522f8db879bdb04b73c1d019fceb200c",
-      "sha256": "4f55eb79eabd261743ca013077325e6b22137164d4573033d94ec933a0ec43e3",
-      "raw": 135984,
-      "gzip": 36367,
-      "brotli": 30599
+      "sourceSha256": "f34e720517d6fe0ccc328189a9f1425c2abb07dac0a7db9d807b56b6f13642f1",
+      "sha256": "00ab802ea2c518a9eb9c7b98dc4362edb116e120b0f65d98ed1bad4c97e4f6e8",
+      "raw": 136021,
+      "gzip": 36384,
+      "brotli": 30648
     }
   }
 }

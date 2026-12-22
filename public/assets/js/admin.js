@@ -55,6 +55,8 @@
             ? (body.textContent || '').replace(/\s+/g, ' ').trim()
             : plainTextFromLeadMarkup(field ? field.value : '');
     }
+    // Превью выдачи живёт в соседней области видимости ниже по файлу.
+    window.asdrPlainLeadText = plainLeadText;
 
     // --- Единая система выбора цвета во всей админке. ---
     // В HTML остаётся нативный input[type=color] как рабочий fallback без JS.
@@ -3784,7 +3786,7 @@
             var titleVal = titleInput ? (titleInput.value || '').trim() : '';
             var descVal = descInput ? (descInput.value || '').trim() : '';
             if (descInput && descInput.getAttribute('name') === 'lead_html') {
-                descVal = plainLeadText(descInput);
+                descVal = window.asdrPlainLeadText(descInput);
             }
             var imgVal = imageInput ? (imageInput.value || '').trim() : '';
 
