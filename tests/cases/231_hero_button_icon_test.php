@@ -52,5 +52,5 @@ test('Hero: у кнопки без иконки отступы симметри�
     // Базовое правило кнопки — симметричное; узкий левый отступ живёт только
     // в модификаторе, иначе текст без иконки прижимается к краю.
     assert_not_contains('padding: 2px 24px 2px 4px !important;', $css);
-    assert_contains('.block-hero__button--with-icon { padding-left: 4px !important; }', $css);
+    assert_contains('.block-hero__button--with-icon { padding-left: 4px; }', $css);
 });

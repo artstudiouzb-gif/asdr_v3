@@ -24,7 +24,7 @@ test('Ссылки и контурные кнопки — настройки «�
     assert_same('off', $options['button_fill']['default']);
     assert_same(['off', 'accent', 'primary'], array_keys($options['button_fill']['choices']));
 
-    $base = ['catalog_layout' => 'grid', 'sidebar_position' => 'floating', 'card_style' => 'soft', 'detail_layout' => 'plain'];
+    $base = ['catalog_layout' => 'grid', 'sidebar_position' => 'floating', 'card_style' => 'soft'];
     $default = DesignSettings::bodyClasses($base);
     assert_not_contains('design-links-', $default);
     assert_not_contains('design-btnfill', $default);
