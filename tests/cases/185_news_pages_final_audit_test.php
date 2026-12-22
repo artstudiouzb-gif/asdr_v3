@@ -18,7 +18,7 @@ test('Страницы сохраняют выбранный сайдбар и �
     assert_not_contains("PageTranslation::upsert(\$pageId, \$activeLang", $controller);
 
     $siteController = (string) file_get_contents(APP_ROOT . '/app/Controllers/Site/PageController.php');
-    assert_contains("\$slug !== \$canonicalSlug", $siteController);
+    assert_contains("!Slug::same(\$slug, \$canonicalSlug)", $siteController);
     assert_contains("Locale::url(\$canonicalSlug, \$lang)", $siteController);
 });
 
