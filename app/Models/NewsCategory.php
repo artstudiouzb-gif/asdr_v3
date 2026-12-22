@@ -178,7 +178,7 @@ final class NewsCategory
             ':o' => $sortOrder,
         ]);
         // id читаем до сброса кэша: bustPageCache() ходит в settings и обнуляет
-        // last insert id на холодном кэше (см. CLAUDE.md, «Грабли»).
+        // last insert id на холодном кэше (см. docs/notes/content.md).
         $id = (int) Database::pdo()->lastInsertId();
         self::bustCache();
 
