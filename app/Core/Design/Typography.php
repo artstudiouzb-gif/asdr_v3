@@ -179,7 +179,7 @@ final class Typography
             }
         }
 
-        return $classes === [] ? '' : ':not(' . implode(',', array_keys($classes)) . ')';
+        return ':not(' . implode(',', array_keys($classes)) . ')';
     }
 
     /** CSS-правила для заданных размеров по элементам ('' — ничего не задано). */
