@@ -17,11 +17,13 @@ final class Search
         }
         $pdo = Database::pdo();
         $results = [];
+        // Имя закрытого файла — тоже данные: вложения обращений граждан зовутся
+        // «Паспорт Иванов.pdf», а раздел файлов их редактору не показывает.
         $sources = [
             ['label' => 'Страница', 'table' => 'pages', 'expr' => "CONCAT_WS(' ', title, slug)", 'title' => 'title', 'where' => "deleted_at IS NULL AND entity_type = 'page'", 'url' => '/admin/pages/%d/edit'],
             ['label' => 'Новость', 'table' => 'news', 'expr' => "CONCAT_WS(' ', title, slug)", 'title' => 'title', 'where' => 'deleted_at IS NULL', 'url' => '/admin/news/%d/edit'],
             ['label' => 'Проект', 'table' => 'pages', 'expr' => "CONCAT_WS(' ', title, slug)", 'title' => 'title', 'where' => "deleted_at IS NULL AND entity_type = 'project'", 'url' => '/admin/projects/%d/edit'],
-            ['label' => 'Файл', 'table' => 'files', 'expr' => 'original_name', 'title' => 'original_name', 'where' => '1=1', 'url' => '/admin/files'],
+            ['label' => 'Файл', 'table' => 'files', 'expr' => 'original_name', 'title' => 'original_name', 'where' => RbacGuard::can('manage_protected_files') ? '1=1' : "access_type = 'public'", 'url' => '/admin/files'],
         ];
 
         foreach ($sources as $source) {

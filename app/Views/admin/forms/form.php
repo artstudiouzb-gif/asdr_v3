@@ -40,9 +40,13 @@ $fields = $form['fields'] ?? [];
             <input type="text" id="slug" name="slug" value="<?= htmlspecialchars($form['slug'] ?? '', ENT_QUOTES) ?>" placeholder="оставьте пустым для автогенерации">
         </div>
 
+        <?php $canNotify = \App\Core\RbacGuard::can('manage_submissions'); ?>
         <div class="form-field">
             <label for="notify_email">Email для уведомлений о новых заявках</label>
-            <input type="email" id="notify_email" name="notify_email" value="<?= htmlspecialchars($form['notify_email'] ?? '', ENT_QUOTES) ?>">
+            <input type="email" id="notify_email" name="notify_email" value="<?= htmlspecialchars($form['notify_email'] ?? '', ENT_QUOTES) ?>"<?= $canNotify ? '' : ' disabled' ?>>
+            <?php if (!$canNotify): ?>
+                <small>В письме приходит вся заявка, поэтому адрес меняет только супер-администратор.</small>
+            <?php endif; ?>
         </div>
 
         <div class="form-field">

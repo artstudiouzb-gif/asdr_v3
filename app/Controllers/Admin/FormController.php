@@ -7,7 +7,9 @@ namespace App\Controllers\Admin;
 use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Flash;
+use App\Core\Input;
 use App\Core\RbacGuard;
+use App\Core\Redirect;
 use App\Core\Slug;
 use App\Core\View;
 use App\Models\FormDef;
@@ -56,8 +58,7 @@ final class FormController
 
         FormDef::create($data);
         Flash::success('Форма создана.');
-        header('Location: /admin/forms');
-        exit;
+        Redirect::to('/admin/forms');
     }
 
     /** @param array<string, string> $params */
@@ -107,8 +108,7 @@ final class FormController
         FormDef::update($id, $data);
         $this->saveTranslations($id, $data['fields']);
         Flash::success('Форма обновлена.');
-        header('Location: /admin/forms');
-        exit;
+        Redirect::to('/admin/forms');
     }
 
     /** @param array<string, string> $params */
@@ -120,8 +120,7 @@ final class FormController
 
         FormDef::delete((int) $params['id']);
         Flash::success('Форма удалена.');
-        header('Location: /admin/forms');
-        exit;
+        Redirect::to('/admin/forms');
     }
 
     /** @param array<string, string> $params */
@@ -188,8 +187,7 @@ final class FormController
             Flash::success('Заявка удалена.');
         }
         $query = $this->cleanSubmissionQuery($_POST['return_query'] ?? '');
-        header('Location: /admin/forms/submissions' . ($query !== '' ? '?' . $query : ''));
-        exit;
+        Redirect::to('/admin/forms/submissions' . ($query !== '' ? '?' . $query : ''));
     }
 
     private function renderSubmissions(?int $fixedFormId): void
@@ -311,11 +309,19 @@ final class FormController
     {
         $name = trim((string) ($_POST['name'] ?? ''));
         $slugInput = trim((string) ($_POST['slug'] ?? ''));
-        $notifyEmail = trim((string) ($_POST['notify_email'] ?? ''));
+        // Письмо несёт заявку целиком, поэтому адрес получателя меняет только
+        // тот, кому открыт журнал заявок: иначе редактор подставлял свою почту
+        // и получал персональные данные в обход запрета на журнал.
+        $notifyEmail = RbacGuard::can('manage_submissions')
+            ? Input::post()->str('notify_email', '', 190)
+            : (string) ($existing['notify_email'] ?? '');
         $successMessage = trim((string) ($_POST['success_message'] ?? ''));
 
         if ($name === '') {
             return [['name' => $name], 'Укажите название формы.'];
+        }
+        if ($notifyEmail !== '' && $notifyEmail !== (string) ($existing['notify_email'] ?? '') && filter_var($notifyEmail, FILTER_VALIDATE_EMAIL) === false) {
+            return [['name' => $name], 'Email для уведомлений указан с ошибкой.'];
         }
 
         $fields = [];

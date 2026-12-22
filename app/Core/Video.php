@@ -41,7 +41,9 @@ final class Video
 
     public static function isYoutube(?string $url): bool
     {
-        return self::youtubeId($url) !== null;
+        // Номер ролика ищется в любом месте строки, а сама строка уходит в href:
+        // `javascript:…//youtube.com/watch?v=…` тоже его содержит.
+        return self::youtubeId($url) !== null && UrlGuard::isSafeLink((string) $url);
     }
 
     /** URL обложки максимального доступного размера (с fallback hqdefault). */

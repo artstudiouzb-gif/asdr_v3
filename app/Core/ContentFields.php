@@ -119,6 +119,9 @@ final class ContentFields
                     '(max-width: 800px) 100vw, 800px'
                 );
             case 'file':
+                if (!UrlGuard::isSafeLink($scalar)) {
+                    return '';
+                }
                 $href = htmlspecialchars($scalar, ENT_QUOTES);
                 return '<a href="' . $href . '" target="_blank" rel="noopener" download>' . htmlspecialchars((string) $field['label'], ENT_QUOTES) . '</a>';
             case 'relation':
@@ -200,7 +203,9 @@ final class ContentFields
                     }
                 } elseif ($keep !== '' && !$required && !empty($_POST[$input . '__remove'])) {
                     continue;
-                } elseif ($keep !== '') {
+                } elseif ($keep !== '' && UrlGuard::isSafeLink($keep)) {
+                    // Адрес прежнего файла приезжает скрытым полем формы, а на
+                    // сайте становится ссылкой: `javascript:` в ней — чужой код.
                     $values[$fname] = $keep;
                 } elseif ($required) {
                     $errors[$fname] = 'Приложите файл «' . $field['label'] . '».';
