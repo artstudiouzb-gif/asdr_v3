@@ -63,6 +63,18 @@ require __DIR__ . '/../layout/header.php';
                     </div>
                 <?php endforeach; ?>
 
+                <?php foreach (($languages ?? []) as $lang): ?>
+                    <?php
+                    $code = strtolower((string) ($lang['code'] ?? ''));
+                    $shortKey = 'site_short_name' . ($code === $defaultLangCode ? '' : '_' . $code);
+                    ?>
+                    <div class="form-field col-6">
+                        <label for="<?= $shortKey ?>">Короткое название <span class="badge badge--small"><?= htmlspecialchars((string) $lang['name'], ENT_QUOTES) ?></span></label>
+                        <input type="text" id="<?= $shortKey ?>" name="<?= $shortKey ?>" maxlength="60" value="<?= htmlspecialchars($settings[$shortKey] ?? '', ENT_QUOTES) ?>">
+                        <span class="form-hint">Дописывается к заголовку страницы в поиске и на вкладке браузера. Пусто — полное название.</span>
+                    </div>
+                <?php endforeach; ?>
+
                 <div class="col-12">
                     <?= \App\Core\AdminUi::imageField('logo_url', $settings['logo_url'] ?? '', [
                         'label' => 'Логотип сайта',

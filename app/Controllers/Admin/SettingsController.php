@@ -28,7 +28,7 @@ final class SettingsController
      * выключило коды входа всем администраторам.
      */
     private const TEXT_KEYS = [
-        'site_name',
+        'site_name', 'site_short_name',
         'contact_phone', 'contact_email', 'contact_address',
         'default_meta_description',
         'smtp_host', 'smtp_port', 'smtp_encryption', 'smtp_username', 'smtp_from_email', 'smtp_from_name',
@@ -57,6 +57,7 @@ final class SettingsController
             $raw = (string) ($_POST[$key] ?? '');
             $normalized[$key] = match ($key) {
                 'site_name' => SettingsValidator::plainText($raw, 160),
+                'site_short_name' => SettingsValidator::plainText($raw, 60),
                 'contact_phone' => SettingsValidator::plainText($raw, 80),
                 'contact_address' => SettingsValidator::plainText($raw, 500),
                 'default_meta_description' => SettingsValidator::plainText($raw, 320),
@@ -97,7 +98,7 @@ final class SettingsController
                 if (isset($_POST[$locKey])) {
                     Setting::set($locKey, SettingsValidator::plainText(
                         (string) $_POST[$locKey],
-                        $key === 'site_name' ? 160 : ($key === 'contact_address' ? 500 : 320)
+                        ['site_name' => 160, 'site_short_name' => 60, 'contact_address' => 500][$key] ?? 320
                     ));
                 }
             }

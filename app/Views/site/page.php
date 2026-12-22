@@ -10,16 +10,7 @@ $metaTitle = $page['meta_title'] ?: $page['title'];
 // Описание страницы: своё поле → лид → первый абзац содержимого. Пустым оно
 // оставаться не должно — именно так главная годами уходила в поиск без
 // <meta name="description">, хотя лид у неё был написан.
-$metaDescription = trim((string) ($page['meta_description'] ?? ''));
-if ($metaDescription === '') {
-    $metaDescription = \App\Core\SeoHelper::clip(
-        trim((string) preg_replace('/\s+/u', ' ', strip_tags((string) ($page['lead'] ?? '')))),
-        200
-    );
-}
-if ($metaDescription === '') {
-    $metaDescription = \App\Core\SeoHelper::autoDescription($content);
-}
+$metaDescription = \App\Core\SeoHelper::describe([$page['meta_description'] ?? '', $page['lead'] ?? ''], $content);
 $extraHeadCss = $blockCss;
 $hideChrome = !empty($page['hide_chrome']); // лендинг (группа 6)
 // Флаг страницы «Прозрачная шапка» — активирует режим из конструктора.
@@ -91,6 +82,10 @@ $showPageHead = $editorialPage && !$firstOwnsHeading;
 // без h1 у страницы не осталось бы главного заголовка ни для диктора, ни
 // для поиска. Поэтому h1 остаётся, только визуально скрытый.
 $hidePageHead = $showPageHead && !empty($page['hide_title']);
+// Обложка бывает и не первым блоком (внутри «Колонок», ниже по странице) и
+// тоже несёт h1. Видимый заголовок страницы его понижает, скрытый — уступает.
+$content = \App\Core\PageHero::singleHeading($content, $showPageHead && !$hidePageHead);
+$contentHasHeading = str_contains($content, '<h1');
 // Полоса хлебных крошек скрывается своим флажком, а не вместе с заголовком:
 // одной странице нужен только первый блок, другой — крошки над ним. Крошки,
 // встроенные в обложку, принадлежат обложке и остаются.
@@ -114,7 +109,8 @@ $hasSidebar = $sidebar !== null && trim($sidebar['html']) !== '';
         <div class="editorial-page__crumbs"><?= $crumbsHtml ?></div>
     <?php endif; ?>
 
-    <?php if ($hidePageHead): ?>
+    <?php if ($hidePageHead && $contentHasHeading): ?>
+    <?php elseif ($hidePageHead): ?>
         <h1 class="visually-hidden"><?= htmlspecialchars((string) ($page['title'] ?? ''), ENT_QUOTES) ?></h1>
     <?php elseif ($showPageHead): ?>
         <header class="content-pagehead content-pagehead--editorial">
