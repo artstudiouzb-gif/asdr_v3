@@ -31,7 +31,7 @@ final class Typography
         'fs_h6' => ['Заголовок H6', '', '16'],
         'fs_body' => ['Основной текст страниц и новостей', '.newsdetail-article__content, .news-single__content, .block-text__content, .block-text__content p, .block-text__content li, .rich-content, .section-head__description, .block-featband__description, .block-timeline__description, .textimage__text, .bio__text', '16'],
         'fs_lead' => ['Вводный и крупный текст', '.content-pagehead__lead, .content-list__lead, .listing__lead, .block-hero__lead, .block-hero__subtitle, .block-banner__text, .newsdetail__lead, .newsdetail-phero__lead, .bio-quote__text, .rich-content--lead', '17'],
-        'fs_card_title' => ['Заголовки карточек и этапов', '.card__title, .content-card__title, .feature-card__title, .contact-card__title, .stage__title, .stage-item__title, .doc-card__title, .repo-card__title, .project-card__title, .album-card__title, .imgcard__title, .catcard__title, .catdetail__card-title, .faq-item__q, .newsdetail-doc__title, .block-map__card-title, .gcal-list__title, .bio-edu__degree, .icon-text__value', '16'],
+        'fs_card_title' => ['Заголовки карточек и этапов', '.card__title, .content-card__title, .feature-card__title, .contact-card__title, .stage__title, .stage-item__title, .doc-card__title, .repo-card__title, .project-card__title, .album-card__title, .imgcard__title, .catcard__title, .catdetail__card-title, .faq-item__q, .newsdetail-doc__title, .block-map__card-title, .gcal-list__title, .bio-edu__degree, .icon-text__value, .cards-lead__title, .cards-index__title, .cards-mark__title, .cards-panel__title', '16'],
         // Карточка новости живёт своей жизнью: её заголовок стоит в ленте из
         // четырнадцати карточек и в подборках на главной, где длина строки
         // другая, чем у карточки документа или этапа. Пустое поле — размер
@@ -167,7 +167,9 @@ final class Typography
      */
     private static function componentTitleExclusion(): string
     {
-        $classes = [];
+        // Заголовок ведущей карточки не входит ни в одну группу: общий размер
+        // уравнял бы его с соседними, и крупная карточка стояла бы полупустой.
+        $classes = ['.cards-lead__headline' => true];
         foreach (['fs_hero_title', 'fs_lead', 'fs_card_title', 'fs_news_title', 'fs_card_text', 'fs_news_text', 'fs_meta', 'fs_menu', 'fs_topbar'] as $group) {
             foreach (explode(',', self::TYPO_SIZES[$group][1]) as $selector) {
                 $selector = trim($selector);
@@ -177,7 +179,7 @@ final class Typography
             }
         }
 
-        return $classes === [] ? '' : ':not(' . implode(',', array_keys($classes)) . ')';
+        return ':not(' . implode(',', array_keys($classes)) . ')';
     }
 
     /** CSS-правила для заданных размеров по элементам ('' — ничего не задано). */
