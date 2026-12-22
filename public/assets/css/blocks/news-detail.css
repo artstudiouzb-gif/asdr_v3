@@ -129,8 +129,6 @@ body.has-transparent-header .newsdetail--premium .newsdetail-phero { padding-top
 }
 
 
-
-
 /* --- Тело: 3 колонки --- */
 .newsdetail-body { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr) minmax(0, 340px); gap: clamp(24px, 3.4vw, 48px); align-items: start; }
 @media (max-width: 1100px) { .newsdetail-body { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); } .newsdetail-body .newsdetail-side:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -195,21 +193,6 @@ body.has-transparent-header .newsdetail--premium .newsdetail-phero { padding-top
 
 .newsdetail-card { background: var(--gov-surface); border: 1px solid var(--gov-border); border-radius: var(--radius); padding: 22px; }
 .newsdetail-card__title { font-size: var(--step-1); margin: 0 0 16px; }
-.newsdetail-card--thesis-inline {
-    margin-bottom: 30px;
-    border: 1px solid var(--gov-border);
-    border-left: 4px solid var(--gov-teal);
-    border-radius: 0 var(--radius) var(--radius) 0;
-    background: color-mix(in srgb, var(--gov-teal) 4%, var(--gov-surface));
-}
-.newsdetail-card--thesis-inline .newsdetail-card__title {
-    margin-bottom: 14px;
-    color: var(--gov-teal-text);
-    font-size: var(--step-0);
-    font-weight: 700;
-}
-.newsdetail-card--thesis-inline .newsdetail-points { gap: 12px; }
-.newsdetail-card--thesis-inline .newsdetail-points__item { font-size: var(--step--1); line-height: 1.55; }
 .newsdetail-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .newsdetail-points__item { display: grid; grid-template-columns: auto 1fr; gap: 10px; font-size: var(--step--2); line-height: 1.5; color: var(--gov-ink); }
 .newsdetail-points__icon { color: var(--gov-teal); margin-top: 1px; }
@@ -291,8 +274,6 @@ body.has-transparent-header .newsdetail--premium .newsdetail-phero { padding-top
 @media (max-width: 900px) { .newsdetail-body--no-left { grid-template-columns: 1fr; }
 }
 
-.newsdetail-share--inline { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--gov-border); display: flex; align-items: center; gap: 18px; }
-.newsdetail-share--inline .newsdetail-share__title { margin: 0; }
 
 /* Типы отображения новости (выбор в админке). */
 .newsdetail-head--side { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
@@ -721,12 +702,6 @@ button.newsdetail-gallery__thumb:hover {
     opacity: 1;
     transform: translate(0, -50%);
 }
-.newsdetail-actionrail__divider {
-    width: 24px;
-    height: 1px;
-    margin-block: 2px;
-    background: var(--gov-border);
-}
 .newsdetail:not(.newsdetail--premium) > .newsdetail-body { display: contents; }
 .newsdetail:not(.newsdetail--premium) .newsdetail-side--right {
     grid-column: 2;
@@ -1007,11 +982,6 @@ button.newsdetail-gallery__thumb:hover {
     background: color-mix(in srgb, var(--gov-teal) 10%, var(--gov-surface));
 }
 .newsdetail:not(.newsdetail--premium) .news-audio-player { margin-bottom: 26px; }
-.newsdetail-share--inline {
-    justify-content: space-between;
-    margin-top: clamp(30px, 4vw, 46px);
-    padding-top: 22px;
-}
 .newsdetail-share__home {
     display: inline-flex;
     align-items: center;
@@ -1031,7 +1001,6 @@ button.newsdetail-gallery__thumb:hover {
     border-color: var(--gov-teal);
     color: var(--gov-teal-text);
 }
-.newsdetail-share--inline .newsdetail-share__home { margin: 0 auto 0 0; }
 /* Мера строки статьи: 108 знаков → около 80. Ограничен каждый кусок колонки
    (текст, хронология, хештеги, «Поделиться»), а не один текст: иначе текст
    обрывался бы раньше соседей и читался недоделкой. */
@@ -1198,8 +1167,6 @@ button.newsdetail-gallery__thumb:hover {
         display: block;
     }
     .newsdetail:not(.newsdetail--premium) .newsdetail-card--summary .newsdetail-card__heading { margin-bottom: 12px; }
-    .newsdetail-share--inline { align-items: flex-start; flex-direction: column; }
-    .newsdetail-share--inline .newsdetail-share__home { margin: 0 0 4px; }
     .newsdetail-share--article-bottom {
         flex-wrap: wrap;
         gap: 10px;

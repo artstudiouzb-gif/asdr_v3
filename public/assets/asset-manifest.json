@@ -14,11 +14,11 @@
       "/assets/css/public-editorial-pages.css",
       "/assets/css/public-home.css"
     ],
-    "sourceSha256": "71a6377304106345f668c633ca1a3565e0b272b92356379f4d5f88270395f1d0",
-    "sha256": "96081b8ffdf01f8f41e6831d34f0f091e9ca46d97a98e2f24948262c2b74b56d",
-    "raw": 405470,
-    "gzip": 68590,
-    "brotli": 53226
+    "sourceSha256": "a4cd0a1be5c57507f3f095a6ae4a9c63632046da6da41960000830c859166eb9",
+    "sha256": "4ce17e7ac09369917a8c38e5890699756b746475000721c384cd058cd1076509",
+    "raw": 399414,
+    "gzip": 67594,
+    "brotli": 52564
   },
   "js": {
     "path": "/assets/js/public.min.js",
@@ -156,11 +156,11 @@
     },
     "/assets/css/blocks/news-detail.css": {
       "path": "/assets/css/blocks/news-detail.min.css",
-      "sourceSha256": "2e6467715e3f240803c8bbc32a018170486082193b63f38bf7e0d62b6acb70e6",
-      "sha256": "2a1bd8e6251a48686e02cc4818a1b6ae4b55cf19fed16f58fe7a86e828f46ba5",
-      "raw": 36960,
-      "gzip": 6457,
-      "brotli": 5694
+      "sourceSha256": "98e5c0b09223c1af98ad6df8be057d0f5197577bd42af86b731914437d904e6f",
+      "sha256": "75e513a1b6ed2e525f1df8fc2caba22a9595ab0b1a8908c1c223dec0090863b5",
+      "raw": 35830,
+      "gzip": 6287,
+      "brotli": 5546
     },
     "/assets/css/blocks/news-feature.css": {
       "path": "/assets/css/blocks/news-feature.min.css",

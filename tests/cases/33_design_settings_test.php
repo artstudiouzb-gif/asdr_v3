@@ -73,7 +73,6 @@ test('DesignSettings::bodyClasses отражает глобальный маке
 
 test('DesignSettings::bodyClasses включает глобальные компоненты без поиска и футера', function () {
     $cls = DesignSettings::bodyClasses(DesignSettings::PRESETS['modern']['values']);
-    assert_contains('design-detail-sidebar', $cls);
     assert_contains('design-cards-elevated', $cls);
     assert_contains('design-sidebar-floating', $cls);
     assert_not_contains('design-search-overlay', $cls);
@@ -81,7 +80,6 @@ test('DesignSettings::bodyClasses включает глобальные комп
     assert_contains('design-mmenu-burger', $cls);
 
     $min = DesignSettings::bodyClasses(DesignSettings::PRESETS['minimal']['values']);
-    assert_contains('design-detail-plain', $min);
     assert_not_contains('design-footer-minimal', $min);
 });
 

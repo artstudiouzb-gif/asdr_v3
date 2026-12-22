@@ -116,12 +116,13 @@ test('Раздел «Дизайн» не предлагает настроек, 
     // то есть мёртвую настройку, оформленную в полише, он бы пропустил.
     $css = (string) file_get_contents(APP_ROOT . '/public/assets/css/gov-theme.css')
         . file_get_contents(APP_ROOT . '/public/assets/css/frontend.css')
-        . file_get_contents(APP_ROOT . '/public/assets/css/public-layout-polish.css');
+        . file_get_contents(APP_ROOT . '/public/assets/css/public-layout-polish.css')
+        . file_get_contents(APP_ROOT . '/public/assets/css/blocks/catalog.css');
     $body = \App\Core\DesignSettings::bodyClasses(['catalog_layout' => 'list', 'sidebar_position' => 'fixed',
-        'card_style' => 'flat', 'detail_layout' => 'sidebar', 'scroll_top' => 'on',
+        'card_style' => 'flat', 'scroll_top' => 'on',
         'title_reveal' => 'wipe', 'section_marker' => 'emblem', 'block_surface' => 'interactive',
         'link_style' => 'draw', 'button_fill' => 'primary']);
-    foreach (['design-catalog-list', 'design-sidebar-fixed', 'design-cards-flat', 'design-detail-sidebar',
+    foreach (['design-catalog-list', 'design-sidebar-fixed', 'design-cards-flat',
               'design-scrolltop', 'design-title-wipe', 'design-secmark-emblem',
               'design-surface-interactive', 'design-links-draw', 'design-btnfill-primary'] as $class) {
         assert_contains($class, $body);
@@ -130,7 +131,7 @@ test('Раздел «Дизайн» не предлагает настроек, 
 
     // Мёртвых правил под удалённые настройки в теме не осталось.
     foreach (['design-header-light', 'design-header-dark', 'design-header-accent',
-              'design-mheader-', 'design-footer-minimal', 'design-mmenu-wrap'] as $stale) {
+              'design-mheader-', 'design-footer-minimal', 'design-detail-', 'design-mmenu-wrap'] as $stale) {
         assert_not_contains($stale, $css, 'правило под удалённую настройку: ' . $stale);
     }
 });
