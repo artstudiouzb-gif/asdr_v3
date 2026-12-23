@@ -135,8 +135,8 @@ final class MenuItem
         $nextOrder = (int) $stmt->fetchColumn();
 
         $stmt = Database::pdo()->prepare(
-            'INSERT INTO menu_items (lang, title, icon_svg, icon_image, icon_image_light, icon_size, hide_title, badge_text, badge_color, badge_pos, is_divider, url_type, url_value, parent_id, mega_columns, sort_order, is_active, created_at)
-             VALUES (:lang, :title, :icon_svg, :icon_image, :icon_image_light, :icon_size, :hide_title, :badge_text, :badge_color, :badge_pos, :is_divider, :url_type, :url_value, :parent_id, :mega_columns, :sort_order, :is_active, NOW())'
+            'INSERT INTO menu_items (lang, title, icon_svg, icon_image, icon_image_light, icon_size, hide_title, badge_text, badge_color, badge_pos, is_divider, url_type, url_value, new_tab, parent_id, mega_columns, sort_order, is_active, created_at)
+             VALUES (:lang, :title, :icon_svg, :icon_image, :icon_image_light, :icon_size, :hide_title, :badge_text, :badge_color, :badge_pos, :is_divider, :url_type, :url_value, :new_tab, :parent_id, :mega_columns, :sort_order, :is_active, NOW())'
         );
         $stmt->execute([
             ':lang' => $lang,
@@ -152,6 +152,7 @@ final class MenuItem
             ':is_divider' => !empty($data['is_divider']) ? 1 : 0,
             ':url_type' => $data['url_type'],
             ':url_value' => $data['url_value'],
+            ':new_tab' => self::opensNewTab($data) ? 1 : 0,
             ':parent_id' => $parentId,
             ':mega_columns' => self::megaColumns($data['mega_columns'] ?? 0, $parentId),
             ':sort_order' => $nextOrder,
@@ -188,7 +189,7 @@ final class MenuItem
         $stmt = Database::pdo()->prepare(
             'UPDATE menu_items SET lang = :lang, title = :title, icon_svg = :icon_svg, icon_image = :icon_image, icon_image_light = :icon_image_light, icon_size = :icon_size, hide_title = :hide_title,
              badge_text = :badge_text, badge_color = :badge_color, badge_pos = :badge_pos,
-             is_divider = :is_divider, url_type = :url_type, url_value = :url_value,
+             is_divider = :is_divider, url_type = :url_type, url_value = :url_value, new_tab = :new_tab,
              parent_id = :parent_id, mega_columns = :mega_columns,
              sort_order = :sort_order, is_active = :is_active WHERE id = :id'
         );
@@ -206,6 +207,7 @@ final class MenuItem
             ':is_divider' => !empty($data['is_divider']) ? 1 : 0,
             ':url_type' => $data['url_type'],
             ':url_value' => $data['url_value'],
+            ':new_tab' => self::opensNewTab($data) ? 1 : 0,
             ':parent_id' => $parentId,
             ':mega_columns' => self::megaColumns($data['mega_columns'] ?? 0, $parentId),
             ':sort_order' => $sortOrder,
@@ -213,6 +215,45 @@ final class MenuItem
             ':id' => $id,
         ]);
         self::$activeRequestCache = [];
+    }
+
+    /**
+     * «Открывать в новой вкладке» — свойство произвольной ссылки: страницы и
+     * новости своего сайта открываются на месте.
+     *
+     * @param array<string, mixed> $item
+     */
+    public static function opensNewTab(array $item): bool
+    {
+        return !empty($item['new_tab'])
+            && empty($item['is_divider'])
+            && ($item['url_type'] ?? '') === 'custom';
+    }
+
+    /**
+     * Атрибуты ссылки пункта, открываемого в новой вкладке.
+     *
+     * @param array<string, mixed> $item
+     */
+    public static function linkAttributes(array $item): string
+    {
+        return self::opensNewTab($item) ? ' target="_blank" rel="noopener"' : '';
+    }
+
+    /**
+     * Конец подписи ссылки, открываемой в новой вкладке: стрелка «наружу»
+     * для глаз и слова для программ экранного чтения. Ставится внутрь
+     * подписи, а не рядом: ссылка меню — flex, и у вида «иконка сверху»
+     * соседняя стрелка ушла бы на отдельную строку.
+     *
+     * @param array<string, mixed> $item
+     */
+    public static function newTabHint(array $item): string
+    {
+        return self::opensNewTab($item)
+            ? '&nbsp;' . \App\Core\Icon::render('arrow-up-right', 14, 'link-external')
+                . '<span class="visually-hidden"> (' . htmlspecialchars(t('Откроется в новой вкладке'), ENT_QUOTES) . ')</span>'
+            : '';
     }
 
     public static function cleanBadgeText(mixed $value): ?string
@@ -693,10 +734,10 @@ final class MenuItem
         $stmt = $pdo->prepare(
             'INSERT INTO menu_items
              (lang, title, icon_svg, icon_image, icon_image_light, icon_size, hide_title, badge_text, badge_color, badge_pos, is_divider,
-              url_type, url_value, parent_id, mega_columns, sort_order, is_active, created_at)
+              url_type, url_value, new_tab, parent_id, mega_columns, sort_order, is_active, created_at)
              VALUES
              (:lang, :title, :icon_svg, :icon_image, :icon_image_light, :icon_size, :hide_title, :badge_text, :badge_color, :badge_pos, :is_divider,
-              :url_type, :url_value, :parent_id, :mega_columns, :sort_order, :is_active, NOW())'
+              :url_type, :url_value, :new_tab, :parent_id, :mega_columns, :sort_order, :is_active, NOW())'
         );
         $stmt->execute([
             ':lang' => $item['lang'],
@@ -712,6 +753,7 @@ final class MenuItem
             ':is_divider' => !empty($item['is_divider']) ? 1 : 0,
             ':url_type' => $item['url_type'],
             ':url_value' => $item['url_value'],
+            ':new_tab' => self::opensNewTab($item) ? 1 : 0,
             ':parent_id' => $parentId,
             ':mega_columns' => self::megaColumns($item['mega_columns'] ?? 0, $parentId),
             ':sort_order' => $sortOrder,

@@ -539,6 +539,7 @@ CREATE TABLE IF NOT EXISTS menu_items (
     hide_title      TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'скрыть текст пункта, оставив иконку',
     url_type        ENUM('page', 'news_index', 'custom') NOT NULL DEFAULT 'custom',
     url_value       VARCHAR(500) NULL COMMENT 'slug страницы или произвольный URL',
+    new_tab         TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'произвольная ссылка открывается в новой вкладке',
     parent_id       INT UNSIGNED NULL,
     mega_columns    TINYINT NOT NULL DEFAULT 0 COMMENT '0 — обычное подменю, 2..4 — мега-меню в N колонок',
     sort_order      INT NOT NULL DEFAULT 0,
@@ -1306,7 +1307,8 @@ INSERT INTO migrations (filename) VALUES
     ('2026_10_31_review_indexes.sql'),
     ('2026_11_01_search_index.sql'),
     ('2026_11_01_drop_repo_portal.sql'),
-    ('2026_11_02_users_is_active.sql')
+    ('2026_11_02_users_is_active.sql'),
+    ('2026_12_23_menu_new_tab.sql')
 ON DUPLICATE KEY UPDATE filename = filename;
 
 CREATE TABLE IF NOT EXISTS search_log (

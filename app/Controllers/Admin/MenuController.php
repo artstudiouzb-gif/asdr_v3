@@ -275,6 +275,7 @@ final class MenuController
             'is_divider' => false,
             'url_type' => $urlType,
             'url_value' => $urlValue !== '' ? $urlValue : null,
+            'new_tab' => Input::post()->bool('new_tab'),
             'parent_id' => $parentId,
             // Раскладка подменю: 0 — обычная выпадашка, 2..4 — мега-меню.
             'mega_columns' => \App\Models\MenuItem::megaColumns(Input::post()->raw('mega_columns', '0'), $parentId),
