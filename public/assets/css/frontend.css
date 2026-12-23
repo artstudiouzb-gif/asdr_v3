@@ -544,7 +544,9 @@ summary:focus-visible {
     padding: 0;
 }
 .block-form__submit {
+    min-height: 44px;
     padding: 12px 24px;
+    font: inherit;
     background: var(--gov-navy);
     color: #fff;
     border: none;

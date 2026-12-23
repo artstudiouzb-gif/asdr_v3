@@ -2227,6 +2227,9 @@
                     (img.getAttribute('alt') ? img.getAttribute('alt') + '. ' : '')
                         + label('zoomImage', 'Нажмите для увеличения')
                 );
+                // Пустой alt объявляет картинку украшением и спорит с ролью
+                // кнопки: диктор вправе пропустить её целиком.
+                if (!img.getAttribute('alt')) { img.removeAttribute('alt'); }
             }
             validImages.push(img);
 

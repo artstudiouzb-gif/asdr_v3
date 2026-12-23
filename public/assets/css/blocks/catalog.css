@@ -17,7 +17,7 @@
 .catlist-toolbar__btn { height: 46px; padding: 0 22px; border: 0; border-radius: var(--radius-sm); background: var(--gov-navy); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .catlist-toolbar__btn:hover { background: var(--gov-teal); }
 .catlist-toolbar__reset { color: var(--gov-teal-text); font-weight: 600; text-decoration: none; }
-.catlist-count { color: var(--gov-muted); margin: 0; }
+.catlist-count { color: var(--gov-muted); margin: 0 0 14px; }
 .catlist-count b { color: var(--gov-title); }
 
 .catlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--card-gap, 20px); }
@@ -61,7 +61,6 @@ body.design-catalog-list .catcard { display: flex; flex-direction: row; align-it
 }
 .catcard--archived {
     background: color-mix(in srgb, var(--gov-surface) 40%, transparent);
-    opacity: 0.85;
 }
 .catcard--archived .catcard__title a { color: var(--gov-muted); }
 

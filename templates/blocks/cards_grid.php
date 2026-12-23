@@ -106,9 +106,9 @@ if ($marquee) {
         . ((int) $data['marquee_gap'] >= 0 ? ';--marquee-gap:' . (int) $data['marquee_gap'] . 'px' : '') . ';}';
 }
 $templateCss .= $scope . ' .feature-card__icon{width:' . $iconBoxSize . 'px;height:' . $iconBoxSize . 'px;}';
-// Пять карточек в ряд с иконкой сбоку оставляют тексту полосу в два слова:
+// Четыре и пять карточек в ряд с иконкой сбоку оставляют тексту полосу в два слова:
 // в таком ряду иконка встаёт над заголовком.
-if (min($columns, count($items)) >= 5 && in_array($iconPosition, ['left', 'right'], true)) {
+if (min($columns, count($items)) >= 4 && in_array($iconPosition, ['left', 'right'], true)) {
     $iconPosition = 'top';
 }
 $cardClasses = ($cardBg !== '' ? ' block-cards--custom-bg' : '')
