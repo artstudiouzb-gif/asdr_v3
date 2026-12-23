@@ -140,6 +140,11 @@ $renderFields = static function (?array $item, bool $isCreate = false) use (
                    value="<?= $urlType === 'custom' ? htmlspecialchars($urlValue, ENT_QUOTES) : '' ?>"
                    placeholder="/contacts или https://example.com">
         </div>
+        <div class="form-field form-field--checkbox menu-primary-toggle" data-menu-url-field="custom">
+            <input type="checkbox" id="<?= $prefix ?>_new_tab" name="new_tab" value="1"
+                <?= !empty($item['new_tab']) ? ' checked' : '' ?>>
+            <label for="<?= $prefix ?>_new_tab">Открывать в новой вкладке</label>
+        </div>
 
         <div class="form-field" data-menu-parent-field>
             <label for="<?= $prefix ?>_parent">Расположение</label>

@@ -2075,6 +2075,7 @@ p { line-height: var(--base-line-height, 1.6); }/* --- Шапка: глубин�
 .site-header__space { display: inline-block; flex: 0 0 auto; width: 24px; align-self: center; }
 
 .site-menu__link, .site-submenu__link { display: inline-flex; align-items: center; gap: 8px; }
+.link-external { display: inline-block; vertical-align: -.1em; }
 .site-menu__icon { display: inline-flex; align-items: center; }
 .site-menu__icon svg { width: var(--menu-icon-size, 18px); height: var(--menu-icon-size, 18px); display: block; }
 /* Размер иконки пункта — настройка меню, приходит переменной у самого пункта. */

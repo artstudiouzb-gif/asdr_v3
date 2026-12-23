@@ -39,6 +39,9 @@ final class SectionMenu
      */
     public static function isUrlActive(string $targetUrl, string $currentPath): bool
     {
+        if (self::isForeign($targetUrl)) {
+            return false;
+        }
         $targetPath = parse_url($targetUrl, PHP_URL_PATH) ?: '/';
         $targetPath = rtrim($targetPath, '/') ?: '/';
 
@@ -53,9 +56,31 @@ final class SectionMenu
         return str_starts_with($currentPath, $targetPath . '/');
     }
 
+    /**
+     * Адрес чужого сайта: путь у него может совпасть с нашим (`https://my.gov.uz/`
+     * и главная), и пункт подсвечивался бы как открытая страница.
+     */
+    private static function isForeign(string $url): bool
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+        if (!is_string($host) || $host === '') {
+            return false;
+        }
+        $bare = static fn (string $value): string => (string) preg_replace('/^www\./', '', strtolower($value));
+        $own = [
+            (string) parse_url((string) Config::get('app.url', ''), PHP_URL_HOST),
+            (string) parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST),
+        ];
+
+        return !in_array($bare($host), array_map($bare, $own), true);
+    }
+
     /** Точное совпадение адреса с открытой страницей — «вы здесь». */
     public static function isCurrentPath(string $targetUrl, string $currentPath): bool
     {
+        if (self::isForeign($targetUrl)) {
+            return false;
+        }
         $targetPath = parse_url($targetUrl, PHP_URL_PATH) ?: '/';
 
         return (rtrim($targetPath, '/') ?: '/') === $currentPath;
@@ -68,7 +93,7 @@ final class SectionMenu
      * в один раздел или раздел состоит из одного пункта. Виджет в этом случае
      * не выводится вовсе — пустая рамка с заголовком хуже её отсутствия.
      *
-     * @return array{title:string, url:string, active:bool, current:bool, items:list<array{title:string, url:string, active:bool, current:bool}>}|null
+     * @return array{title:string, url:string, new_tab:string, hint:string, active:bool, current:bool, items:list<array{title:string, url:string, new_tab:string, hint:string, active:bool, current:bool}>}|null
      */
     public static function branch(string $lang, string $currentPath): ?array
     {
@@ -86,6 +111,8 @@ final class SectionMenu
                 $children[] = [
                     'title' => (string) $child['title'],
                     'url' => $childUrl,
+                    'new_tab' => MenuItem::linkAttributes($child),
+                    'hint' => MenuItem::newTabHint($child),
                     'active' => self::isUrlActive($childUrl, $currentPath),
                     'current' => self::isCurrentPath($childUrl, $currentPath),
                 ];
@@ -109,6 +136,8 @@ final class SectionMenu
             return [
                 'title' => (string) $item['title'],
                 'url' => $url,
+                'new_tab' => MenuItem::linkAttributes($item),
+                'hint' => MenuItem::newTabHint($item),
                 'active' => $active,
                 // «Вы здесь» — только на собственном адресе раздела: на его
                 // внутренней странице заголовок ветки текущей страницей не

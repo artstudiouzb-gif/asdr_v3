@@ -97,7 +97,7 @@ $renderFooterWidget = function (array $col) use ($footerLogo, $siteName, $addres
             $h = '<ul>';
             foreach ($footerMenu as $mi) {
                 if (!empty($mi['is_divider'])) { continue; }
-                $h .= '<li><a href="' . htmlspecialchars(\App\Models\MenuItem::resolveUrl($mi, $footerLang), ENT_QUOTES) . '">' . htmlspecialchars((string) $mi['title'], ENT_QUOTES) . '</a></li>';
+                $h .= '<li><a href="' . htmlspecialchars(\App\Models\MenuItem::resolveUrl($mi, $footerLang), ENT_QUOTES) . '"' . \App\Models\MenuItem::linkAttributes($mi) . '>' . htmlspecialchars((string) $mi['title'], ENT_QUOTES) . \App\Models\MenuItem::newTabHint($mi) . '</a></li>';
             }
             return $h . '</ul>';
         case 'contacts':
