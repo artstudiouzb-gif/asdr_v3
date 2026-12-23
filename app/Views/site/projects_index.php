@@ -32,6 +32,7 @@ require __DIR__ . '/_crumbs.php';
     <?php if (empty($items)): ?>
         <p class="listing__empty"><?= htmlspecialchars(t('Проекты ещё не опубликованы.'), ENT_QUOTES) ?></p>
     <?php else: ?>
+        <h2 class="visually-hidden"><?= htmlspecialchars(t('Проекты'), ENT_QUOTES) ?></h2>
         <div class="projects-grid">
             <?php foreach ($items as $item): ?>
                 <?php $cover = trim((string) ($item['cover_image'] ?? '')); ?>

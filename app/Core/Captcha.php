@@ -18,6 +18,8 @@ final class Captcha
     private const LENGTH = 5;
     private const TTL = 600; // секунд на ввод
     private const SESSION_KEY = '_captcha';
+    /** Высота знака, когда TTF на сервере нет и работает встроенный шрифт GD. */
+    private const GLYPH_HEIGHT = 45;
 
     /** Пути к TTF на типовых серверах; без шрифта — фолбэк на встроенный GD. */
     private const FONT_CANDIDATES = [
@@ -71,7 +73,7 @@ final class Captcha
     }
 
     /** PNG с кодом: волновое смещение, поворот символов, линии и точки-шум. */
-    public static function png(string $code): string
+    public static function png(string $code, bool $systemFont = true): string
     {
         $w = 190;
         $h = 62;
@@ -92,7 +94,7 @@ final class Captcha
         }
 
         $font = null;
-        foreach (self::FONT_CANDIDATES as $candidate) {
+        foreach ($systemFont ? self::FONT_CANDIDATES : [] as $candidate) {
             if (is_file($candidate)) {
                 $font = $candidate;
                 break;
@@ -127,7 +129,9 @@ final class Captcha
                 $gbg = self::color($g, 244, 246, 249);
                 imagefilledrectangle($g, 0, 0, 9, 15, $gbg);
                 imagestring($g, 5, 0, 0, $ch, self::color($g, 23, 58, 99));
-                imagecopyresized($im, $g, $x, $y - 10, 0, 0, 27, 45, 9, 15);
+                // Знак высотой 45px стоит по центру плюс волна: от строки $y он
+                // уходил за нижний край, и код читался обрезанным.
+                imagecopyresized($im, $g, $x, intdiv($h - self::GLYPH_HEIGHT, 2) + $y - intdiv($h, 2), 0, 0, 27, self::GLYPH_HEIGHT, 9, 15);
             }
         }
 

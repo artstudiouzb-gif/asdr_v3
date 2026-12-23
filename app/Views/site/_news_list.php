@@ -40,6 +40,7 @@ $categoryOf = static function (array $item) use ($categoryNames): string {
 <?php if (empty($items)): ?>
     <p class="listing__empty"><?= htmlspecialchars($year > 0 ? t('За этот период новостей нет.') : t('Пока нет опубликованных новостей.'), ENT_QUOTES) ?></p>
 <?php else: ?>
+    <h2 class="visually-hidden"><?= htmlspecialchars(t('Новости'), ENT_QUOTES) ?></h2>
     <div class="newslist-grid">
         <?php foreach (array_values($items) as $index => $item): ?>
             <?php
