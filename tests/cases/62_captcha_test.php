@@ -66,3 +66,16 @@ test('Captcha::field: разметка с картинкой, инпутом и 
         assert_true(\App\Core\Lang::t($key, 'en') !== $key, "CAPTCHA переведена на en: {$key}");
     }
 });
+
+test('Captcha: без системного шрифта знаки помещаются в картинку целиком', function (): void {
+    for ($i = 0; $i < 25; $i++) {
+        $image = imagecreatefromstring(Captcha::png('HHHHH', false));
+        assert_true($image instanceof GdImage);
+        foreach ([0, 61] as $row) {
+            for ($x = 0; $x < 190; $x++) {
+                // Цвет знаков; шум полупрозрачный и такого тона не даёт.
+                assert_true((imagecolorat($image, $x, $row) & 0xFFFFFF) !== 0x173A63, 'знак срезан краем картинки');
+            }
+        }
+    }
+});
