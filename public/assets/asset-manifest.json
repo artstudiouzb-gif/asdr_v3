@@ -14,11 +14,11 @@
       "/assets/css/public-editorial-pages.css",
       "/assets/css/public-home.css"
     ],
-    "sourceSha256": "2da5d2ec24fa0326b10bdcd95e53b08251d9f1ef29b5e59f8506185756de0b73",
-    "sha256": "4ce17e7ac09369917a8c38e5890699756b746475000721c384cd058cd1076509",
-    "raw": 399414,
-    "gzip": 67594,
-    "brotli": 52564
+    "sourceSha256": "64ca9b454af8da094574ed5507bac9aa1e1ab84641c2eaacd126df321cdbd6fb",
+    "sha256": "0fdda6fd75c788e714a8e7ee006e4e3ad3e5891a16cf4b090302e9b5ab7943f2",
+    "raw": 400071,
+    "gzip": 67714,
+    "brotli": 52562
   },
   "js": {
     "path": "/assets/js/public.min.js",
@@ -92,11 +92,11 @@
     },
     "/assets/css/blocks/documents.css": {
       "path": "/assets/css/blocks/documents.min.css",
-      "sourceSha256": "4fc5a74d668ced19de3b0da669bb6a181b1b770eb1be23c9ffb33c45ad79f23c",
-      "sha256": "29e4058bfe5edc9a8ddd2e556cb13564dd5019799ea4b8fb22623f02a1f86396",
-      "raw": 7827,
-      "gzip": 2235,
-      "brotli": 1917
+      "sourceSha256": "195693cfb77020ed2c5e4c4f0a8ed005a1921cfe5f426ca3d2155463810fca62",
+      "sha256": "a23f9d0c0c4332400bde674d1f821de6c304c7806708bd9fc5b77f8c78192dad",
+      "raw": 7963,
+      "gzip": 2288,
+      "brotli": 1961
     },
     "/assets/css/blocks/embed.css": {
       "path": "/assets/css/blocks/embed.min.css",
