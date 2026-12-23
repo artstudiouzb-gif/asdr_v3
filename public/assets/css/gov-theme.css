@@ -237,6 +237,9 @@ h1, h2, h3, h4, h5, h6,
     line-height: var(--heading-line-height, 1.25);
 }
 :root[data-theme="dark"] h1, :root[data-theme="dark"] h2, :root[data-theme="dark"] h3 { color: var(--gov-ink); }
+/* Свой HTML-блок сам красит панели, и заголовок обязан наследовать цвет
+   панели: тёмно-синий из темы пропадал на тёмно-синем. */
+:where(.cms-block--html) :is(h1, h2, h3, h4, h5, h6) { color: inherit; }
 a { color: var(--gov-teal); }/* Вертикальные отступы контейнера сняты — страница начинается выше и
    заканчивается плотнее. Боковые (20px) остаются: на узком экране без них
    текст упрётся в край. */
@@ -3532,7 +3535,14 @@ h6, .h6 { font-size: var(--font-size-h6, var(--step-0)); }
 @media (max-width: 1000px) { .projects-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .projects-grid { grid-template-columns: 1fr; } }
 .projects-grid--compact { grid-template-columns: repeat(4, 1fr); }
-@media (max-width: 1000px) { .projects-grid--compact { grid-template-columns: repeat(2, 1fr); } }/* Карточка проекта в списке раздела: подпись под снимком, как в блоке
+@media (max-width: 1000px) { .projects-grid--compact { grid-template-columns: repeat(2, 1fr); } }
+/* Две в ряд на телефоне: кадр 16:9 высотой 92px обрезал длинное название. */
+@media (max-width: 560px) {
+    .projects-grid--compact { gap: 12px; }
+    .projects-grid--compact .imgcard { aspect-ratio: 4 / 5; }
+    .projects-grid--compact .imgcard__body { padding: 14px; }
+    .projects-grid--compact .imgcard__title { font-size: var(--step--1); }
+}/* Карточка проекта в списке раздела: подпись под снимком, как в блоке
    «Карточки». Текст поверх фото на светлом небе не читался, а затемнение
    спасало через раз — оно зависит от того, что на фотографии. */
 
@@ -3941,6 +3951,7 @@ body.has-transparent-header .hero .content-crumbs--on-hero { top: clamp(88px, 11
     color: var(--gov-muted);
     font-size: var(--font-size-body, var(--step-0));
     line-height: 1.65;
+    max-width: 88ch;
 }
 .section-head__description p,
 .block-featband__description p,
@@ -4010,15 +4021,14 @@ body.has-transparent-header .hero .content-crumbs--on-hero { top: clamp(88px, 11
        --step-1/700 у названия глаз читал сначала «01 02 03». */
     font-size: var(--step-0);
     font-weight: 700;
-    /* 25 % давали 1.65:1 — на телефоне номер попадает под порог крупного
-       текста (3:1) и axe его ловил. 55 % оставляют номер вторым планом, но
-       делают его различимым. */
-    color: color-mix(in srgb, var(--gov-navy) 55%, transparent);
+    /* Кегль номера мельче крупного текста, поэтому порог — 4.5:1: 55 %
+       давали 3.8:1. 66 % оставляют номер вторым планом. */
+    color: color-mix(in srgb, var(--gov-navy) 66%, transparent);
     letter-spacing: -0.02em;
     line-height: 1;
 }
 :root[data-theme="dark"] .feature-card__num {
-    color: color-mix(in srgb, #ffffff 45%, transparent);
+    color: color-mix(in srgb, #ffffff 62%, transparent);
 }
 .feature-card__icon {
     display: grid;
@@ -4089,16 +4099,15 @@ body.has-transparent-header .hero .content-crumbs--on-hero { top: clamp(88px, 11
 .block-cards--icon-pos-left .feature-card--has-icon,
 .block-cards--icon-pos-right .feature-card--has-icon {
     display: grid;
-    grid-template-rows: auto 1fr;
     align-items: start;
+    align-content: start;
     column-gap: 18px;
-    row-gap: 10px;
 }
 .block-cards--icon-pos-left .feature-card--has-icon {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
 }
 .block-cards--icon-pos-right .feature-card--has-icon {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
 }
 .block-cards--icon-pos-left .feature-card--has-icon .feature-card__top,
 .block-cards--icon-pos-right .feature-card--has-icon .feature-card__top {
@@ -4106,28 +4115,41 @@ body.has-transparent-header .hero .content-crumbs--on-hero { top: clamp(88px, 11
 }
 .block-cards--icon-pos-left .feature-card--has-icon .feature-card__icon {
     grid-column: 1;
-    grid-row: 1 / span 2;
+    grid-row: 1;
 }
-.block-cards--icon-pos-left .feature-card--has-icon .feature-card__num,
+/* Номер стоит в ряду заголовка: своя строка над ним сдвигала текст ниже
+   верха иконки. */
+.block-cards--icon-pos-left .feature-card--has-icon .feature-card__num { grid-column: 3; }
 .block-cards--icon-pos-left .feature-card--has-icon .feature-card__content {
     grid-column: 2;
 }
 .block-cards--icon-pos-right .feature-card--has-icon .feature-card__icon {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-column: 3;
+    grid-row: 1;
 }
-.block-cards--icon-pos-right .feature-card--has-icon .feature-card__num,
+.block-cards--icon-pos-right .feature-card--has-icon .feature-card__num { grid-column: 1; }
 .block-cards--icon-pos-right .feature-card--has-icon .feature-card__content {
-    grid-column: 1;
+    grid-column: 2;
 }
 .block-cards--icon-pos-left .feature-card--has-icon .feature-card__num,
 .block-cards--icon-pos-right .feature-card--has-icon .feature-card__num {
     grid-row: 1;
-    justify-self: end;
+    line-height: 1.4;
 }
 .block-cards--icon-pos-left .feature-card--has-icon .feature-card__content,
 .block-cards--icon-pos-right .feature-card--has-icon .feature-card__content {
-    grid-row: 2;
+    grid-row: 1;
+}
+/* На телефоне иконка и номер сбоку оставляли тексту полосу в одно слово:
+   текст уходит под них во всю ширину карточки. */
+@media (max-width: 560px) {
+    .block-cards--icon-pos-left .feature-card--has-icon .feature-card__content,
+    .block-cards--icon-pos-right .feature-card--has-icon .feature-card__content {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        margin-top: 14px;
+    }
+    .block-cards--icon-pos-left .feature-card--has-icon .feature-card__num { justify-self: end; }
 }
 .feature-card__title {
     font-family: var(--font-heading, 'Noto Serif', serif);
@@ -6324,7 +6346,7 @@ body .site-header--transparent:not(.is-scrolled) .site-menu__overflow-panel > .s
 }
 .newsdetail:not(.newsdetail--premium) .newsdetail__badge {
     padding: 6px 12px;
-    background: color-mix(in srgb, var(--gov-teal) 13%, var(--gov-surface));
+    background: color-mix(in srgb, var(--gov-teal) 9%, var(--gov-surface));
     border: 1px solid color-mix(in srgb, var(--gov-teal) 22%, transparent);
 }
 .newsdetail-subscribe {

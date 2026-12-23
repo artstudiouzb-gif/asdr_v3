@@ -282,6 +282,11 @@ summary:focus-visible {
 
 .cms-block:not(.cms-block--bg):not(.cms-block--surface-card)
     + .cms-block:not(.cms-block--bg):not(.cms-block--surface-card) { padding-top: 0; }
+/* Обложка — кадр до края, а не соседняя секция: без отступа заголовок
+   прилипал к фотографии. Показатели наезжают на обложку намеренно. */
+.cms-block.cms-block--hero + .cms-block:not(.cms-block--bg):not(.cms-block--surface-card):not(.cms-block--counters):not(.cms-block--space-none) {
+    padding-top: var(--block-pad-top, var(--section-space-l));
+}
 /* Условия показа по устройству. Порог 768px совпадает с основным мобильным
    брейкпоинтом темы; ограничение решается стилями, потому что кэш страницы
    общий для всех посетителей. */
@@ -1019,6 +1024,7 @@ body.is-preview { outline: 3px solid #b45309; outline-offset: -3px; }/* Блок
 .content-list__head { margin-bottom: 24px; }
 .content-list__head h1 { margin: 0 0 8px; }
 .content-list__lead { color: var(--text-muted); font-size: var(--step-0); margin: 0; }
+.content-list__lead a { color: var(--gov-teal-text); }
 .content-list__empty { color: var(--text-muted); padding: 32px 0; }
 .content-card {
     border: 1px solid var(--gov-border);

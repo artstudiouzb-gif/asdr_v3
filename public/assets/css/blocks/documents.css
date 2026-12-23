@@ -186,8 +186,14 @@
     color: var(--gov-muted);
     font-size: var(--step--2);
     font-weight: 500;
-    white-space: nowrap;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
+/* В узкой карточке от подписи оставалось одно слово с многоточием — лучше
+   без неё: полный текст есть в подсказке и на самой странице документа. */
+@container act-card (max-width: 300px) { .doc-files__meta { display: none; } }
 :is(.doc-card, .act-card):hover .doc-files__main,
 .doc-files__main:focus-visible {
     background: var(--gov-title);
