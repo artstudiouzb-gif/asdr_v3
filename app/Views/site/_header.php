@@ -202,14 +202,14 @@ if (!empty($menuItems)) {
             static fn ($c) => (int) $c['is_active'] === 1 && empty($c['is_divider'])
         ));
 
-        $label = $badgeHtml . $icon . '<span class="' . $textClass . '">' . htmlspecialchars($mi['title'], ENT_QUOTES) . '</span>';
+        $label = $badgeHtml . $icon . '<span class="' . $textClass . '">' . htmlspecialchars($mi['title'], ENT_QUOTES) . MenuItem::newTabHint($mi) . '</span>';
 
         $isDirectActive = $isNavUrlActive($url);
 
         if ($children === []) {
             $activeClass = $isDirectActive ? ' is-active' : '';
             $ariaCurrent = $isDirectActive ? ' aria-current="page"' : '';
-            $menuHtml .= '<a class="site-menu__link' . $activeClass . $iconOnlyClass . '" href="' . htmlspecialchars($url, ENT_QUOTES) . '"' . $ariaCurrent . $titleAttr . '>'
+            $menuHtml .= '<a class="site-menu__link' . $activeClass . $iconOnlyClass . '" href="' . htmlspecialchars($url, ENT_QUOTES) . '"' . $ariaCurrent . $titleAttr . MenuItem::linkAttributes($mi) . '>'
                 . $label . '</a>';
             continue;
         }
@@ -240,8 +240,8 @@ if (!empty($menuItems)) {
             }
             $cActiveClass = $isChildActive ? ' is-active' : '';
             $cAriaCurrent = $isChildActive ? ' aria-current="page"' : '';
-            $submenuHtml .= '<a class="site-submenu__link' . $cActiveClass . $cIconOnlyClass . '" href="' . htmlspecialchars($childUrl, ENT_QUOTES) . '"' . $cAriaCurrent . $cTitleAttr . '>'
-                . $childBadge . $childIcon . '<span class="' . $cTextClass . '">' . htmlspecialchars($child['title'], ENT_QUOTES) . '</span></a>';
+            $submenuHtml .= '<a class="site-submenu__link' . $cActiveClass . $cIconOnlyClass . '" href="' . htmlspecialchars($childUrl, ENT_QUOTES) . '"' . $cAriaCurrent . $cTitleAttr . MenuItem::linkAttributes($child) . '>'
+                . $childBadge . $childIcon . '<span class="' . $cTextClass . '">' . htmlspecialchars($child['title'], ENT_QUOTES) . MenuItem::newTabHint($child) . '</span></a>';
         }
 
         $isParentActive = $isDirectActive || $hasActiveChild;
@@ -251,7 +251,7 @@ if (!empty($menuItems)) {
         $menuHtml .= '<div class="site-menu__item site-menu__item--has-children'
             . ($isParentActive ? ' is-active' : '')
             . ($megaCols > 0 ? ' site-menu__item--mega' : '') . '">';
-        $menuHtml .= '<a class="site-menu__link' . $parentActiveClass . $iconOnlyClass . '" href="' . htmlspecialchars($url, ENT_QUOTES) . '"' . $parentAriaCurrent . $titleAttr . '>'
+        $menuHtml .= '<a class="site-menu__link' . $parentActiveClass . $iconOnlyClass . '" href="' . htmlspecialchars($url, ENT_QUOTES) . '"' . $parentAriaCurrent . $titleAttr . MenuItem::linkAttributes($mi) . '>'
             . $label . '</a>';
         $menuHtml .= '<button type="button" class="site-menu__toggle" aria-expanded="false" aria-label="' . $et('Открыть подменю') . '">'
             . \App\Core\Icon::render('chevron-down', 12, 'site-menu__toggle-icon', 2.5) . '</button>';

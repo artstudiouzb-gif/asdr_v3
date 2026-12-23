@@ -14,11 +14,11 @@
       "/assets/css/public-editorial-pages.css",
       "/assets/css/public-home.css"
     ],
-    "sourceSha256": "ac5c3c990baf17e87605531466f94c9c3e89a71655309d078219161985b30e71",
-    "sha256": "00802dc90ff31e877030d56963e566b4cbc2591ded1aff1edb58bd6c1736adc4",
-    "raw": 400144,
-    "gzip": 67727,
-    "brotli": 52560
+    "sourceSha256": "c74e87f3aadaf99048a80454319e8e7d05bc295f424829088dcf57f00e8a1548",
+    "sha256": "53ccc94715fb25c11f01e5eb7537a6dfc9d71e2c636a60a90a72489e46e3ccc8",
+    "raw": 400201,
+    "gzip": 67753,
+    "brotli": 52580
   },
   "js": {
     "path": "/assets/js/public.min.js",

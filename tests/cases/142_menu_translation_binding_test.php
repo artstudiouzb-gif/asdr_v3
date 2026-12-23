@@ -146,6 +146,7 @@ test('Синхронизация меню сохраняет переведён�
             'url_value' => '/catalog',
             'icon_svg' => 'home',
             'hide_title' => 1,
+            'new_tab' => 1,
             'badge_text' => 'TOP',
             'badge_pos' => 'left',
             'is_active' => 1,
@@ -200,6 +201,7 @@ test('Синхронизация меню сохраняет переведён�
         assert_same('/uz/catalog', (string) $uzTree[0]['url_value'], 'внутренний раздел сохранён в UZ-локали');
         assert_same('home', (string) $uzTree[0]['icon_svg'], 'встроенная иконка синхронизирована');
         assert_same(1, (int) $uzTree[0]['hide_title'], 'режим «только иконка» синхронизирован');
+        assert_same(1, (int) $uzTree[0]['new_tab'], '«в новой вкладке» синхронизировано');
         assert_same('left', (string) $uzTree[0]['badge_pos'], 'позиция бейджа синхронизирована');
         assert_same('/uz/catalog', MenuItem::resolveUrl($uzTree[0], 'uz'));
         assert_same(1, count($uzTree[0]['children']), 'вложенность синхронизирована');

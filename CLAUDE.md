@@ -227,6 +227,7 @@ CI, падал локально на строках соседа. Транзак
 - Прозрачная шапка лежит на кадре обложки (`blocks/hero.js`)
 - Меню раздела в сайдбаре (`App\Core\SectionMenu`)
 - Шапка/подвал (`App\Core\HeaderConfig`)
+- Ссылка меню в новой вкладке (`menu_items.new_tab`, `MenuItem::newTabHint`, тест 470)
 - Ряды карточек без дыр (`App\Core\GridBalance`)
 - Появления при скролле у нового блока по умолчанию нет — одно на страницу (`PagePresets::rhythmFor`)
 - Появление при скролле (`frontend.js`)
