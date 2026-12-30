@@ -2244,23 +2244,11 @@ body.lightbox-active { overflow: hidden; }
     .cms-columns__col .cms-block--cta .block-cta:hover,
     .imgcard:hover .imgcard__media { transform: none; }
 }/* ==========================================================================
-   Табличные цифры там, где числа выстраиваются в столбик или меняются.
-
-   У пропорциональных цифр «1» уже остальных, поэтому колонка дат в ленте
-   гуляет по горизонтали, страницы в пагинации стоят неровно, а счётчик при
-   отсчёте дёргает соседний текст на каждом шаге. tabular-nums делает все
-   цифры одной ширины — это не украшение, а устранение дрожания.
-
-   В сплошном тексте статьи их наоборот не включаем: там цифры единичны и
-   пропорциональные читаются лучше.
+   Табличные цифры — только там, где числа стоят столбиком или сменяются на
+   глазах: таблицы, страницы, номер кадра. В датах и крупных показателях они
+   вставляют вокруг «1» пустоту, и «2 100» читается с дырой посередине.
    ========================================================================== */
 
-.counter__value,
-.counter__suffix,
-.counter__prefix,
-.newsdetail-cover__stat-value,
-.newsdetail__meta-item,
-.news-card__date,
 .pager__link,
 .pager__current,
 :where(.rich-content) table td,
@@ -3591,9 +3579,9 @@ h6, .h6 { font-size: var(--font-size-h6, var(--step-0)); }
 .listing-archive { display: grid; margin-top: calc(-1 * clamp(10px, 1.6vw, 22px)); border: 1px solid var(--gov-border); border-radius: var(--radius); background: var(--gov-surface); }
 .listing-archive__row { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 14px; }
 .listing-archive__row--months { border-top: 1px solid var(--gov-border); }
-.listing-archive__label { color: var(--gov-muted); font-size: var(--step--2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.listing-archive__label { color: var(--gov-muted); font-size: var(--step--2); font-weight: 600; }
 .listing-archive__list { display: flex; flex-wrap: wrap; justify-self: start; gap: 2px; padding: 3px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--gov-ink) 5%, var(--gov-surface)); }
-.listing-archive__item { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: var(--radius-xs); color: var(--gov-ink); font-size: var(--step--2); font-variant-numeric: tabular-nums; text-decoration: none; white-space: nowrap; transition: background-color .15s ease, color .15s ease; }
+.listing-archive__item { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: var(--radius-xs); color: var(--gov-ink); font-size: var(--step--2); text-decoration: none; white-space: nowrap; transition: background-color .15s ease, color .15s ease; }
 .listing-archive__item:hover { color: var(--gov-teal-text); }
 .listing-archive__item.is-active { background: var(--gov-surface); box-shadow: var(--shadow-control); color: var(--gov-teal-text); font-weight: 600; }
 /* На телефоне подпись встаёт над рядом, а ряд листается вбок: двенадцать
@@ -4756,7 +4744,7 @@ h4.section-head__title { font-size: var(--font-size-card-title, var(--step-2)); 
 /* Год — крупно, дата — под ним. Год из строки вида «2021-yil 19-iyul»
    выделяет шаблон; строка без четырёх цифр выводится как прежде. */
 .timeline-item__year { display: flex; flex-direction: column; align-items: flex-end; text-align: end; font-family: var(--font-heading, 'Noto Serif', serif); font-size: var(--step-0); line-height: 1.35; font-weight: 700; color: var(--gov-title); transition: color 0.25s ease; }
-.timeline-item__year-num { font-size: var(--step-6); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.timeline-item__year-num { font-size: var(--step-6); line-height: 1; letter-spacing: -0.02em; }
 .timeline-item__year-date { margin-top: 6px; font-family: var(--font-family, inherit); font-size: var(--step--1); font-weight: 400; color: var(--gov-muted); }
 .timeline-item--planned .timeline-item__year { color: var(--gov-muted); }
 .timeline-item:hover .timeline-item__year { color: var(--gov-teal-text); }
@@ -5245,7 +5233,7 @@ body.design-sidebar-fixed .content-sidebar { position: static; }/* Анимац�
 .gcal-list__media picture { display: block; width: 100%; height: 100%; }
 .gcal-list__image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--media-object-position, center); }
 .gcal-list__body { display: flex; flex: 1; min-width: 0; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
-.gcal-list__date { font-weight: 700; color: var(--gov-title); font-variant-numeric: tabular-nums; }
+.gcal-list__date { font-weight: 700; color: var(--gov-title); }
 .gcal-list__time { color: var(--gov-teal-text); font-weight: 700; font-size: var(--step--2); }
 .gcal-list__link { color: var(--gov-title); font-weight: 600; text-decoration: none; }
 .gcal-list__link:hover { color: var(--gov-teal-text); }
@@ -6515,13 +6503,13 @@ body .site-header--transparent:not(.is-scrolled) .site-menu__overflow-panel > .s
 }
 .faq-topics__item:hover { color: var(--section-title-fg, var(--gov-title)); }
 .faq-topics__item[aria-pressed="true"] { background: color-mix(in srgb, var(--gov-navy) 7%, transparent); color: var(--section-title-fg, var(--gov-title)); font-weight: 600; }
-.faq-topics__count { font-variant-numeric: tabular-nums; }
+.faq-topics__count { }
 .block-faq__contact {
     display: flex; flex-direction: column; gap: 4px; width: 100%;
     padding-top: 16px; border-top: 1px solid var(--gov-border);
 }
 .block-faq__contact-label { color: var(--section-muted-fg, var(--gov-muted)); font-size: var(--step--1); }
-.block-faq__contact-value { color: var(--section-title-fg, var(--gov-title)); font-size: var(--step-1); font-weight: 600; font-variant-numeric: tabular-nums; text-decoration: none; }
+.block-faq__contact-value { color: var(--section-title-fg, var(--gov-title)); font-size: var(--step-1); font-weight: 600; text-decoration: none; }
 .block-faq__contact-link { color: var(--section-link-fg, var(--gov-teal-text)); font-weight: 600; }
 /* На телефоне колонки встают одна под другой, и контакт уходит под вопросы:
    иначе список начинался бы только со второго экрана. */

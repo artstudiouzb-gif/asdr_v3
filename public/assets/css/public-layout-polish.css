@@ -754,28 +754,9 @@ body {
     text-wrap: pretty;
 }
 
-/* Editorial tabular numerals & metric typography */
-:where(
-    .counter__number,
-    .counter__value,
-    .counter-card__number,
-    .counter-card__value,
-    .block-counters__value,
-    .stat-card__value,
-    .stat-number,
-    time,
-    .news-card__date,
-    .newslist__date,
-    .relnews-card__date,
-    .post-date,
-    .bio-career__years,
-    .stage__year,
-    table td,
-    .table td,
-    .cms-table td,
-    .stats-table td
-) {
-    font-variant-numeric: tabular-nums lining-nums;
+/* Цифры одной ширины — только в таблицах, где числа стоят столбиком. */
+:where(table td, .table td, .cms-table td, .stats-table td) {
+    font-variant-numeric: tabular-nums;
 }
 
 /* Editorial Eyebrows, Categories and Badges */

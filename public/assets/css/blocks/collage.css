@@ -89,7 +89,7 @@ a.collage__item:focus-visible { outline: 3px solid var(--gov-teal); outline-offs
     font-size: var(--step--1);
     line-height: 1.35;
 }
-.collage__info-row dd { margin: 0; font-weight: 600; text-align: end; font-variant-numeric: tabular-nums; }
+.collage__info-row dd { margin: 0; font-weight: 600; text-align: end; }
 
 /* --- Цитата --- */
 /* Текст прижат к низу, а знак кавычки стоит сверху: цитата в ячейке читается

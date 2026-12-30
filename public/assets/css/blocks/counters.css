@@ -187,7 +187,6 @@ body.design-surface-interactive .block-counters--panel-auto,
     font-size: var(--step--2);
     font-weight: 600;
     line-height: 1.4;
-    font-variant-numeric: tabular-nums;
 }
 .counter__delta--good { color: var(--gov-teal-text); }
 .counter__delta--bad { color: var(--counters-bad); }
@@ -531,7 +530,6 @@ body.design-surface-interactive .block-counters--panel-auto,
     gap: 4px 12px;
     color: var(--counters-muted);
     font-size: var(--step--2);
-    font-variant-numeric: tabular-nums;
 }
 
 /* «Шкала по годам»: число и подпись слева, линия от базы к цели справа. */
@@ -558,7 +556,6 @@ body.design-surface-interactive .block-counters--panel-auto,
     min-height: 1.4em;
     color: var(--counters-muted);
     font-size: var(--step--2);
-    font-variant-numeric: tabular-nums;
 }
 /* Год и число разведены весом, а не точкой-разделителем: строка вида
    «2023 · 41» — признак шаблонной страницы (бюджет tell_middots). */
@@ -735,7 +732,6 @@ html[data-a11y-motion="off"] .counter--goal .counter__fill { animation: none; }
     font-size: min(var(--cnum), 27cqi);
     line-height: .92;
     letter-spacing: -.035em;
-    font-variant-numeric: tabular-nums lining-nums;
     white-space: nowrap;
 }
 .block-counters--composed .counter .counter__suffix {
