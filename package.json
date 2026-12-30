@@ -18,7 +18,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@melloware/coloris": "0.26.0",
     "@playwright/test": "1.66.1",
-    "@tabler/icons-sprite": "3.61.0",
+    "@tabler/icons-sprite": "3.62.0",
     "axe-core": "^4.14.1",
     "clean-css": "5.3.3",
     "page-flip": "2.0.7",
