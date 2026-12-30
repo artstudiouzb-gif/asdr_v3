@@ -55,7 +55,7 @@ $templateCss = '#block-' . (int) $blockId . ' .contact-icons{--contact-icon-size
 <div class="block-contact-cards block-contact-cards--icons block-contact-cards--icon-bg-<?= $iconBg ?> block-contact-cards--icons-<?= htmlspecialchars($iconsAlign, ENT_QUOTES) ?>">
     <?= \App\Core\SectionHead::render(['title' => $title, 'title_class' => 'block-contact-cards__title']) ?>
     <?php if (empty($items)): ?>
-        <p class="block-contact-cards__empty"><?= htmlspecialchars(t('Контактные карточки ещё не добавлены.'), ENT_QUOTES) ?></p>
+        <?= \App\Core\EmptyState::note(t('Контактные карточки ещё не добавлены.')) ?>
     <?php else: ?>
         <ul class="contact-icons">
             <?php foreach ($items as $item): ?>
@@ -91,7 +91,7 @@ $templateCss = '#block-' . (int) $blockId . ' .contact-icons{--contact-icon-size
 <div class="block-contact-cards block-contact-cards--<?= htmlspecialchars($variant, ENT_QUOTES) ?> block-contact-cards--icon-bg-<?= $iconBg ?> block-contact-cards--panel-<?= htmlspecialchars((string) $data['panel'], ENT_QUOTES) ?>">
     <?= \App\Core\SectionHead::render(['title' => $title, 'title_class' => 'block-contact-cards__title']) ?>
     <?php if (empty($items)): ?>
-        <p class="block-contact-cards__empty"><?= htmlspecialchars(t('Контактные карточки ещё не добавлены.'), ENT_QUOTES) ?></p>
+        <?= \App\Core\EmptyState::note(t('Контактные карточки ещё не добавлены.')) ?>
     <?php else: ?>
         <div class="contact-cards">
             <?php foreach ($items as $index => $item): ?>

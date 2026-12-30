@@ -49,7 +49,7 @@ test('Список документов-ссылок: элементы и заг
     assert_contains('Фотоальбомы', $out);
 
     $empty = BlockRenderer::render(['id' => 24, 'type' => 'docs_list', 'custom_css' => null, 'data' => json_encode(['title' => '', 'items' => []])])['html'];
-    assert_contains('block-docslist__empty', $empty);
+    assert_contains('empty-note', $empty);
 });
 
 test('Блок hero: видео-фон и надзаголовок; безопасность кнопок', function () {

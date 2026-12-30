@@ -37,5 +37,5 @@ test('Блок contact_cards: модульный, карточки с ссылк
 
 test('Блок contact_cards: пустой список — заглушка', function () {
     $out = BlockRenderer::render(['id' => 13, 'type' => 'contact_cards', 'custom_css' => null, 'data' => json_encode(['title' => '', 'items' => []])]);
-    assert_contains('block-contact-cards__empty', $out['html']);
+    assert_contains('empty-note', $out['html']);
 });

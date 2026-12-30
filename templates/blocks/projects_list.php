@@ -50,7 +50,7 @@ $sizes = match ($variant) {
 <div class="block-projects block-projects--<?= $variant ?>"<?= $carousel ? ' data-carousel' : '' ?><?= $carousel && $autoplay > 0 ? ' data-carousel-autoplay="' . $autoplay . '"' : '' ?>>
     <?= $head ?>
     <?php if (empty($projects)): ?>
-        <p class="block-projects__empty"><?= htmlspecialchars(t('Проекты пока не добавлены.'), ENT_QUOTES) ?></p>
+        <?= \App\Core\EmptyState::note(t('Проекты пока не добавлены.')) ?>
     <?php else: ?>
         <div class="block-projects__grid"<?= $carousel ? ' data-carousel-track tabindex="0"' : '' ?>>
             <?php foreach ($projects as $p): ?>

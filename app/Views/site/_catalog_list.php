@@ -42,9 +42,9 @@ $qs = static function (array $overrides) use ($q, $sort): string {
 };
 ?>
 <?php if (empty($entries)): ?>
-    <p class="listing__empty">
-        <?= $q !== '' ? t('По вашему запросу ничего не найдено.') : t('В этом разделе пока нет опубликованных записей.') ?>
-    </p>
+    <?= $q !== ''
+        ? \App\Core\EmptyState::section(t('По вашему запросу ничего не найдено.'), t('Показать все записи'), $baseUrl, t('Проверьте написание или попробуйте другое слово.'))
+        : \App\Core\EmptyState::section(t('В этом разделе пока нет опубликованных записей.'), t('На главную'), Locale::url('/')) ?>
 <?php else: ?>
     <p class="catlist-count"><?= htmlspecialchars(t('Найдено:'), ENT_QUOTES) ?> <b><?= (int) $total ?></b></p>
     <div class="catlist<?= $isEvents ? ' catlist--events' : '' ?>">

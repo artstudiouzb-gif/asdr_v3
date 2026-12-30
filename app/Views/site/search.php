@@ -41,13 +41,16 @@ require __DIR__ . '/_header.php';
     <?php if ($query !== '' && mb_strlen($query) < 2): ?>
         <p class="site-search-page__hint"><?= htmlspecialchars(t('Введите не менее двух символов.'), ENT_QUOTES) ?></p>
     <?php elseif ($query !== ''): ?>
-        <p class="site-search-page__count">
-            <?php if (empty($results)): ?>
-                <?= htmlspecialchars(t('По запросу'), ENT_QUOTES) ?> «<?= htmlspecialchars($query, ENT_QUOTES) ?>» <?= htmlspecialchars(t('ничего не найдено.'), ENT_QUOTES) ?>
-            <?php else: ?>
-                <?= htmlspecialchars(t('Найдено результатов:'), ENT_QUOTES) ?> <?= $total ?>
-            <?php endif; ?>
-        </p>
+        <?php if (empty($results)): ?>
+            <?= \App\Core\EmptyState::section(
+                t('По запросу') . ' «' . $query . '» ' . t('ничего не найдено.'),
+                t('На главную'),
+                Locale::url('/'),
+                t('Проверьте написание или попробуйте другое слово.')
+            ) ?>
+        <?php else: ?>
+            <p class="site-search-page__count"><?= htmlspecialchars(t('Найдено результатов:'), ENT_QUOTES) ?> <?= $total ?></p>
+        <?php endif; ?>
         <?php if (count($counts) > 1): ?>
             <nav class="listing-filter" aria-label="<?= htmlspecialchars(t('Вид материала'), ENT_QUOTES) ?>">
                 <a class="listing-filter__item<?= $type === '' ? ' is-active" aria-current="true' : '' ?>" href="<?= htmlspecialchars($searchUrl(), ENT_QUOTES) ?>"><?= htmlspecialchars(t('Все'), ENT_QUOTES) ?> <span><?= $grandTotal ?></span></a>

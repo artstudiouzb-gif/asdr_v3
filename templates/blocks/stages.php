@@ -113,7 +113,7 @@ if ($layout === 'list') {
         <div class="block-timeline__layout">
             <div class="timeline-card">
                 <?php if ($items === []): ?>
-                    <p class="block-timeline__empty"><?= htmlspecialchars(t('События ещё не добавлены.'), ENT_QUOTES) ?></p>
+                    <?= \App\Core\EmptyState::note(t('События ещё не добавлены.')) ?>
                 <?php else: ?>
                     <ol class="timeline-list">
                         <?php foreach ($items as $index => $item): ?>
@@ -209,7 +209,7 @@ if ($carousel) {
         'tools' => $navHtml,
     ]) ?>
     <?php if ($items === []): ?>
-        <p class="block-stages__empty"><?= htmlspecialchars(t('Этапы ещё не добавлены.'), ENT_QUOTES) ?></p>
+        <?= \App\Core\EmptyState::note(t('Этапы ещё не добавлены.')) ?>
     <?php else: ?>
         <?php // role="group" здесь ставить нельзя: он вытесняет роль списка у <ol>,
               // и каждый <li> остаётся без родителя-списка (axe: listitem).

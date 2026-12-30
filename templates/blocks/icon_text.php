@@ -67,7 +67,7 @@ if ($labelGap > 0) {
     ]) ?>
 
     <?php if ($items === []): ?>
-        <p class="block-icon-text__empty"><?= $esc(t('Карточки ещё не добавлены.')) ?></p>
+        <?= \App\Core\EmptyState::note(t('Карточки ещё не добавлены.')) ?>
     <?php else: ?>
         <div class="icon-text__grid">
             <?php foreach ($items as $index => $item): ?>

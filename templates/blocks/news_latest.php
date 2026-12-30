@@ -17,7 +17,7 @@ $templateCss = \App\Core\GridBalance::css($blockId, '.block-news__grid', '.news-
 <div class="block-news">
     <?= $head ?>
     <?php if (empty($news)): ?>
-        <p class="block-news__empty"><?= htmlspecialchars(t('Новостей пока нет.'), ENT_QUOTES) ?></p>
+        <?= \App\Core\EmptyState::note(t('Новостей пока нет.')) ?>
     <?php else: ?>
         <div class="block-news__grid">
             <?php foreach ($news as $item): ?>

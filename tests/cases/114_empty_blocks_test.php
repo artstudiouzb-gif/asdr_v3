@@ -45,7 +45,7 @@ test('Пустота считается по содержимому, а не т�
     // Заготовки состояний с атрибутом hidden браузер не рисует, содержимым они
     // не считаются: иначе пустой блок FAQ «оживал» из-за скрытой подписи
     // «Ничего не найдено» и оставлял на странице секцию с отступами.
-    assert_true(BlockRenderer::isVisuallyEmpty('<p class="block-faq__empty" data-faq-empty hidden>Ничего не найдено.</p>'));
+    assert_true(BlockRenderer::isVisuallyEmpty('<p class="empty-note" data-faq-empty hidden>Ничего не найдено.</p>'));
     assert_true(BlockRenderer::isVisuallyEmpty('<form hidden><input type="email"></form>'));
     // Но соседний видимый текст пустоту снимает.
     assert_false(BlockRenderer::isVisuallyEmpty('<div><p hidden>скрыто</p><p>видно</p></div>'));

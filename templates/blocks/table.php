@@ -36,7 +36,7 @@ $regionLabel = $title !== '' ? TitleMarkup::plain($title) : t('Таблица');
         <h2 class="section-head__title block-table__title" id="table-<?= (int) $blockId ?>-title"><?= TitleMarkup::html($title) ?></h2>
     <?php endif; ?>
     <?php if ($rows === []): ?>
-        <p class="block-table__empty"><?= htmlspecialchars(t('Таблица не заполнена.'), ENT_QUOTES) ?></p>
+        <?= \App\Core\EmptyState::note(t('Таблица не заполнена.')) ?>
     <?php else: ?>
         <div class="block-table__scroll" role="region" tabindex="0" aria-label="<?= htmlspecialchars($regionLabel, ENT_QUOTES) ?>">
             <table class="<?= $tableClasses ?>">
