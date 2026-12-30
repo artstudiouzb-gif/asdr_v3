@@ -124,8 +124,8 @@ test('Панель подключает свой шрифт на каждом э
     $fontCss = (string) file_get_contents(APP_ROOT . '/public/assets/css/noto-sans.css');
     assert_contains('font-weight: 400 700;', $fontCss, 'лицо объявляет диапазон весов');
     assert_true(
-        substr_count($fontCss, '@font-face') === 3,
-        'три лица — по одному на подмножество, а не по одному на вес'
+        substr_count($fontCss, '@font-face') === 4,
+        'четыре лица — по одному на подмножество, а не по одному на вес'
     );
 
     $admin = (string) file_get_contents(APP_ROOT . '/public/assets/css/admin.css');

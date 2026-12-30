@@ -34,6 +34,9 @@ final class InstagramFeed
 {
     public const MAX_POSTS = 24;
 
+    /** Кадр в ленте — плитка до 400px: 800px хватает и экрану двойной плотности. */
+    private const IMAGE_WIDTH = 800;
+
     private const POSTS_KEY = 'instagram_feed_posts';
 
     private const FACEBOOK_GRAPH = 'https://graph.facebook.com/v19.0';
@@ -237,14 +240,25 @@ final class InstagramFeed
 
         $posts = [];
         $added = 0;
+        $replaced = 0;
         foreach ($fetch['items'] as $item) {
-            $image = $known[$item['id']]['image'] ?? '';
-            if ($image === '') {
-                $image = (string) RemoteImage::import($item['remote'], 'instagram-' . $item['id'], $userId, 'InstagramFeed');
-                if ($image === '') {
+            $stored = $known[$item['id']]['image'] ?? '';
+            $image = $stored;
+            if ($stored === '' || self::oversized($stored)) {
+                $fresh = (string) RemoteImage::import(
+                    $item['remote'],
+                    'instagram-' . $item['id'],
+                    $userId,
+                    'InstagramFeed',
+                    RemoteImage::MAX_BYTES,
+                    self::IMAGE_WIDTH
+                );
+                if ($fresh !== '') {
+                    $image = $fresh;
+                    $stored === '' ? $added++ : $replaced++;
+                } elseif ($stored === '') {
                     continue;
                 }
-                $added++;
             }
             $posts[] = [
                 'id' => $item['id'],
@@ -270,7 +284,7 @@ final class InstagramFeed
         }
         // Блоки страниц лежат в кэше до правки контента, а новый пост — не
         // правка: без сброса лента на главной стояла бы до следующего сохранения.
-        if ($added > 0 || count($posts) !== count($known)) {
+        if ($added > 0 || $replaced > 0 || count($posts) !== count($known)) {
             Cache::forgetPrefix('page:');
         }
 
@@ -524,6 +538,18 @@ final class InstagramFeed
         Setting::set('instagram_feed_token_refreshed', (string) time());
 
         return $fresh;
+    }
+
+    /**
+     * Кадр скачан до появления предела ширины. Такой берётся заново, а не
+     * ужимается на месте: редактор мог поставить тот же файл в материал, и
+     * прежняя копия удалится, только если больше нигде не нужна (dropImage).
+     */
+    private static function oversized(string $url): bool
+    {
+        $size = Media::dimensions($url);
+
+        return $size !== null && $size[0] > self::IMAGE_WIDTH && Uploader::canLimitWidth($size[0], $size[1]);
     }
 
     /**

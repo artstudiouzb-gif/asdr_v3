@@ -27,8 +27,9 @@ final class RemoteImage
      * исключения: один недоставшийся кадр не должен обрывать весь импорт.
      *
      * @param string $basename имя файла без расширения (расширение — по содержимому)
+     * @param int<1, max>|null $maxWidth ужать до этой ширины (null — хранить как пришёл)
      */
-    public static function import(string $url, string $basename, ?int $userId, string $context, int $maxBytes = self::MAX_BYTES): ?string
+    public static function import(string $url, string $basename, ?int $userId, string $context, int $maxBytes = self::MAX_BYTES, ?int $maxWidth = null): ?string
     {
         $tmp = null;
         $named = null;
@@ -54,6 +55,9 @@ final class RemoteImage
                 return null;
             }
             $tmp = null;
+            if ($maxWidth !== null) {
+                Uploader::limitWidth($named, $maxWidth);
+            }
             $file = Uploader::storeFromPath(
                 $named,
                 $basename . '.' . $ext,

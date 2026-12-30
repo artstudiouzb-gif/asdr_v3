@@ -41,6 +41,28 @@ test('в поставке ровно четыре семейства, все с�
     }
 });
 
+test('узбекские Ğ и Ş приходят из шрифта, а не с устройства посетителя', function (): void {
+    foreach (['medeo-sans', 'medeo-serif', 'noto-sans', 'noto-serif'] as $slug) {
+        $css = (string) file_get_contents(APP_ROOT . '/public/assets/css/' . $slug . '.css');
+        preg_match_all('/unicode-range:\s*([^;]+);/', $css, $ranges);
+        foreach ([0x011E, 0x011F, 0x015E, 0x015F] as $code) {
+            $covered = false;
+            foreach (explode(',', implode(',', $ranges[1])) as $range) {
+                $ends = explode('-', str_replace('U+', '', trim($range)));
+                $covered = $covered || (hexdec($ends[0]) <= $code && $code <= hexdec($ends[1] ?? $ends[0]));
+            }
+            assert_true($covered, sprintf('%s: буква U+%04X не объявлена ни одним файлом', $slug, $code));
+        }
+    }
+
+    // Скачанные семейства: latin-ext попадает в копию, но не обязателен.
+    $face = static fn (string $subset): string => "/* {$subset} */\n@font-face {\n font-family: 'X';\n font-style: normal;\n"
+        . " font-weight: 400;\n src: url(https://fonts.gstatic.com/{$subset}.woff2) format('woff2');\n unicode-range: U+0100;\n}\n";
+    $parse = new ReflectionMethod(LocalGoogleFonts::class, 'parseFaces');
+    $faces = $parse->invoke(null, $face('vietnamese') . $face('latin-ext') . $face('latin'));
+    assert_same(['latin-ext', 'latin'], array_column($faces, 'subset'));
+});
+
 test('выбранный каталог подключается только локально и без повторов', function (): void {
     $installed = LocalGoogleFonts::installSelected(['noto-sans', 'noto-sans']);
     assert_true($installed['ok'], $installed['error']);

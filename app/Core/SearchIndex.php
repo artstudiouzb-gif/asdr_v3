@@ -382,6 +382,7 @@ final class SearchIndex
         foreach (Database::rows($pdo->query('SELECT album_id, lang, title, description FROM photo_album_translations')) as $t) {
             $translations[(int) $t['album_id']][(string) $t['lang']] = $t;
         }
+        $default = Language::defaultCode();
         $captions = [];
         foreach (Database::rows($pdo->query("SELECT album_id, caption FROM photo_album_images WHERE caption <> ''")) as $c) {
             $captions[(int) $c['album_id']][] = (string) $c['caption'];
@@ -390,6 +391,11 @@ final class SearchIndex
         foreach ($albums as $a) {
             foreach ($langs as $lang) {
                 $t = $translations[(int) $a['id']][$lang] ?? [];
+                // Непереведённый альбом на этом языке отвечает 404 — в выдаче
+                // ему не место (то же правило у списков PhotoAlbum).
+                if ($lang !== $default && trim(($t['title'] ?? '') . ($t['description'] ?? '')) === '') {
+                    continue;
+                }
                 $description = trim((string) ($t['description'] ?? '')) !== '' ? (string) $t['description'] : (string) $a['description'];
                 $out[] = self::row(
                     'album', (int) $a['id'], $lang, Lang::t('Фотоальбом', $lang),
