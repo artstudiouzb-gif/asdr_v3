@@ -24,14 +24,14 @@
 
 /* ---------- Ведущая карточка ---------- */
 .cards-lead { display: grid; grid-template-columns: 1.25fr 1fr 1fr; grid-template-rows: repeat(2, minmax(190px, auto)); grid-auto-rows: auto; gap: var(--card-gap, 16px); }
-.cards-lead__item { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 26px; border-radius: var(--radius); background: var(--gov-surface); border: 1px solid var(--gov-border); transition: border-color .2s ease, transform .2s ease; }
+.cards-lead__item { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 26px; border-radius: var(--radius); background: var(--gov-surface); border: 1px solid var(--gov-border); box-shadow: var(--card-shadow); transition: border-color .2s ease, transform .2s ease; }
 a.cards-lead__item:hover { border-color: var(--gov-teal); transform: translateY(-2px); }
 .cards-lead__icon { --icon-line: var(--gov-title); --icon-accent: var(--gov-teal); color: var(--gov-teal-text); }
 .cards-lead__icon svg { width: var(--cards-icon, var(--icon-own-size, 28px)); height: var(--cards-icon, var(--icon-own-size, 28px)); }
 .cards-lead__body { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
 .cards-lead__title { font-size: var(--step-2); line-height: 1.3; color: var(--gov-title); }
 .cards-lead__text { color: var(--gov-muted); font-size: var(--step--1); }
-.cards-lead__item:first-child { grid-row: span 2; padding: clamp(28px, 3vw, 40px); overflow: hidden; isolation: isolate; background: var(--gov-navy); border-color: transparent; color: #fff; }
+.cards-lead__item:first-child { grid-row: span 2; padding: clamp(28px, 3vw, 40px); overflow: hidden; isolation: isolate; background: var(--navy-depth), var(--gov-navy); border-color: transparent; color: #fff; }
 .cards-lead__item:first-child .cards-lead__icon { --icon-line: #fff; --icon-stroke: 2.5px; --icon-art: 2.5; color: var(--gov-teal); }
 .cards-lead__item:first-child .cards-lead__icon svg { width: var(--cards-icon-first, 64px); height: var(--cards-icon-first, 64px); }
 .cards-lead__headline { color: #fff; font-size: var(--step-7); line-height: 1.15; max-width: 16ch; }

@@ -69,6 +69,12 @@
     /* Эмблема агентства: восьмиконечная звезда-гирих. Отдельным файлом,
        а не data-URI: маска в 5 КБ раздувала бы каждый билд CSS. */
     --gov-emblem: url("../img/emblem.svg");
+    /* Глубина вместо ровной заливки: переход тона из цветов «Дизайна», без
+       узоров. Доли подобраны по контрасту (тест 473): ссылка акцентом на
+       светлой секции держит 4.5:1 до 8% акцента в верхней точке. */
+    --navy-depth: radial-gradient(110% 90% at 100% 0, color-mix(in srgb, var(--gov-teal) 24%, var(--gov-navy)), transparent 64%);
+    --section-tint: linear-gradient(color-mix(in srgb, var(--gov-teal) 8%, var(--gov-bg)), color-mix(in srgb, var(--gov-teal) 2%, var(--gov-bg)));
+    --section-light: linear-gradient(var(--gov-surface), color-mix(in srgb, var(--gov-teal) 8%, var(--gov-surface)));
 
     /* ------------------------------------------------------------------
        Шкалы дизайн-системы.
@@ -4189,7 +4195,7 @@ body.has-transparent-header .hero .content-crumbs--on-hero { top: clamp(88px, 11
    190 × 16/9 = 338px при колонке 317px — в двух колонках телефона карточка
    вылезала за край экрана (замерено на 690px: ширина страницы 692px). */
 
-.imgcard { position: relative; display: block; justify-self: stretch; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; text-decoration: none; color: #fff; isolation: isolate; }
+.imgcard { position: relative; display: block; justify-self: stretch; aspect-ratio: 16 / 9; border-radius: var(--radius); box-shadow: var(--card-shadow); overflow: hidden; text-decoration: none; color: #fff; isolation: isolate; }
 .imgcard__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--gov-navy) center/cover no-repeat; transform: scale(1.001); transition: transform .7s cubic-bezier(.22, 1, .36, 1); will-change: transform; }
 .imgcard:hover .imgcard__media { transform: scale(1.04); }/* Карточка без изображения: фирменная подложка с эмблемой вместо пустой
    тёмной плашки. Материалы без картинки встречаются всегда, и выглядеть они
@@ -4483,7 +4489,7 @@ h4.section-head__title { font-size: var(--font-size-card-title, var(--step-2)); 
 
 .cms-block--bg { position: relative; z-index: 0; }
 .cms-block--bg-light { background: var(--gov-surface); }
-.cms-block--bg-tint { background: color-mix(in srgb, var(--gov-navy) 5%, var(--gov-bg)); }/* Цвет текста секции — переменные, а не прямой color у потомков. Прямое
+.cms-block--bg-tint { background: var(--section-tint); }/* Цвет текста секции — переменные, а не прямой color у потомков. Прямое
    правило вида «.cms-block--bg-navy h3 { color:#fff }» добивало до заголовка
    внутри белой карточки, и он становился белым на белом. Переменную же
    карточка объявляет заново для своего поддерева (см. .cms-block--bg-navy
@@ -4513,8 +4519,8 @@ h4.section-head__title { font-size: var(--font-size-card-title, var(--step-2)); 
 .cms-block--fullwidth::before {
     content: ''; position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; z-index: -1;
 }
-.cms-block--fullwidth.cms-block--bg-light::before { background: var(--gov-surface); }
-.cms-block--fullwidth.cms-block--bg-tint::before { background: color-mix(in srgb, var(--gov-navy) 5%, var(--gov-bg)); }
+.cms-block--fullwidth.cms-block--bg-light::before { background: var(--section-light); }
+.cms-block--fullwidth.cms-block--bg-tint::before { background: var(--section-tint); }
 .cms-block--fullwidth.cms-block--bg-navy::before { background: var(--gov-navy); }/* Минимальная высота секции: нужна фотографии-фону — по содержимому секция
    сжимается до полоски, и от кадра остаётся горизонт. Содержимое центрируется
    по вертикали, иначе текст прилипает к верхней грани. *//* --- Фоновая надпись секции ---
@@ -5288,13 +5294,13 @@ body.design-sidebar-fixed .content-sidebar { position: static; }/* Анимац�
 .block-ctaband--custom-text .ctaband__icon { color: var(--ctaband-text); border-color: color-mix(in srgb, var(--ctaband-text) 45%, transparent); }
 .block-ctaband--custom-btn .ctaband__button { background: var(--ctaband-btn); color: var(--ctaband-btn-fg, #fff); }/* ============================================================================
    8. СЛУЖЕБНЫЕ БЛОКИ, САЙДБАРЫ И ФОРМЫ (Forms, Footer, Captchas, Touch targets)
-   ============================================================================ *//* --- Подписка / футер: глубокий navy без градиента --- */
+   ============================================================================ *//* --- Подписка / футер: глубокий navy; у футера переход тона (--navy-depth) --- */
 
 .subscribe-block, .block-subscribe .subscribe-block {
     background: var(--gov-navy); border: 0; border-radius: var(--radius); box-shadow: none;
 }
 .site-footer--columns {
-    background: color-mix(in srgb, var(--gov-navy) 92%, #000); border-top: 0; color: rgba(255,255,255,.85);
+    background: var(--navy-depth), color-mix(in srgb, var(--gov-navy) 92%, #000); border-top: 0; color: rgba(255,255,255,.85);
 }
 .site-footer--columns .site-footer__heading { color: #fff; }
 .site-footer--columns .site-footer__heading::after { background: var(--gov-teal); }
