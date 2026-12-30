@@ -6,7 +6,8 @@ declare(strict_types=1);
  * Проверка редакционной верстки, типографики и улучшения вариантов блока новостей.
  *
  * Требования:
- * 1. Типографика: text-wrap: balance для заголовков, tabular-nums для счетчиков и дат.
+ * 1. Типографика: text-wrap: balance для заголовков, табличные цифры только в таблицах и у
+ *    сменяющихся чисел: в датах и показателях они дают дыру вокруг «1».
  * 2. Выравнивание карточек (flex baseline alignment) и пружинная анимация (--ease-spring).
  * 3. Варианты блока новостей (columns, cards, mosaic):
  *    - пропорция обложки 16 / 10 для columns;
@@ -16,13 +17,15 @@ declare(strict_types=1);
  * 4. Мобильная эргономика (touch targets >= 44px на pointer: coarse).
  */
 
-test('public-layout-polish.css содержит редакционную типографику и tabular-nums', function () {
+test('public-layout-polish.css содержит редакционную типографику, а табличные цифры не попадают в даты и показатели', function () {
     $css = (string) file_get_contents(APP_ROOT . '/public/assets/css/public-layout-polish.css');
 
     assert_contains('text-wrap: pretty;', $css, 'Текстовые блоки должны использовать text-wrap: pretty для исключения висячих строк');
-    assert_contains('font-variant-numeric: tabular-nums lining-nums;', $css, 'Числа и даты должны быть моноширинными');
+    foreach (['counters', 'news-feature', 'documents', 'collage'] as $block) {
+        $blockCss = (string) file_get_contents(APP_ROOT . '/public/assets/css/blocks/' . $block . '.css');
+        assert_not_contains('tabular-nums', $blockCss, $block . ': даты и показатели набираются обычными цифрами');
+    }
     assert_contains('--ease-spring: cubic-bezier(0.16, 1, 0.3, 1);', $css, 'Пружинная физика должна быть объявлена в :root');
-    assert_contains('.counter__number', $css, 'Счетчики должны входить в правило tabular-nums');
     assert_contains('min-height: 44px;', $css, 'Интективные элементы на тач-экранах должны быть не менее 44px');
 });
 
