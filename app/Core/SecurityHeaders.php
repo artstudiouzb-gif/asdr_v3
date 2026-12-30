@@ -32,6 +32,8 @@ final class SecurityHeaders
 
         $path ??= parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
+        // Версия PHP посетителю не нужна, а сканеру подсказывает, что пробовать.
+        header_remove('X-Powered-By');
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: SAMEORIGIN');
         header('Referrer-Policy: strict-origin-when-cross-origin');

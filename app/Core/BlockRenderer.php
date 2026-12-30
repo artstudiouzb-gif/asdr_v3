@@ -1107,7 +1107,7 @@ final class BlockRenderer
                 $videoTotal = \App\Models\Video::publishedTotal();
             }
             if ($paginate && ($mediaSource === 'albums' || $mediaSource === 'media')) {
-                $photoTotal = \App\Models\PhotoAlbum::publishedTotal();
+                $photoTotal = \App\Models\PhotoAlbum::publishedTotal($lang);
             }
 
             // Пустой список вкладкой не становится: адрес с её именем не

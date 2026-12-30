@@ -21,6 +21,13 @@ final class LocalGoogleFonts
     private const PUBLIC_DIR = '/public/uploads/public/google-fonts';
     private const PUBLIC_URL = '/uploads/public/google-fonts';
     private const REQUIRED_SUBSETS = ['cyrillic-ext', 'cyrillic', 'latin'];
+    /**
+     * Берётся, если есть у семейства, но не требуется: в нём узбекские Ğğ и Şş
+     * нового алфавита. Без него эти буквы рисует системный шрифт посетителя.
+     */
+    private const OPTIONAL_SUBSETS = ['latin-ext'];
+    /** Копии без этой пометки собраны до latin-ext и при сохранении дизайна скачиваются заново. */
+    private const COPY_MARK = 'subsets: cyrillic-ext, cyrillic, latin-ext, latin';
     private const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
         . 'AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36';
     private const MAX_FONT_BYTES = 3_145_728;
@@ -59,6 +66,12 @@ final class LocalGoogleFonts
             }
 
             $error = self::install($slug);
+            if ($error !== null && self::installedReady($slug)) {
+                // Обновить прежнюю копию не вышло, но она рабочая: сохранение
+                // дизайна из-за недоступного Google не срываем.
+                Logger::warning('Копия Google Font не обновлена.', ['slug' => $slug, 'error' => $error]);
+                continue;
+            }
             if ($error !== null) {
                 Logger::warning('Не удалось локализовать Google Font.', ['slug' => $slug, 'error' => $error]);
                 return [
@@ -139,7 +152,7 @@ final class LocalGoogleFonts
 
     private static function install(string $slug): ?string
     {
-        if (self::installedReady($slug)) {
+        if (self::installedCurrent($slug)) {
             return null;
         }
 
@@ -160,7 +173,7 @@ final class LocalGoogleFonts
         }
 
         try {
-            if (self::installedReady($slug)) {
+            if (self::installedCurrent($slug)) {
                 return null;
             }
 
@@ -218,7 +231,7 @@ final class LocalGoogleFonts
                     . "    src: url('" . $localFiles[$face['url']] . "') format('woff2');\n"
                     . '    unicode-range: ' . $face['unicode_range'] . ";\n}";
             }
-            $css = "/* Локальная копия выбранного шрифта; внешних запросов нет. */\n\n"
+            $css = "/* Локальная копия выбранного шрифта; внешних запросов нет. */\n/* " . self::COPY_MARK . " */\n\n"
                 . implode("\n\n", $blocks) . "\n";
             if (!self::atomicWrite($directory . '/font.css', $css)) {
                 return 'сервер не может записать локальный CSS шрифта';
@@ -238,7 +251,7 @@ final class LocalGoogleFonts
         $faces = [];
         foreach ($matches as $match) {
             $subset = trim($match[1]);
-            if (!in_array($subset, self::REQUIRED_SUBSETS, true)) {
+            if (!in_array($subset, [...self::REQUIRED_SUBSETS, ...self::OPTIONAL_SUBSETS], true)) {
                 continue;
             }
             $block = $match[2];
@@ -343,6 +356,18 @@ final class LocalGoogleFonts
         }
 
         return self::coverageError($slug, self::parseFaces($css)) === null;
+    }
+
+    /**
+     * Готова и собрана по нынешнему набору подмножеств.
+     *
+     * @phpstan-impure
+     */
+    private static function installedCurrent(string $slug): bool
+    {
+        $css = (string) @file_get_contents(self::root() . self::PUBLIC_DIR . '/' . $slug . '/font.css');
+
+        return str_contains($css, self::COPY_MARK) && self::installedReady($slug);
     }
 
     private static function bundledReady(string $slug): bool

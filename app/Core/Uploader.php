@@ -566,6 +566,58 @@ final class Uploader
     }
 
     /**
+     * Ужимает JPEG/PNG/WebP до заданной ширины на месте. Нужен кадрам, которые сайт
+     * скачал сам и показывает плиткой: настройка «Сжимать фотографии» бережёт
+     * снимки редактора, а здесь оригинал на 4096px уходил бы в карточку 240px.
+     * Не вышло уменьшить — файл остаётся прежним.
+     *
+     * @param int<1, max> $maxWidth
+     */
+    public static function limitWidth(string $path, int $maxWidth): bool
+    {
+        $info = @getimagesize($path);
+        if ($info === false || $info[0] <= $maxWidth || !self::canLimitWidth($info[0], $info[1])) {
+            return false;
+        }
+        $src = match ($info[2]) {
+            IMAGETYPE_JPEG => @imagecreatefromjpeg($path),
+            IMAGETYPE_PNG => @imagecreatefrompng($path),
+            IMAGETYPE_WEBP => @imagecreatefromwebp($path),
+            default => false,
+        };
+        if ($src === false) {
+            return false;
+        }
+        $height = max(1, (int) round($info[1] * ($maxWidth / $info[0])));
+        $down = imagecreatetruecolor($maxWidth, $height);
+        if ($info[2] !== IMAGETYPE_JPEG) {
+            imagealphablending($down, false);
+            imagesavealpha($down, true);
+        }
+        imagecopyresampled($down, $src, 0, 0, 0, 0, $maxWidth, $height, $info[0], $info[1]);
+        // Через временный файл: оборванная запись не оставит битый кадр.
+        $tmp = $path . '.tmp';
+        $written = match ($info[2]) {
+            IMAGETYPE_JPEG => @imagejpeg($down, $tmp, 88),
+            IMAGETYPE_PNG => @imagepng($down, $tmp),
+            default => @imagewebp($down, $tmp, self::webpQuality()),
+        };
+        if (!$written || (int) @filesize($tmp) === 0 || !@rename($tmp, $path)) {
+            @unlink($tmp);
+            return false;
+        }
+        @chmod($path, 0644);
+        clearstatcache(true, $path);
+
+        return true;
+    }
+
+    public static function canLimitWidth(int $width, int $height): bool
+    {
+        return extension_loaded('gd') && self::imageDecodable($width, $height);
+    }
+
+    /**
      * Записывает webp-вариант и **сразу открывает его на чтение**.
      *
      * Файл, созданный самим PHP, получает права по umask — на части хостингов
