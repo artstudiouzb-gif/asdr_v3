@@ -83,6 +83,8 @@ test('Instagram: пустая лента не выводит ни блока, н
     ]);
     assert_contains('widget-instagram', $filled);
     assert_not_contains('ig-feed__caption', $filled, 'в сайдбаре подписей нет — только кадры');
+    assert_contains('@asdr_uz</span>', $filled, 'под кадрами видно, чей это аккаунт');
+    assert_same(1, substr_count($filled, 'href="https://www.instagram.com/asdr_uz/"'), 'имя и «Подписаться» — одна ссылка');
 });
 
 test('Instagram: пост узнаётся по ссылке, с какого бы адреса она ни была скопирована', function () {

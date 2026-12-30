@@ -132,11 +132,11 @@
     },
     "/assets/css/blocks/instagram-feed.css": {
       "path": "/assets/css/blocks/instagram-feed.min.css",
-      "sourceSha256": "0404a7e37389bb0821c20f74085c0b034933739cd3f3c2e147ddf8ae5eddc63c",
-      "sha256": "f2e3b75ad39d069069f5d4186ef2b84a5431f0047cf9f2550451bfebd0206819",
-      "raw": 4460,
-      "gzip": 1409,
-      "brotli": 1189
+      "sourceSha256": "0a71275ddb6d28ec0321f30677ae28db827746b8d836be0731ede104fd8dbcd4",
+      "sha256": "d060f6e66fd3f6840f6b4a297630e5d54f7eada32685aaebe5ff7c1765678551",
+      "raw": 5755,
+      "gzip": 1638,
+      "brotli": 1393
     },
     "/assets/css/blocks/leader-card.css": {
       "path": "/assets/css/blocks/leader-card.min.css",
