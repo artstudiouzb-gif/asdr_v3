@@ -70,7 +70,7 @@ test('Партиал списка новостей: карточки, пагин
     assert_not_contains('listing-pager', $home, 'одна страница — пагинация не нужна');
 
     $empty = View::renderPartial('site/_news_list', ['items' => [], 'page' => 1, 'pages' => 1, 'category' => '']);
-    assert_contains('listing__empty', $empty);
+    assert_contains('empty-state', $empty);
 });
 
 test('Страница новостей включает тот же партиал в области результатов', function () {

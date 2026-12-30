@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 test('render_view: у каждого рендера своя область видимости и честный вывод', function (): void {
     $html = render_view('app/Views/site/_news_list.php', ['items' => [], 'page' => 1, 'pages' => 1, 'category' => '']);
-    assert_contains('listing__empty', $html, 'пустая лента говорит, что новостей нет');
+    assert_contains('empty-state', $html, 'пустая лента говорит, что новостей нет');
 
     $html = render_view('app/Views/site/_news_list.php', ['items' => sample_news_rows(2), 'page' => 1, 'pages' => 1, 'category' => '']);
     assert_same(2, substr_count($html, '<a class="relnews-card '), 'две записи — две карточки');

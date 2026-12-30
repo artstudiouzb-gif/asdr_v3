@@ -51,6 +51,6 @@ test('Новости колонками: пустая лента не созда
     ob_start();
     require APP_ROOT . '/templates/blocks/news_feature.php';
     $html = (string) ob_get_clean();
-    assert_contains('block-newsfeat__empty', $html);
+    assert_contains('empty-note', $html);
     assert_not_contains('class="news-column"', $html);
 });

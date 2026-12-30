@@ -82,7 +82,7 @@ $sideFields = array_values(array_filter(
                     <div class="catdetail__text rich-content"><?= $val ?></div>
                 </section>
             <?php endforeach; ?>
-            <?php if (!$hasMain): ?><p class="catdetail__empty"><?= htmlspecialchars(t('Описание не заполнено.'), ENT_QUOTES) ?></p><?php endif; ?>
+            <?php if (!$hasMain): ?><?= \App\Core\EmptyState::note(t('Описание не заполнено.')) ?><?php endif; ?>
         </div>
 
         <aside class="catdetail__aside">

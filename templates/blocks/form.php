@@ -37,7 +37,7 @@ $getFieldIcon = static function (string $fieldType, string $fieldName, string $f
 ?>
 <div class="block-form">
     <?php if ($form === null): ?>
-        <p class="block-form__missing"><?= htmlspecialchars(t('Форма не найдена или ещё не выбрана в настройках блока.'), ENT_QUOTES) ?></p>
+        <?= \App\Core\EmptyState::note(t('Форма не найдена или ещё не выбрана в настройках блока.')) ?>
     <?php else: ?>
         <?php if (!empty($form['name'])): ?><h2><?= htmlspecialchars($form['name'], ENT_QUOTES) ?></h2><?php endif; ?>
         <?php $hasFile = false; foreach ($form['fields'] as $f) { if (($f['type'] ?? '') === 'file') { $hasFile = true; break; } } ?>

@@ -22,7 +22,7 @@ require __DIR__ . '/_header.php';
     </header>
 
     <?php if (empty($albums)): ?>
-        <p class="content-list__empty"><?= htmlspecialchars(t('Альбомов пока нет.'), ENT_QUOTES) ?></p>
+        <?= \App\Core\EmptyState::section(t('Альбомов пока нет.'), t('На главную'), Locale::url('/')) ?>
     <?php else: ?>
         <div class="albums-grid">
             <?php foreach ($albums as $album): ?>

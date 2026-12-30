@@ -67,7 +67,6 @@
 .block-table__grid--bordered tr:first-child > * { border-top: 0; }
 .block-table__grid--bordered tr:last-child > * { border-bottom: 0; }
 
-.block-table__empty { color: var(--gov-muted); font-size: var(--step--1); }
 
 /* На телефоне столбцы не сжимаются до нечитаемого: пусть лучше таблица
    прокручивается вбок внутри своей рамки. */

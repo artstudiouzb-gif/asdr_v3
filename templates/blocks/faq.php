@@ -109,7 +109,7 @@ $hasContact = $contactValue !== '' || ($contactLinkText !== '' && $contactLinkUr
             </details>
         <?php endforeach; ?>
     </div>
-    <p class="block-faq__empty" data-faq-empty hidden><?= htmlspecialchars(t('Ничего не найдено.'), ENT_QUOTES) ?></p>
+    <p class="empty-note" data-faq-empty hidden><?= htmlspecialchars(t('Ничего не найдено.'), ENT_QUOTES) ?></p>
     <?php if ($split): ?></div><?php endif; ?>
 </div>
 

@@ -54,6 +54,12 @@ test('Образцы: блок с образцом виден на страни�
             'id' => 500 + $i, 'type' => $type, 'custom_css' => '',
             'data' => json_encode($data),
         ]);
+        if ($type === 'image') {
+            // Снимок в образец не положишь, а «Изображение не выбрано» —
+            // сообщение, не содержимое: до выбора файла блока на сайте нет.
+            assert_true(BlockRenderer::isVisuallyEmpty($rendered['html']));
+            continue;
+        }
         assert_false(
             BlockRenderer::isVisuallyEmpty($rendered['html']),
             "{$type}: с образцом всё равно ничего не показывает"

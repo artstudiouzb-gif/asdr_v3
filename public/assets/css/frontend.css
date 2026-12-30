@@ -563,7 +563,7 @@ summary:focus-visible {
 fieldset.block-form__group { border: 0; margin: 0; padding: 0; min-width: 0; }
 fieldset.block-form__group > legend { padding: 0; }
 .block-form__message { padding: 10px 14px; border-radius: var(--radius); margin-bottom: 14px; font-size: var(--step--1); }
-.block-form__message--error { background: #fdecea; color: #c0392b; }
+.block-form__message--error { background: color-mix(in srgb, var(--gov-danger) 10%, var(--gov-surface)); color: var(--gov-danger); }
 .block-form__thanks {
     padding: 24px; border-radius: var(--radius); background: var(--bg-surface);
     text-align: center; font-size: var(--step-1); font-weight: 600; animation: fadeIn .4s ease;
@@ -970,7 +970,7 @@ body.is-preview { outline: 3px solid #b45309; outline-offset: -3px; }/* Блок
     .block-projects--carousel .project-card { flex: 0 0 85%; }
 }
 
-.block-team__empty, .block-projects__empty { text-align: center; color: var(--text-muted); }/* Обложка: картинка поверх фона (эмблема, логотип программы, иллюстрация).
+/* Обложка: картинка поверх фона (эмблема, логотип программы, иллюстрация).
    Позиция задаётся относительно текста, размер — высотой картинки. */
 
 .block-hero__inner--art { display: flex; gap: clamp(16px, 3vw, 40px); }
@@ -1027,7 +1027,6 @@ body.is-preview { outline: 3px solid #b45309; outline-offset: -3px; }/* Блок
 .content-list__head h1 { margin: 0 0 8px; }
 .content-list__lead { color: var(--text-muted); font-size: var(--step-0); margin: 0; }
 .content-list__lead a { color: var(--gov-teal-text); }
-.content-list__empty { color: var(--text-muted); padding: 32px 0; }
 .content-card {
     border: 1px solid var(--gov-border);
     border-radius: var(--radius); padding: 20px 22px; background: var(--surface, #fff);
@@ -1098,7 +1097,7 @@ body.is-preview { outline: 3px solid #b45309; outline-offset: -3px; }/* Блок
 
 .block-news__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
 .block-news__all { color: var(--gov-teal-text); text-decoration: none; font-weight: 600; white-space: nowrap; }
-.block-news__empty { color: var(--text-muted); }/* Число колонок и растяжка последнего ряда приходят из GridBalance:
+/* Число колонок и растяжка последнего ряда приходят из GridBalance:
    три новости в сетке auto-fill расползались по ширине неравномерно. */
 
 .block-news__grid { display: grid; grid-template-columns: repeat(var(--grid-track, 3), minmax(0, 1fr)); gap: 22px; }
@@ -1959,7 +1958,6 @@ p { line-height: var(--base-line-height, 1.6); }/* --- Шапка: глубин�
 }
 .news-index__title { font-size: var(--font-size-h1, var(--step-8)); margin: 0 0 6px; }
 .news-index__lead { color: var(--text-muted); max-width: 640px; margin: 0; }
-.news-index__empty { color: var(--text-muted); }
 .news-index__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -2439,7 +2437,6 @@ body.mobile-menu-open .site-drawer__panel { transform: translateX(0); }
    ========================================================================== */
 
 .block-contact-cards__title { font-size: var(--font-size-h2, var(--step-6)); margin: 0 0 22px; }
-.block-contact-cards__empty { color: var(--text-muted); }
 .contact-cards {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--card-gap, 22px);
 }
@@ -2567,7 +2564,6 @@ img.block-hero__button-icon { width: 20px; height: 20px; object-fit: contain; }
 
 .block-categories__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 0 0 20px; }
 .block-categories__head .block-categories__title { margin: 0; }
-.block-categories__empty { color: var(--text-muted); }
 .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
 .cat-tile {
     display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;

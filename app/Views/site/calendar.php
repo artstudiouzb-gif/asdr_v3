@@ -118,7 +118,7 @@ $entryUrl = static fn (array $e): string => Locale::url(ContentType::entryPath($
             </ul>
         </section>
     <?php else: ?>
-        <p class="listing__empty"><?= htmlspecialchars(t('В этом месяце мероприятий нет.'), ENT_QUOTES) ?></p>
+        <?= \App\Core\EmptyState::section(t('В этом месяце мероприятий нет.'), t('Все мероприятия'), Locale::url(ContentType::path($type))) ?>
     <?php endif; ?>
 </div>
 <?php require __DIR__ . '/_footer.php'; ?>

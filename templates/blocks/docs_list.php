@@ -37,7 +37,7 @@ $templateCss = $carousel
         <?php if ($allText !== '' && $allUrl !== ''): ?><?= \App\Core\SectionHead::allLink($allText, $allUrl) ?><?php endif; ?>
     </div>
     <?php if (empty($items)): ?>
-        <p class="block-docslist__empty"><?= htmlspecialchars(t('Документы ещё не добавлены.'), ENT_QUOTES) ?></p>
+        <?= \App\Core\EmptyState::note(t('Документы ещё не добавлены.')) ?>
     <?php else: ?>
         <?php /* Поиск — у архива: витрину в карусели листают, а не ищут. */ ?>
         <?php if ($searchEnabled && !$carousel && count($items) >= 4): ?>
@@ -82,6 +82,6 @@ $templateCss = $carousel
                 data-label-prev="<?= htmlspecialchars(t('Предыдущая страница'), ENT_QUOTES) ?>"
                 data-label-next="<?= htmlspecialchars(t('Следующая страница'), ENT_QUOTES) ?>"></nav>
         <?php endif; ?>
-        <p class="block-docslist__empty" data-document-empty hidden><?= htmlspecialchars(t('Ничего не найдено.'), ENT_QUOTES) ?></p>
+        <p class="empty-note" data-document-empty hidden><?= htmlspecialchars(t('Ничего не найдено.'), ENT_QUOTES) ?></p>
     <?php endif; ?>
 </div>

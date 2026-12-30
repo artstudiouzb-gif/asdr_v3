@@ -237,7 +237,6 @@ body.design-catalog-list .catcard { display: flex; flex-direction: row; align-it
 .catdetail__subtitle { margin: 0 0 10px; font-size: var(--step-2); color: var(--gov-title); }
 .catdetail__text { color: var(--gov-ink, #2b3b4e); line-height: var(--base-line-height, 1.6); }
 .catdetail__text img { max-width: 100%; border-radius: var(--radius); }
-.catdetail__empty { color: var(--gov-muted); }
 .catdetail__card { position: sticky; top: 90px; display: flex; flex-direction: column; gap: 16px; padding: 24px; }
 .catdetail__card-title { margin: 0; font-size: var(--step-0); color: var(--gov-title); }
 .catdetail__facts { display: flex; flex-direction: column; gap: 12px; margin: 0; }

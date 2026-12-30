@@ -47,7 +47,7 @@ $figureClass = 'block-image'
     . ($zoom ? ' block-image--zoomable' : '');
 ?>
 <?php if ($picture === ''): ?>
-    <p class="block-image__empty"><?= htmlspecialchars(t('Изображение не выбрано.'), ENT_QUOTES) ?></p>
+    <?= \App\Core\EmptyState::note(t('Изображение не выбрано.')) ?>
 <?php else: ?>
     <?php if ($title !== ''): ?>
         <h2 class="section-head__title block-image__title"><?= TitleMarkup::html($title) ?></h2>
