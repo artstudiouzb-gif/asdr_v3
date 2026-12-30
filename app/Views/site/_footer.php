@@ -45,6 +45,7 @@ try {
 }
 $footerSocial = $hcfg['social_buttons'] ?? [];
 $footerBottom = \App\Core\FooterConfig::renderBottom(\App\Core\FooterConfig::bottomFor($footerCfg, $footerLang), $siteName);
+$footerBottomText = \App\Core\FooterConfig::bottomTextFor($footerCfg, $footerLang);
 
 // Ссылки справа в строке копирайта. Собираются один раз: разметка нижней
 // строки повторяется у обоих стилей подвала, и вторая копия разъехалась бы
@@ -199,12 +200,15 @@ $renderFooterWidget = function (array $col) use ($footerLogo, $siteName, $addres
             <div class="site-footer__bottom-col site-footer__bottom-col--left">
                 <?= htmlspecialchars($footerBottom, ENT_QUOTES) ?>
             </div>
+            <?php if ($privacyUrl !== ''): // пустая середина отнимала бы ширину у копирайта ?>
             <div class="site-footer__bottom-col site-footer__bottom-col--middle">
-                <?php if ($privacyUrl !== ''): ?>
-                    <a href="<?= htmlspecialchars($privacyUrl, ENT_QUOTES) ?>"><?= htmlspecialchars(t('Политика конфиденциальности'), ENT_QUOTES) ?></a>
-                <?php endif; ?>
+                <a href="<?= htmlspecialchars($privacyUrl, ENT_QUOTES) ?>"><?= htmlspecialchars(t('Политика конфиденциальности'), ENT_QUOTES) ?></a>
             </div>
+            <?php endif; ?>
             <div class="site-footer__bottom-col site-footer__bottom-col--right">
+                <?php if ($footerBottomText !== ''): // очищено санитайзером при чтении настройки ?>
+                    <div class="site-footer__bottom-text"><?= $footerBottomText ?></div>
+                <?php endif; ?>
                 <?= $footerBottomLinks ?>
                 <?php $footerCounters = \App\Core\SecurityHeaders::injectScriptNonce((string) Setting::get('footer_counters', '')); ?>
                 <?php if (trim($footerCounters) !== ''): ?>
@@ -223,12 +227,15 @@ $renderFooterWidget = function (array $col) use ($footerLogo, $siteName, $addres
             <div class="site-footer__bottom-col site-footer__bottom-col--left">
                 <?= htmlspecialchars($footerBottom, ENT_QUOTES) ?>
             </div>
+            <?php if ($privacyUrl !== ''): // пустая середина отнимала бы ширину у копирайта ?>
             <div class="site-footer__bottom-col site-footer__bottom-col--middle">
-                <?php if ($privacyUrl !== ''): ?>
-                    <a href="<?= htmlspecialchars($privacyUrl, ENT_QUOTES) ?>"><?= htmlspecialchars(t('Политика конфиденциальности'), ENT_QUOTES) ?></a>
-                <?php endif; ?>
+                <a href="<?= htmlspecialchars($privacyUrl, ENT_QUOTES) ?>"><?= htmlspecialchars(t('Политика конфиденциальности'), ENT_QUOTES) ?></a>
             </div>
+            <?php endif; ?>
             <div class="site-footer__bottom-col site-footer__bottom-col--right">
+                <?php if ($footerBottomText !== ''): // очищено санитайзером при чтении настройки ?>
+                    <div class="site-footer__bottom-text"><?= $footerBottomText ?></div>
+                <?php endif; ?>
                 <?= $footerBottomLinks ?>
                 <?php $footerCounters = \App\Core\SecurityHeaders::injectScriptNonce((string) Setting::get('footer_counters', '')); ?>
                 <?php if (trim($footerCounters) !== ''): ?>

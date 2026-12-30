@@ -1,8 +1,15 @@
 /* Compact public homepage. Explicit block spacing and CMS colour choices
    remain authoritative; internal pages keep their existing composition. */
+/* Заголовок секции на главной на ступень крупнее, чем на внутренних: там над
+   ним стоит заголовок страницы, здесь — нет. Множитель считается на корне от
+   настройки «Дизайна», поэтому она остаётся хозяйкой размера.
+   В узкой колонке конструктора прибавку ограничивает её ширина (cqi считается
+   там, где переменную применили): на ноутбуке заголовок в две строки сбивал бы
+   линию с соседней колонкой. Меньше настройки размер не становится. */
+:root { --home-section-title: clamp(var(--font-size-h2, 1.75rem), 9.6cqi, calc(var(--font-size-h2, 1.75rem) * 1.28)); }
 @media screen {
     .site-home .section-head {
-        margin-bottom: 16px;
+        margin-bottom: 28px;
         padding-bottom: 0;
         border-bottom: 0;
         gap: 12px 24px;
@@ -14,7 +21,7 @@
         letter-spacing: -.025em;
         padding-inline-start: 15px;
     }
-    .site-home .section-head__all { font-size: var(--step--2); font-weight: 500; text-decoration: none; transition: color .2s ease; }
+    .site-home .section-head__all { font-size: var(--step--2); font-weight: 600; text-decoration: none; transition: color .2s ease; }
     .site-home .section-head__all:hover { text-decoration: none; color: var(--gov-teal); }
 
     .site-home .hero {
@@ -42,8 +49,8 @@
     .site-home .hero__subtitle { font-size: var(--step-0); line-height: 1.5; max-width: 58ch; }
     /* Надзаголовок — в обычном регистре и без разрядки (DESIGN_PLAN 4.4):
        разрядка .18em была нужна капслоку, строчным она только мешает. */
-    .site-home .hero__eyebrow { font-size: var(--step--2); }
-    .site-home .hero__cta { min-height: 44px; padding: 10px 20px; font-size: var(--step--2); box-shadow: none; }
+    .site-home .hero__eyebrow { font-size: var(--step-0); font-weight: 600; }
+    .site-home .hero__cta { min-height: 44px; padding: 10px 20px; font-size: var(--step--1); box-shadow: none; }
 
     .site-home .cards-grid,
     .site-home .imgcards-grid { gap: 16px; }
@@ -66,8 +73,11 @@
     .site-home .feature-card__icon { width: 36px; height: 36px; padding: 0; }
     .site-home .feature-card__num { font-size: var(--step--2); }
     .site-home .imgcard { min-height: 190px; }
+    /* Кадр выше, чем 16:9: подпись лежит на фото и в низком кадре закрывала
+       половину снимка. «Текст под фото» и бегущую ленту не трогаем. */
+    .site-home .imgcards-grid > .imgcard:not(.imgcard--below) { aspect-ratio: 4 / 3; }
     .site-home .imgcard__body { padding: 18px; }
-    .site-home .imgcard__title { font-size: var(--step--1); line-height: 1.4; }
+    .site-home .imgcard__title { font-size: var(--step-0); line-height: 1.35; }
 
     .site-home :is(.news-column, .news-card, .newslist-lead, .relnews-card) {
         text-decoration: none;
@@ -105,6 +115,9 @@
    держит тот же кегль, что и на большом мониторе (см. «Типографика» в
    CLAUDE.md — плавные размеры между 721 и 1440px делали текст у посетителей
    мельче, чем видел владелец). */
+@media (min-width: 721px) {
+    .site-home .section-head__title { --font-size-h2: var(--home-section-title); }
+}
 @media (max-width: 720px) {
     .site-home .section-head__title { font-size: var(--font-size-h2, clamp(var(--step-3), 2vw, var(--step-5))); }
 }

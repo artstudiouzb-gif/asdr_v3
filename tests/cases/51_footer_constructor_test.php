@@ -221,3 +221,17 @@ test('FooterConfig: второй виджет колонки валидируе�
     assert_not_contains('<script', $cfg['columns'][1]['text2']);
     assert_same('', $cfg['columns'][2]['widget2']);
 });
+
+test('FooterConfig: правая часть нижней полосы санируется и бывает своей у языка', function () {
+    $cfg = FooterConfig::normalize([
+        'bottom_text' => '<span class="redbutton" onclick="x()">Тестовый режим</span><script>alert(1)</script>',
+        'bottom_text_by_lang' => ['uz' => 'Sinov rejimi', 'en' => '  '],
+    ]);
+
+    assert_contains('<span class="redbutton">Тестовый режим</span>', $cfg['bottom_text']);
+    assert_not_contains('script', $cfg['bottom_text']);
+    assert_not_contains('onclick', $cfg['bottom_text']);
+    assert_same('Sinov rejimi', FooterConfig::bottomTextFor($cfg, 'uz'));
+    assert_same($cfg['bottom_text'], FooterConfig::bottomTextFor($cfg, 'en'), 'пустой перевод — общий текст');
+    assert_same('', FooterConfig::normalize([])['bottom_text'], 'по умолчанию копирайт в полосе один');
+});

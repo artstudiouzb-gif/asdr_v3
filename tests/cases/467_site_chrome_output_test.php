@@ -312,3 +312,16 @@ test('Подвал: контакты один раз и с иконками, с�
         }
     }
 });
+
+test('Подвал: правая часть нижней полосы стоит рядом с копирайтом, пустая не печатается', function (): void {
+    $config = \App\Core\FooterConfig::get();
+    assert_not_contains('site-footer__bottom-text', chrome_footer(), 'по умолчанию полоса прежняя');
+
+    foreach (['columns', 'minimal'] as $style) {
+        \App\Core\FooterConfig::save(['style' => $style, 'bottom_text' => 'Общая плашка', 'bottom_text_by_lang' => ['uz' => 'Sinov rejimi']] + $config);
+        $html = chrome_footer([], 'uz');
+        assert_contains('<div class="site-footer__bottom-text">Sinov rejimi</div>', $html, $style);
+        assert_true(strpos($html, 'site-footer__bottom-col--left') < strpos($html, 'Sinov rejimi'), 'копирайт идёт первым');
+        assert_contains('Общая плашка', chrome_footer([], 'ru'), 'без перевода — общий текст');
+    }
+});

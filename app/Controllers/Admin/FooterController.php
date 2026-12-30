@@ -63,6 +63,8 @@ final class FooterController
             'columns' => $columns,
             'bottom' => \App\Core\Input::post()->str('bottom'),
             'bottom_by_lang' => Input::post()->array('bottom_by_lang'),
+            'bottom_text' => Input::post()->str('bottom_text'),
+            'bottom_text_by_lang' => Input::post()->array('bottom_text_by_lang'),
             'bottom_links' => $bottomLinks,
             // Фон подвала описывают те же поля, что и фон секции страницы,
             // поэтому и разбирает их тот же нормализатор.

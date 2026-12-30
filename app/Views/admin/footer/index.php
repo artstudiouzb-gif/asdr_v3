@@ -244,6 +244,20 @@ $columnLangFields = function (string $index, array $col) use ($otherLangs): stri
                     <label for="bottom_<?= htmlspecialchars($footCode, ENT_QUOTES) ?>">Копирайт <span class="badge badge--small"><?= htmlspecialchars((string) $footLang['name'], ENT_QUOTES) ?> (<?= strtoupper(htmlspecialchars($footCode, ENT_QUOTES)) ?>)</span></label>
                     <input type="text" id="bottom_<?= htmlspecialchars($footCode, ENT_QUOTES) ?>" name="bottom_by_lang[<?= htmlspecialchars($footCode, ENT_QUOTES) ?>]" maxlength="300" value="<?= htmlspecialchars((string) ($config['bottom_by_lang'][$footCode] ?? ''), ENT_QUOTES) ?>" placeholder="Пусто — как основной текст">
                 <?php endforeach; ?>
+
+                <label for="bottom_text">Правая часть нижней полосы</label>
+                <textarea id="bottom_text" name="bottom_text" rows="2" placeholder="Пусто — копирайт один"><?= htmlspecialchars((string) ($config['bottom_text'] ?? ''), ENT_QUOTES) ?></textarea>
+                <span class="form-hint">Плашка о тестовом режиме или любая другая информация. Можно HTML, как в колонках. На телефоне встаёт под копирайтом.</span>
+                <?php foreach (($languages ?? []) as $footLang): ?>
+                    <?php
+                    $footCode = strtolower((string) ($footLang['code'] ?? ''));
+                    if ($footCode === '' || $footCode === ($defaultLangCode ?? '')) {
+                        continue;
+                    }
+                    ?>
+                    <label for="bottom_text_<?= htmlspecialchars($footCode, ENT_QUOTES) ?>">Правая часть <span class="badge badge--small"><?= htmlspecialchars((string) $footLang['name'], ENT_QUOTES) ?> (<?= strtoupper(htmlspecialchars($footCode, ENT_QUOTES)) ?>)</span></label>
+                    <textarea id="bottom_text_<?= htmlspecialchars($footCode, ENT_QUOTES) ?>" name="bottom_text_by_lang[<?= htmlspecialchars($footCode, ENT_QUOTES) ?>]" rows="2" placeholder="Пусто — как основной текст"><?= htmlspecialchars((string) ($config['bottom_text_by_lang'][$footCode] ?? ''), ENT_QUOTES) ?></textarea>
+                <?php endforeach; ?>
             </div>
             <?php $bottomLinks = (array) ($config['bottom_links'] ?? []); ?>
             <p class="form-hint">
