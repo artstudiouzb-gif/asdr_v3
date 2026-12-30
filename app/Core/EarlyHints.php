@@ -50,6 +50,7 @@ final class EarlyHints
      */
     private const NON_DOCUMENT_PATHS = [
         '/sitemap.xml', '/robots.txt', '/manifest.webmanifest', '/rss.xml', '/rss',
+        '/.well-known/security.txt',
     ];
 
     public static function enabled(): bool

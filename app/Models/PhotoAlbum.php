@@ -20,18 +20,41 @@ final class PhotoAlbum
     {
         $sql = 'SELECT a.*, (SELECT COUNT(*) FROM photo_album_images i WHERE i.album_id = a.id) AS images_count
                 FROM photo_albums a';
-        if ($publishedOnly) {
-            $sql .= ' WHERE a.is_published = 1';
-        }
-        $sql .= ' ORDER BY a.created_at DESC, a.id DESC';
+        [$filter, $params] = self::translatedFilter('a', $lang);
+        $sql .= ' WHERE ' . ($publishedOnly ? 'a.is_published = 1' : '1 = 1') . $filter
+            . ' ORDER BY a.created_at DESC, a.id DESC';
 
-        $rows = Database::rows(Database::pdo()->query($sql));
+        $stmt = Database::pdo()->prepare($sql);
+        $stmt->execute($params);
+        $rows = Database::rows($stmt);
 
         if ($lang === null || $lang === Language::defaultCode()) {
             return $rows;
         }
 
         return self::localizeRows($rows, $lang);
+    }
+
+    /**
+     * Условие «альбом переведён на этот язык» для списков сайта. Страница
+     * альбома без перевода отвечает 404 с предложением другого языка, поэтому
+     * карточка в чужом языке вела бы посетителя и поисковик в тупик. Признак
+     * тот же, что у `availableLangsForIds()`: заполнены название или описание.
+     *
+     * @return array{0: string, 1: array<string, string>}
+     */
+    private static function translatedFilter(string $alias, ?string $lang): array
+    {
+        if ($lang === null || $lang === Language::defaultCode()) {
+            return ['', []];
+        }
+
+        return [
+            " AND EXISTS (SELECT 1 FROM photo_album_translations tr
+                WHERE tr.album_id = {$alias}.id AND tr.lang = :lang
+                  AND (TRIM(COALESCE(tr.title, '')) <> '' OR TRIM(COALESCE(tr.description, '')) <> ''))",
+            [':lang' => $lang],
+        ];
     }
 
     /**
@@ -183,18 +206,19 @@ final class PhotoAlbum
     public static function forHome(int $limit = 8, ?string $lang = null): array
     {
         $limit = max(1, min(24, $limit));
+        [$filter, $params] = self::translatedFilter('photo_albums', $lang);
         $stmt = Database::pdo()->prepare(
-            'SELECT * FROM photo_albums WHERE is_published = 1 AND is_featured = 1
+            'SELECT * FROM photo_albums WHERE is_published = 1 AND is_featured = 1' . $filter . '
              ORDER BY created_at DESC, id DESC LIMIT ' . $limit
         );
-        $stmt->execute();
+        $stmt->execute($params);
         $rows = Database::rows($stmt);
         if (empty($rows)) {
             $stmt = Database::pdo()->prepare(
-                'SELECT * FROM photo_albums WHERE is_published = 1
+                'SELECT * FROM photo_albums WHERE is_published = 1' . $filter . '
                  ORDER BY created_at DESC, id DESC LIMIT ' . $limit
             );
-            $stmt->execute();
+            $stmt->execute($params);
             $rows = Database::rows($stmt);
         }
 
@@ -215,12 +239,13 @@ final class PhotoAlbum
     {
         $limit = max(1, min(48, $limit));
         $offset = max(0, $offset);
+        [$filter, $params] = self::translatedFilter('photo_albums', $lang);
         $stmt = Database::pdo()->prepare(
-            'SELECT * FROM photo_albums WHERE is_published = 1
+            'SELECT * FROM photo_albums WHERE is_published = 1' . $filter . '
              ORDER BY created_at DESC, id DESC
              LIMIT ' . $limit . ' OFFSET ' . $offset
         );
-        $stmt->execute();
+        $stmt->execute($params);
         $rows = Database::rows($stmt);
 
         if ($lang === null || $lang === Language::defaultCode()) {
@@ -230,10 +255,14 @@ final class PhotoAlbum
         return self::localizeRows($rows, $lang);
     }
 
-    /** Сколько всего опубликованных альбомов (для полосы страниц). */
-    public static function publishedTotal(): int
+    /** Сколько всего опубликованных альбомов на этом языке (для полосы страниц). */
+    public static function publishedTotal(?string $lang = null): int
     {
-        return (int) Database::pdo()->query('SELECT COUNT(*) FROM photo_albums WHERE is_published = 1')->fetchColumn();
+        [$filter, $params] = self::translatedFilter('photo_albums', $lang);
+        $stmt = Database::pdo()->prepare('SELECT COUNT(*) FROM photo_albums WHERE is_published = 1' . $filter);
+        $stmt->execute($params);
+
+        return (int) $stmt->fetchColumn();
     }
 
     /**
