@@ -14,11 +14,11 @@
       "/assets/css/public-editorial-pages.css",
       "/assets/css/public-home.css"
     ],
-    "sourceSha256": "93b0fae11ab0a20fbac6dc3ed6515be35718d6ad7cd717e546fdd7716c4d89ab",
-    "sha256": "59cb713e64f30e96567ed253ca0c86c2403e4e08e976d1124a7c5980f4cf4a0b",
-    "raw": 401712,
-    "gzip": 68070,
-    "brotli": 52853
+    "sourceSha256": "40541b154c402c305e7f20622f0885ebf70cce778a2c896bfc4c6cbde03a147d",
+    "sha256": "54536a797885b1b11f196dc654e9c16ff43f6d83b99636a7e8a8f44f0ecc0420",
+    "raw": 401124,
+    "gzip": 67874,
+    "brotli": 52741
   },
   "js": {
     "path": "/assets/js/public.min.js",
@@ -68,19 +68,19 @@
     },
     "/assets/css/blocks/collage.css": {
       "path": "/assets/css/blocks/collage.min.css",
-      "sourceSha256": "7293616ed43e3d7e34434bb2c82e334a83abdaf274af7e4759408fc15f332082",
-      "sha256": "4c76d582112e6240dc1e21e95ed8a34b61ca01a88fdcd47edcee22d1c7253267",
-      "raw": 23011,
-      "gzip": 4586,
-      "brotli": 4077
+      "sourceSha256": "9ba0aa2dff9e544edeae6543e73af4cccb3e8ff025f1f3a08a6369a85aaa10ea",
+      "sha256": "b82363c44fe1a2716dc14861aaf2134ab07e803bf7bd997044fda38fdc1916c0",
+      "raw": 22977,
+      "gzip": 4565,
+      "brotli": 4061
     },
     "/assets/css/blocks/counters.css": {
       "path": "/assets/css/blocks/counters.min.css",
-      "sourceSha256": "c12fc00a0a88240565bf0633d1ba426ac1b5f7a920a8444354a53b21668ae75e",
-      "sha256": "9fa8f12067b79f613085232ebb044111b5a96ab525244e6098c4a4d403832d26",
-      "raw": 30733,
-      "gzip": 5094,
-      "brotli": 4554
+      "sourceSha256": "cd00af28e23855892d016323461cf80294775ca06cc564b90f81f15084e629ac",
+      "sha256": "2c5ce2531d2aad1d40818595277a0a981ed595a4b30a2533e2b907964938351c",
+      "raw": 30585,
+      "gzip": 5055,
+      "brotli": 4509
     },
     "/assets/css/blocks/divider.css": {
       "path": "/assets/css/blocks/divider.min.css",
@@ -92,11 +92,11 @@
     },
     "/assets/css/blocks/documents.css": {
       "path": "/assets/css/blocks/documents.min.css",
-      "sourceSha256": "195693cfb77020ed2c5e4c4f0a8ed005a1921cfe5f426ca3d2155463810fca62",
-      "sha256": "a23f9d0c0c4332400bde674d1f821de6c304c7806708bd9fc5b77f8c78192dad",
-      "raw": 7963,
-      "gzip": 2288,
-      "brotli": 1961
+      "sourceSha256": "49c3ae01c5215ad6a8db9806aa141f36bea2397e7555402d9df29bb66a12ffe7",
+      "sha256": "7880cd565f0607d97f16b989be302affa8a9e66ac3225099bd867bb92e40f5bf",
+      "raw": 7895,
+      "gzip": 2265,
+      "brotli": 1939
     },
     "/assets/css/blocks/embed.css": {
       "path": "/assets/css/blocks/embed.min.css",
@@ -164,11 +164,11 @@
     },
     "/assets/css/blocks/news-feature.css": {
       "path": "/assets/css/blocks/news-feature.min.css",
-      "sourceSha256": "a005c783985b2e0e06f327e03db79118cdfaf900c70ec316bc5fe1560027544c",
-      "sha256": "0d6995f9f46f2ba8090c3b8f9281d24bfa4d69836510fe69d692e201f65d6801",
-      "raw": 8418,
-      "gzip": 2090,
-      "brotli": 1786
+      "sourceSha256": "2b61c453fb293cf2a2690b82a2d63f8a00337182b0de77de0ab9e125921f5496",
+      "sha256": "470eff1ba61f4658d9db293914304642531b0201ec7ba709a8081b688e2f5c90",
+      "raw": 8326,
+      "gzip": 2061,
+      "brotli": 1763
     },
     "/assets/css/blocks/org-structure.css": {
       "path": "/assets/css/blocks/org-structure.min.css",
