@@ -66,6 +66,17 @@ CSS, бюджеты. В релизный архив ничего из этого
 Признаки меряются, а не обсуждаются (DESIGN_PLAN, очередь 4). В релизный
 архив не попадает (`/.agents export-ignore`).
 
+## Навык ui-ux-pro-max (справочник UX-правил)
+`.claude/skills/ui-ux-pro-max` (MIT, nextlevelbuilder/ui-ux-pro-max-skill),
+версия и список нескопированного — в `ORIGIN.md`. От остальных дизайн-навыков
+отличается тем, что это не «вкус», а база с локальным поиском на Python: в сеть
+не ходит, на вопрос отвечает правилом с пометкой важности. Полезен
+`--domain ux` — WCAG 2.2, формы, пустые состояния, перенос строк.
+**Дизайн-систему он нам не генерирует** (`--design-system`, `--persist`): она
+уже есть, а его ответ на «government portal» — одна колонка с одной кнопкой и
+шрифт Atkinson Hyperlegible без кириллицы. Совет навыка — повод замерить, а не
+основание для правки. В релизный архив не попадает (`/.claude export-ignore`).
+
 ## Навык security-audit (разбор безопасности)
 `.agents/skills/security-audit` (MIT, cloudflare/security-audit-skill, symlink из
 `.claude/skills`), поставлен `npx skills add`, отпечаток версии — в

@@ -417,5 +417,6 @@ CI, падал локально на строках соседа. Транзак
 - `design-editor` и `design-author`, команда `/design-duel`: спор решает замер, файлы правит ведущий сеанс
 - `design-taste-frontend`, `redesign-existing-projects`, `frontend-ui-engineering` — взяты без правок
 - `frontend-design` — признаки сгенерированной страницы и тексты интерфейса
+- `ui-ux-pro-max` — справочник UX-правил с поиском (`--domain ux`), дизайн-систему им не генерируем
 - `security-audit` — только советует, отчёты в репозиторий не кладём
 - `open-code-review-delegate` — ревью ведёт сеанс, код наружу не уходит
