@@ -33,7 +33,7 @@ $crumbs = [
     </header>
 
     <?php if (empty($images)): ?>
-        <p class="content-list__empty"><?= htmlspecialchars(t('В альбоме пока нет фотографий.'), ENT_QUOTES) ?></p>
+        <?= \App\Core\EmptyState::section(t('В альбоме пока нет фотографий.'), t('Все альбомы'), Locale::url('albums')) ?>
     <?php else: ?>
         <div class="album-photos">
             <?php foreach ($images as $img): ?>

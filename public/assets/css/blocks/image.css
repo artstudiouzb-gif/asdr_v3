@@ -40,4 +40,3 @@ a.block-image__frame:focus-visible {
 }
 
 .block-image .media-caption { margin-top: 10px; }
-.block-image__empty { color: var(--gov-muted); font-size: var(--step--1); }

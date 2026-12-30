@@ -28,7 +28,7 @@ $teamCard = static function (array $m): void {
 <div class="block-team">
     <?= \App\Core\SectionHead::render(['title' => $title, 'title_class' => 'block-team__title']) ?>
     <?php if (empty($members)): ?>
-        <p class="block-team__empty"><?= htmlspecialchars(t('Раздел команды пока пуст.'), ENT_QUOTES) ?></p>
+        <?= \App\Core\EmptyState::note(t('Раздел команды пока пуст.')) ?>
     <?php elseif ($groups !== []): ?>
         <?php foreach ($groups as $group): ?>
             <section class="block-team__group"<?= $group['slug'] !== '' ? ' id="team-' . htmlspecialchars((string) $group['slug'], ENT_QUOTES) . '"' : '' ?>>

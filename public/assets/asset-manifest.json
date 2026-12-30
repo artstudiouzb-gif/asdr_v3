@@ -14,11 +14,11 @@
       "/assets/css/public-editorial-pages.css",
       "/assets/css/public-home.css"
     ],
-    "sourceSha256": "c74e87f3aadaf99048a80454319e8e7d05bc295f424829088dcf57f00e8a1548",
-    "sha256": "53ccc94715fb25c11f01e5eb7537a6dfc9d71e2c636a60a90a72489e46e3ccc8",
-    "raw": 400201,
-    "gzip": 67753,
-    "brotli": 52580
+    "sourceSha256": "6382491d6c08380307897e696801ee4dc3c6e606ac199f34f78b3c69a0022056",
+    "sha256": "f2dac9cd7c8fa0cca48697f4e86aee9ee35cb95b738b034de8234afdc90a80f1",
+    "raw": 400742,
+    "gzip": 67806,
+    "brotli": 52648
   },
   "js": {
     "path": "/assets/js/public.min.js",
@@ -27,11 +27,11 @@
       "/assets/js/frontend.js",
       "/assets/js/forms.js"
     ],
-    "sourceSha256": "6a575987884c620105c833b9da5f3b19752639a103b83d58afdfd8962821e36c",
-    "sha256": "daa294aec013e66f9873ea3c8f0ef6729e3e854f98477c54d841033286cbacf0",
-    "raw": 60991,
-    "gzip": 16429,
-    "brotli": 14439
+    "sourceSha256": "ac33ea612c473602873a65081c4988c77898d9643bd94b5c5449eb037f3f1f43",
+    "sha256": "6a129ac159da5888d6cb4772b0144acc364fcc8dd907138e71ff45607c7953a5",
+    "raw": 61134,
+    "gzip": 16476,
+    "brotli": 14485
   },
   "blocks": {
     "/assets/css/blocks/buttons.css": {
@@ -52,11 +52,11 @@
     },
     "/assets/css/blocks/catalog.css": {
       "path": "/assets/css/blocks/catalog.min.css",
-      "sourceSha256": "3e51d3fdc2bdf8346a3f13fbdec06734fa4a074b2b61e771cfee079bf616f634",
-      "sha256": "c541704d1d47448f9029e542e237d203a986b3bf118663227deb26b7e4c5f5dd",
-      "raw": 9731,
-      "gzip": 2223,
-      "brotli": 1898
+      "sourceSha256": "14f7175e21843eb63fcf0bfca53e095685d3ede9e49cc36ee68b1c28cfbf91c6",
+      "sha256": "aef23ff17b27d55aee6e8a1865b0fdb5300837b9e33c1a8545079f469475bcf2",
+      "raw": 9690,
+      "gzip": 2215,
+      "brotli": 1892
     },
     "/assets/css/blocks/chart.css": {
       "path": "/assets/css/blocks/chart.min.css",
@@ -124,11 +124,11 @@
     },
     "/assets/css/blocks/image.css": {
       "path": "/assets/css/blocks/image.min.css",
-      "sourceSha256": "c1ca055d5f199eb2fc47b12534ab0631b9e95c22d00ad96a4f9b5b4e03b119f4",
-      "sha256": "bd60a09b026a17ceafd77752af51787cef1d08c10274a2d41c59d024e8613fc5",
-      "raw": 1333,
-      "gzip": 514,
-      "brotli": 411
+      "sourceSha256": "6650c9ceca47aebc150b29b8590308f5f5e308883ecff04e28b3d416eb2554fd",
+      "sha256": "bc5d54df3da40565938c4af45aed1fb073121a5ec0e61d47b0fbbebd8b281be7",
+      "raw": 1265,
+      "gzip": 483,
+      "brotli": 383
     },
     "/assets/css/blocks/instagram-feed.css": {
       "path": "/assets/css/blocks/instagram-feed.min.css",
@@ -196,11 +196,11 @@
     },
     "/assets/css/blocks/table.css": {
       "path": "/assets/css/blocks/table.min.css",
-      "sourceSha256": "fb1a7bee9a2a8999b0dd70d8e771044f918a0e4d7bd817935d3f79b9ec0800fc",
-      "sha256": "08bdd1d6b0562ab3dfc4c4e5c05b91b202b81c18abad347a62a8e4580edbe883",
-      "raw": 1788,
-      "gzip": 608,
-      "brotli": 483
+      "sourceSha256": "e60acc8baec8cb7d64997b4f03e7aaa8529a5d417ccb4af43c3d72eafafaedc1",
+      "sha256": "2e7880fdd2f6dc6bb8f516dcbd1ad6f7724331a0b27644a0263b110d38c7902e",
+      "raw": 1720,
+      "gzip": 591,
+      "brotli": 486
     },
     "/assets/css/blocks/tabs.css": {
       "path": "/assets/css/blocks/tabs.min.css",

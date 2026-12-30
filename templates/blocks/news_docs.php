@@ -15,7 +15,7 @@ $fmt = static fn (string $d): string => DateFormatter::short($d);
             <?php if (!empty($data['news_all_text']) && !empty($data['news_all_url'])): ?><?= \App\Core\SectionHead::allLink((string) $data['news_all_text'], (string) $data['news_all_url']) ?><?php endif; ?>
         </div>
         <?php if (empty($news)): ?>
-            <p class="block-newsdocs__empty"><?= htmlspecialchars(t('Новостей пока нет.'), ENT_QUOTES) ?></p>
+            <?= \App\Core\EmptyState::note(t('Новостей пока нет.')) ?>
         <?php else: ?>
             <div class="newsdocs-news">
                 <?php foreach ($news as $item): ?>
@@ -40,7 +40,7 @@ $fmt = static fn (string $d): string => DateFormatter::short($d);
             <?php if (!empty($data['docs_all_text']) && !empty($data['docs_all_url'])): ?><?= \App\Core\SectionHead::allLink((string) $data['docs_all_text'], (string) $data['docs_all_url']) ?><?php endif; ?>
         </div>
         <?php if (empty($docs)): ?>
-            <p class="block-newsdocs__empty"><?= htmlspecialchars(t('Документы ещё не добавлены.'), ENT_QUOTES) ?></p>
+            <?= \App\Core\EmptyState::note(t('Документы ещё не добавлены.')) ?>
         <?php else: ?>
             <div class="newsdocs-docs">
                 <?php foreach ($docs as $doc): ?>

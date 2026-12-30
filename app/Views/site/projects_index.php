@@ -30,7 +30,7 @@ require __DIR__ . '/_crumbs.php';
         <p class="listing__lead"><?= htmlspecialchars($sectionLead !== '' ? $sectionLead : t('Стратегические проекты, которые Агентство реализует для устойчивого развития страны.'), ENT_QUOTES) ?></p>
     </div>
     <?php if (empty($items)): ?>
-        <p class="listing__empty"><?= htmlspecialchars(t('Проекты ещё не опубликованы.'), ENT_QUOTES) ?></p>
+        <?= \App\Core\EmptyState::section(t('Проекты ещё не опубликованы.'), t('На главную'), Locale::url('/')) ?>
     <?php else: ?>
         <h2 class="visually-hidden"><?= htmlspecialchars(t('Проекты'), ENT_QUOTES) ?></h2>
         <div class="projects-grid">

@@ -136,6 +136,10 @@ final class BlockRenderer
             $withoutCode
         ) ?? $withoutCode;
 
+        // «Карточки ещё не добавлены» — сообщение о пустоте, а не содержимое:
+        // секцию из одной такой строки посетителю показывать незачем.
+        $withoutCode = EmptyState::withoutNotes($withoutCode);
+
         $text = html_entity_decode(strip_tags($withoutCode), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         if (trim((string) preg_replace('/\x{00A0}|\s+/u', ' ', $text)) !== '') {
             return false;

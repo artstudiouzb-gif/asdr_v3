@@ -41,7 +41,7 @@ $templateCss = '';
     </div>
 
     <?php if ($featured === null): ?>
-        <p class="block-newsfeat__empty"><?= htmlspecialchars(t('Новостей пока нет.'), ENT_QUOTES) ?></p>
+        <?= \App\Core\EmptyState::note(t('Новостей пока нет.')) ?>
     <?php elseif ($variant === 'columns'): ?>
         <div class="news-columns news-columns--<?= (int) $data['columns'] ?>">
             <?php foreach ($news as $item): ?>

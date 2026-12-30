@@ -200,7 +200,7 @@ if ($variant === 'icon' && $visualStyle === 'new') {
             </div>
         </div>
         <?php if ($items === []): ?>
-            <p class="block-imgcards__empty"><?= htmlspecialchars(t('Карточки ещё не добавлены.'), ENT_QUOTES) ?></p>
+            <?= \App\Core\EmptyState::note(t('Карточки ещё не добавлены.')) ?>
         <?php elseif ($marquee): ?>
             <?php // Набор выводится дважды: копия догоняет оригинал ровно тогда,
                   // когда он ушёл на свою ширину, и шва не видно. Копия — для
@@ -278,7 +278,7 @@ if ($variant === 'icon' && $visualStyle === 'new') {
             'description_class' => 'block-featband__description',
         ]) ?>
         <?php if ($items === []): ?>
-            <p class="block-featband__empty"><?= htmlspecialchars(t('Элементы ещё не добавлены.'), ENT_QUOTES) ?></p>
+            <?= \App\Core\EmptyState::note(t('Элементы ещё не добавлены.')) ?>
         <?php else: ?>
             <div class="featband">
                 <?php foreach ($items as $item): ?>
@@ -300,7 +300,7 @@ if ($variant === 'icon' && $visualStyle === 'new') {
             </div>
         <?php endif; ?>
         <?php if ($items === []): ?>
-            <p class="block-categories__empty"><?= htmlspecialchars(t('Категории ещё не добавлены.'), ENT_QUOTES) ?></p>
+            <?= \App\Core\EmptyState::note(t('Категории ещё не добавлены.')) ?>
         <?php else: ?>
             <div class="cat-grid<?= $explicitSlider ? ' cards-track' : '' ?>"<?= $explicitSlider ? ' data-carousel-track tabindex="0" role="group" aria-label="' . htmlspecialchars(t('Категории — прокрутка вбок'), ENT_QUOTES) . '"' : '' ?>>
                 <?php foreach ($items as $index => $item): ?>
@@ -349,7 +349,7 @@ if ($variant === 'icon' && $visualStyle === 'new') {
             'tools' => $explicitSlider ? $cardsNav : '',
         ]) ?>
         <?php if ($items === []): ?>
-            <p class="block-cards__empty"><?= htmlspecialchars(t('Пункты ещё не добавлены.'), ENT_QUOTES) ?></p>
+            <?= \App\Core\EmptyState::note(t('Пункты ещё не добавлены.')) ?>
         <?php else: ?>
             <div class="cards-grid<?= $explicitSlider ? ' cards-track' : ($mobileTrack ? ' cards-track--mobile' : '') ?>"<?= $cardsCarousel ? ' data-carousel-track tabindex="0" role="group" aria-label="' . htmlspecialchars(t('Карточки — прокрутка вбок'), ENT_QUOTES) . '"' : '' ?>>
                 <?php foreach ($items as $index => $item): ?>

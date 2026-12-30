@@ -38,7 +38,10 @@ $categoryOf = static function (array $item) use ($categoryNames): string {
 };
 ?>
 <?php if (empty($items)): ?>
-    <p class="listing__empty"><?= htmlspecialchars($year > 0 ? t('За этот период новостей нет.') : t('Пока нет опубликованных новостей.'), ENT_QUOTES) ?></p>
+    <?php // Из отобранной ленты выход — вся лента, из пустой — главная. ?>
+    <?= $year > 0 || $category !== ''
+        ? \App\Core\EmptyState::section($year > 0 ? t('За этот период новостей нет.') : t('В этой рубрике новостей пока нет.'), t('Все новости'), Locale::url('news'))
+        : \App\Core\EmptyState::section(t('Пока нет опубликованных новостей.'), t('На главную'), Locale::url('/')) ?>
 <?php else: ?>
     <h2 class="visually-hidden"><?= htmlspecialchars(t('Новости'), ENT_QUOTES) ?></h2>
     <div class="newslist-grid">

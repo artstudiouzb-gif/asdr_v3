@@ -70,7 +70,7 @@ $mediaTrack = count($items) > 1 && empty($data['paginate']);
         'class' => 'block-mediagallery__head' . ($tabsHtml !== '' ? ' section-head--split-tools' : ''),
     ]) ?>
     <?php if (empty($items)): ?>
-        <p class="block-mediagallery__empty"><?= htmlspecialchars(t('Материалы ещё не добавлены.'), ENT_QUOTES) ?></p>
+        <?= \App\Core\EmptyState::note(t('Материалы ещё не добавлены.')) ?>
     <?php else: ?>
         <div class="mediagallery-grid mediagallery-grid--desktop-4 mediagallery-grid--ratio-<?= htmlspecialchars($ratio, ENT_QUOTES) ?> mediagallery-grid--cols-<?= $initialColumns ?><?= $mediaTrack ? ' mediagallery-grid--track' : '' ?>" data-media-grid<?= $mediaTrack ? ' data-carousel-track tabindex="0" role="group" aria-label="' . htmlspecialchars(t('Медиа — прокрутка вбок'), ENT_QUOTES) . '"' : '' ?>>
             <?php foreach ($items as $item): ?>

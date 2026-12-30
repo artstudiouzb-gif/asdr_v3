@@ -42,7 +42,7 @@ $head = \App\Core\SectionHead::render([
         <?php if ($variant === 'panel'): ?><div class="cards-panel-box"><?php endif; ?>
         <?= $head ?>
         <?php if ($items === []): ?>
-            <p class="block-cards__empty"><?= htmlspecialchars(t('Пункты ещё не добавлены.'), ENT_QUOTES) ?></p>
+            <?= \App\Core\EmptyState::note(t('Пункты ещё не добавлены.')) ?>
         <?php else: ?>
             <div class="<?= $layoutClass . $positionClass ?>">
                 <?php foreach (array_values($items) as $index => $item): ?>

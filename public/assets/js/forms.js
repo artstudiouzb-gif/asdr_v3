@@ -138,15 +138,19 @@
                         setTimeout(function () {
                             var done = document.createElement('div');
                             done.className = 'block-form__thanks';
+                            done.setAttribute('role', 'status');
                             done.textContent = res.message || publicLabel('formSuccess', 'Thank you! Your submission has been sent.');
                             form.parentNode.replaceChild(done, form);
+                            // Форма исчезает вместе с фокусом: без переноса он
+                            // падает в начало страницы, и диктор молчит.
+                            moveFocus(done);
                         }, 400);
                         return;
                     }
 
                     // Ошибки валидации по полям.
+                    var firstInvalid = null;
                     if (res.errors) {
-                        var firstInvalid = null;
                         Object.keys(res.errors).forEach(function (name) {
                             // У группы флажков имя с «[]»: без него поле не находилось.
                             var input = form.querySelector('[name="' + name + '"]') || form.querySelector('[name="' + name + '[]"]');
@@ -156,14 +160,15 @@
                                 firstInvalid = firstInvalid || input;
                             }
                         });
-                        // Фокус — на первое поле с ошибкой: иначе посетитель с
-                        // клавиатурой или диктором не узнаёт, куда идти.
-                        if (firstInvalid) { firstInvalid.focus(); }
                     }
-                    showTopMessage(form, res.message || publicLabel('formCheck', 'Please check the form.'), 'error');
+                    var message = showTopMessage(form, res.message || publicLabel('formCheck', 'Please check the form.'), 'error');
+                    // Фокус — на первое поле с ошибкой, а если виновато не поле
+                    // (капча, сервер) — на само сообщение: оно над формой, а
+                    // кнопка под ней, и на длинной форме его не видно.
+                    if (firstInvalid) { firstInvalid.focus(); } else { moveFocus(message); }
                 })
                 .catch(function () {
-                    showTopMessage(form, publicLabel('formNetworkError', 'Network error. Please try again.'), 'error');
+                    moveFocus(showTopMessage(form, publicLabel('formNetworkError', 'Network error. Please try again.'), 'error'));
                 })
                 .finally(function () {
                     if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); btn.textContent = oldLabel; }
@@ -174,7 +179,14 @@
     function showTopMessage(form, text, type) {
         var m = document.createElement('div');
         m.className = 'block-form__message block-form__message--' + type;
+        m.setAttribute('role', 'alert');
         m.textContent = text;
         form.insertBefore(m, form.firstChild);
+        return m;
+    }
+
+    function moveFocus(node) {
+        node.setAttribute('tabindex', '-1');
+        node.focus();
     }
 })();
