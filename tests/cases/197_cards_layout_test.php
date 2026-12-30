@@ -70,7 +70,24 @@ test('Карточки: подпись читается и на светлом �
 
     // Прежний градиент начинал затемнение только на 30% высоты и оставлял
     // белый заголовок на светлом небе почти без контраста.
-    assert_contains('rgba(11,26,48,.55) 58%', $css);
+    // Считаем худший случай: белая подпись, чисто белый кадр, верх подписи
+    // из двух строк — 58% высоты.
+    assert_true(preg_match('/\.imgcard__overlay\s*\{[^}]*linear-gradient\(180deg,([^;]+)\);/', $css, $rule) === 1, 'нет затемнения');
+    preg_match_all('/rgba\((\d+),(\d+),(\d+),([\d.]+)\)\s*(\d+)%/', $rule[1], $stops, PREG_SET_ORDER);
+    $alpha = 0.0;
+    foreach ($stops as $i => $stop) {
+        $next = $stops[$i + 1] ?? null;
+        if ($next !== null && (int) $stop[5] <= 58 && (int) $next[5] >= 58) {
+            $share = (58 - (int) $stop[5]) / ((int) $next[5] - (int) $stop[5]);
+            $alpha = (float) $stop[4] + ((float) $next[4] - (float) $stop[4]) * $share;
+        }
+    }
+    $light = 0.0;
+    foreach ([1 => 0.2126, 2 => 0.7152, 3 => 0.0722] as $channel => $weight) {
+        $value = (255 * (1 - $alpha) + (int) $stops[0][$channel] * $alpha) / 255;
+        $light += $weight * ($value <= 0.04045 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4);
+    }
+    assert_true(1.05 / ($light + 0.05) >= 4.5, 'подпись на белом кадре: ' . round(1.05 / ($light + 0.05), 2) . ':1');
 });
 
 test('Токены: один радиус и подвал по числу колонок', function () {

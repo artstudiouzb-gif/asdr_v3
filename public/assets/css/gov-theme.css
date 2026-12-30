@@ -4209,7 +4209,7 @@ span.imgcard__media::after {
 }/* Подложка под подписью. Прежний градиент рассчитывался на тёмные снимки: на
    светлом фото (небо, снег, стекло) белый заголовок терял контраст. */
 
-.imgcard__overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,26,48,0) 22%, rgba(11,26,48,.55) 58%, rgba(11,26,48,.92) 100%); transition: opacity .5s ease; }
+.imgcard__overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,26,48,0) 28%, rgba(11,26,48,.78) 66%, rgba(11,26,48,.94) 100%); transition: opacity .5s ease; }
 .imgcard__body { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px; display: flex; flex-direction: column; gap: 10px; transform: translateY(2px); transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
 .imgcard__title { margin: 0; font-family: var(--font-heading, var(--font-family)); font-weight: var(--heading-font-weight, 700); font-size: var(--step-1); line-height: 1.25; color: #fff; }/* Вариант «фото сверху, текст под ним»: снимок занимает верх карточки, подпись
    уходит на подложку. Тот же список карточек, поэтому классы общие — меняется

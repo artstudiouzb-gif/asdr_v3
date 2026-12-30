@@ -66,6 +66,11 @@ final class FooterConfig
         // общий текст выше. Без этой карты строка, набранная на основном
         // языке, выводилась одинаково на всех версиях сайта.
         'bottom_by_lang' => [],
+        // Правая часть нижней полосы: плашка о тестовом режиме, адрес редакции
+        // и т.п. HTML проходит тот же санитайзер, что и колонки. Пусто — копирайт
+        // занимает полосу один.
+        'bottom_text' => '',
+        'bottom_text_by_lang' => [],
         // Ссылки справа в строке копирайта: [{label, url}].
         'bottom_links' => [],
         // Фон подвала: те же режимы, что и у секции страницы (цвет, градиент,
@@ -120,6 +125,18 @@ final class FooterConfig
         $own = (string) (((array) ($config['bottom_by_lang'] ?? []))[strtolower($lang)] ?? '');
 
         return $own !== '' ? $own : (string) ($config['bottom'] ?? self::DEFAULTS['bottom']);
+    }
+
+    /**
+     * Правая часть нижней полосы на языке страницы: свой текст или общий.
+     *
+     * @param array<string, mixed> $config
+     */
+    public static function bottomTextFor(array $config, string $lang): string
+    {
+        $own = (string) (((array) ($config['bottom_text_by_lang'] ?? []))[strtolower($lang)] ?? '');
+
+        return $own !== '' ? $own : (string) ($config['bottom_text'] ?? '');
     }
 
     /**
@@ -260,6 +277,10 @@ final class FooterConfig
             $config['bottom_by_lang'] ?? [],
             static fn (string $value): string => mb_substr(trim($value), 0, 300)
         );
+        $bottomText = static fn (string $value): string => trim($value) !== '' ? trim(HtmlSanitizer::sanitize($value)) : '';
+        $rawBottomText = $config['bottom_text'] ?? '';
+        $result['bottom_text'] = is_string($rawBottomText) ? $bottomText($rawBottomText) : '';
+        $result['bottom_text_by_lang'] = self::langMap($config['bottom_text_by_lang'] ?? [], $bottomText);
         $result['bottom_links'] = self::normalizeBottomLinks($config['bottom_links'] ?? null);
         $result['v'] = self::VERSION;
 

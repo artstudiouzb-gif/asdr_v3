@@ -135,12 +135,12 @@
 .mediacard--photo .mediacard__date,
 .mediacard--video .mediacard__date { margin: 4px 14px 14px; }
 /* Дата публикации из источника — как у карточки новости: над заголовком,
-   число полужирным тихим тоном. */
+   число обычным весом и тихим тоном. */
 .mediacard--photo .mediacard__date--auto,
 .mediacard--video .mediacard__date--auto {
     margin: 12px 14px 0;
     font-size: var(--step--3);
-    font-weight: 600;
+    font-weight: 400;
 }
 .mediacard__date--auto + .mediacard__title { margin-top: 8px; }
 
