@@ -7,18 +7,9 @@ declare(strict_types=1);
  * а капслока у кнопок обложки и заголовков подвала больше нет.
  */
 
-test('Заголовок секции главной считается от настройки «Дизайна», а не числом', function () {
+test('Заголовок секции главной — ровно настройка «Дизайна», без множителя', function () {
     $css = (string) file_get_contents(APP_ROOT . '/public/assets/css/public.min.css');
-    // Множитель обязан стоять на корне: на самом заголовке переменная
-    // ссылалась бы на себя, и размер молча обнулялся бы до унаследованного.
-    assert_true(
-        preg_match('/:root\{[^}]*--home-section-title:clamp\(var\(--font-size-h2,[^;}]*calc\(var\(--font-size-h2,\s*1\.75rem\)\s*\*\s*1\.28\)/', $css) === 1,
-        'размер заголовка секции главной не связан с --font-size-h2'
-    );
-    assert_true(
-        preg_match('/\.site-home \.section-head__title\{--font-size-h2:var\(--home-section-title\)/', $css) === 1,
-        'у --home-section-title нет потребителя'
-    );
+    assert_not_contains('--home-section-title', $css, 'множитель размера заголовка вернулся');
 });
 
 test('Кнопка обложки и заголовок колонки подвала — без капслока', function () {
