@@ -1,12 +1,5 @@
 /* Compact public homepage. Explicit block spacing and CMS colour choices
    remain authoritative; internal pages keep their existing composition. */
-/* Заголовок секции на главной на ступень крупнее, чем на внутренних: там над
-   ним стоит заголовок страницы, здесь — нет. Множитель считается на корне от
-   настройки «Дизайна», поэтому она остаётся хозяйкой размера.
-   В узкой колонке конструктора прибавку ограничивает её ширина (cqi считается
-   там, где переменную применили): на ноутбуке заголовок в две строки сбивал бы
-   линию с соседней колонкой. Меньше настройки размер не становится. */
-:root { --home-section-title: clamp(var(--font-size-h2, 1.75rem), 9.6cqi, calc(var(--font-size-h2, 1.75rem) * 1.28)); }
 @media screen {
     .site-home .section-head {
         margin-bottom: 28px;
@@ -111,13 +104,7 @@
     }
 }
 
-/* Заголовок секции главной сжимается только на телефоне: на ноутбуке он
-   держит тот же кегль, что и на большом мониторе (см. «Типографика» в
-   CLAUDE.md — плавные размеры между 721 и 1440px делали текст у посетителей
-   мельче, чем видел владелец). */
-@media (min-width: 721px) {
-    .site-home .section-head__title { --font-size-h2: var(--home-section-title); }
-}
+/* Кегль заголовка секции — настройка «Дизайна», как на внутренних страницах. */
 @media (max-width: 720px) {
     .site-home .section-head__title { font-size: var(--font-size-h2, clamp(var(--step-3), 2vw, var(--step-5))); }
 }
