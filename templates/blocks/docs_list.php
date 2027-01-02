@@ -85,3 +85,4 @@ $templateCss = $carousel
         <p class="empty-note" data-document-empty hidden><?= htmlspecialchars(t('Ничего не найдено.'), ENT_QUOTES) ?></p>
     <?php endif; ?>
 </div>
+<?= \App\Core\SchemaOrg::render(\App\Core\SchemaOrg::documents($items, \App\Core\AppUrl::base(), $actsVariant)) ?>

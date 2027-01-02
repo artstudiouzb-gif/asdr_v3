@@ -50,3 +50,4 @@ $fmt = static fn (string $d): string => DateFormatter::short($d);
         <?php endif; ?>
     </div>
 </div>
+<?= \App\Core\SchemaOrg::render(\App\Core\SchemaOrg::documents(is_array($docs) ? $docs : [], \App\Core\AppUrl::base(), false)) ?>

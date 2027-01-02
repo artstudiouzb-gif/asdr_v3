@@ -103,7 +103,7 @@ final class DocumentPresenter
     /**
      * @param array<string, mixed> $document
      * @param list<array<string, mixed>>|null $languages языки сайта; null — из базы
-     * @return array{title:string,url:string,meta:string,extension:string,icon:string,direct_file:bool,search:string,description:string,cover:string,files:list<array{lang:string,label:string,name:string,url:string,href:string,book:bool,meta:string,extension:string,direct_file:bool,viewable:bool,current:bool}>}
+     * @return array{title:string,url:string,meta:string,extension:string,icon:string,direct_file:bool,search:string,description:string,cover:string,files:list<array{lang:string,label:string,name:string,url:string,href:string,book:bool,meta:string,extension:string,direct_file:bool,viewable:bool,current:bool}>,added:string,added_label:string,added_numeric:string}
      */
     public static function prepare(array $document, ?string $lang = null, ?array $languages = null): array
     {

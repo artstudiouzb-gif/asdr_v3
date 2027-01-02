@@ -93,6 +93,13 @@ final class SitemapController
         echo $key;
     }
 
+    /** Путеводитель по сайту для языковых моделей. */
+    public function llms(): void
+    {
+        header('Content-Type: text/plain; charset=utf-8');
+        echo \App\Core\Seo\LlmsTxt::build(AppUrl::base());
+    }
+
     public function robots(): void
     {
         header('Content-Type: text/plain; charset=utf-8');

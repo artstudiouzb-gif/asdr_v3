@@ -143,7 +143,7 @@ $fail = 0;
 $seed = [
     $base . '/', $base . '/news', $base . '/projects', $base . '/albums',
     $base . '/search?q=test', $base . '/calendar', $base . '/opendata',
-    $base . '/sitemap.xml', $base . '/robots.txt', $base . '/health',
+    $base . '/sitemap.xml', $base . '/robots.txt', $base . '/llms.txt', $base . '/health',
     $base . '/assets/css/system.css',
 ];
 $queue = $seed;
