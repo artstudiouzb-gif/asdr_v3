@@ -137,6 +137,15 @@ if ($isEvent) {
         strip_tags((string) ($entry['data']['summary'] ?? '')),
         $schemaImage
     )), "\n";
+} else {
+    // Запись с файлом — документ со своей страницей; без файла не печатается.
+    echo \App\Core\SchemaOrg::render(\App\Core\SchemaOrg::documents(
+        \App\Core\CatalogDocuments::map($fields, [$entry]),
+        $schemaBase,
+        // «Номер» каталога — первое однострочное поле, и бывает оно любым.
+        false,
+        $schemaUrl(ContentType::entryPath($type, (string) $entry['slug']))
+    )), "\n";
 }
 ?>
 <?php require __DIR__ . '/_footer.php'; ?>

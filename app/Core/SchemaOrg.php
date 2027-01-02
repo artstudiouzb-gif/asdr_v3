@@ -260,6 +260,118 @@ final class SchemaOrg
         ];
     }
 
+    /** Больше документов страница не размечает: архив на сотни файлов весил бы больше самой страницы. */
+    public const DOCUMENTS_LIMIT = 60;
+
+    private const MIME = [
+        'pdf' => 'application/pdf',
+        'doc' => 'application/msword',
+        'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'xls' => 'application/vnd.ms-excel',
+        'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'ppt' => 'application/vnd.ms-powerpoint',
+        'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'zip' => 'application/zip',
+    ];
+
+    /**
+     * Документы и издания страницы одним графом.
+     *
+     * Тип выводится из заполненных полей: **с обложкой и без номера — издание**
+     * (`Report`), его автор — ведомство; остальное — `DigitalDocument`, у
+     * которого ведомство только издатель. У акта с номером автора не
+     * называем: постановление, выложенное на сайте, написало не агентство, а
+     * неверное авторство поиск и языковые модели повторили бы как факт.
+     *
+     * Размечаются только свои файлы. Ссылка на lex.uz или на раздел сайта —
+     * не файл, а чужой документ ведомство не издавало.
+     *
+     * Ведомство — ссылкой на узел шапки (`@id`), а не копией в каждой записи.
+     *
+     * @param array<mixed> $items документы, как их хранит блок
+     * @param bool $requisites номер и дата акта видны посетителю: чего нет на
+     *                          странице, того не должно быть и в разметке
+     * @param string $pageUrl своя страница документа (запись каталога)
+     * @return array<string, mixed> пустой массив, если размечать нечего
+     */
+    public static function documents(array $items, string $base, bool $requisites = true, string $pageUrl = ''): array
+    {
+        $base = rtrim($base, '/');
+        // Без домена адреса вышли бы относительными, а такие разметка не принимает.
+        if ($base === '') {
+            return [];
+        }
+        $absolute = static fn (string $url): string => match (true) {
+            preg_match('#^https?://#i', $url) === 1 => $url,
+            str_starts_with($url, '//') => 'https:' . $url,
+            default => $base . '/' . ltrim($url, '/'),
+        };
+        $organization = ['@id' => SeoHelper::organizationId($base)];
+
+        $graph = [];
+        foreach ($items as $item) {
+            if (count($graph) >= self::DOCUMENTS_LIMIT) {
+                break;
+            }
+            if (!is_array($item)) {
+                continue;
+            }
+            $doc = DocumentPresenter::prepare($item);
+            $files = array_values(array_filter($doc['files'], static fn (array $file): bool => isset(self::MIME[$file['extension']])
+                && (str_starts_with($file['url'], $base . '/') || preg_match('#^/(?!/)#', $file['url']) === 1)));
+            if ($doc['title'] === '' || $files === []) {
+                continue;
+            }
+            $number = trim((string) ($item['number'] ?? ''));
+            $isReport = $doc['cover'] !== '' && $number === '';
+            $node = [
+                '@type' => $isReport ? 'Report' : 'DigitalDocument',
+                'name' => $doc['title'],
+                'url' => $pageUrl !== '' ? $pageUrl : $absolute($files[0]['href']),
+            ];
+            $description = SeoHelper::describe([$doc['description']], '', 300);
+            if ($description !== '') {
+                $node['description'] = $description;
+            }
+            if ($requisites && $number !== '') {
+                $node['identifier'] = $number;
+            }
+            $signed = \DateTimeImmutable::createFromFormat('!d.m.Y', trim((string) ($item['date'] ?? '')));
+            if ($requisites && $signed !== false && $signed->format('d.m.Y') === trim((string) $item['date'])) {
+                $node['dateCreated'] = $signed->format('Y-m-d');
+            }
+            if ($doc['added'] !== '') {
+                $node['datePublished'] = $doc['added'];
+            }
+            if ($doc['cover'] !== '') {
+                $node['image'] = $absolute($doc['cover']);
+            }
+            $languages = array_values(array_filter(array_column($files, 'lang')));
+            if ($languages !== []) {
+                $node['inLanguage'] = count($languages) === 1 ? $languages[0] : $languages;
+            }
+            if ($isReport) {
+                $node['author'] = $organization;
+            }
+            $node['publisher'] = $organization;
+            $node['encoding'] = array_map(static function (array $file) use ($absolute): array {
+                $media = [
+                    '@type' => 'MediaObject',
+                    'contentUrl' => $absolute($file['url']),
+                    'encodingFormat' => self::MIME[$file['extension']],
+                ];
+                if ($file['lang'] !== '') {
+                    $media['inLanguage'] = $file['lang'];
+                }
+
+                return $media;
+            }, $files);
+            $graph[] = $node;
+        }
+
+        return $graph === [] ? [] : ['@context' => 'https://schema.org', '@graph' => $graph];
+    }
+
     /**
      * Разметка вопросов уже выведена на этой странице.
      *

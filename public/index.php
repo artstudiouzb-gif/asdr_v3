@@ -534,6 +534,7 @@ $router->get('/sitemap.xml', [\App\Controllers\Site\SitemapController::class, 's
 $router->get('/rss.xml', [\App\Controllers\Site\SitemapController::class, 'rss']);
 $router->get('/rss/{lang}', [\App\Controllers\Site\SitemapController::class, 'rss']);
 $router->get('/robots.txt', [\App\Controllers\Site\SitemapController::class, 'robots']);
+$router->get('/llms.txt', [\App\Controllers\Site\SitemapController::class, 'llms']);
 $router->get('/.well-known/security.txt', [\App\Controllers\Site\SecurityTxtController::class, 'show']);
 $router->get('/indexnow.txt', [\App\Controllers\Site\SitemapController::class, 'indexNowKey']);
 

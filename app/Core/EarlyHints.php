@@ -49,7 +49,7 @@ final class EarlyHints
      * @var list<string>
      */
     private const NON_DOCUMENT_PATHS = [
-        '/sitemap.xml', '/robots.txt', '/manifest.webmanifest', '/rss.xml', '/rss',
+        '/sitemap.xml', '/robots.txt', '/llms.txt', '/manifest.webmanifest', '/rss.xml', '/rss',
         '/.well-known/security.txt',
     ];
 

@@ -87,7 +87,7 @@ final class LocalePreference
     public static function managesPath(string $path): bool
     {
         foreach (['/admin', '/install', '/assets', '/uploads', '/health',
-            '/manifest.webmanifest', '/sitemap.xml', '/robots.txt', '/indexnow.txt', '/.well-known'] as $excluded) {
+            '/manifest.webmanifest', '/sitemap.xml', '/robots.txt', '/llms.txt', '/indexnow.txt', '/.well-known'] as $excluded) {
             if ($path === $excluded || str_starts_with($path, $excluded . '/')) {
                 return false;
             }
